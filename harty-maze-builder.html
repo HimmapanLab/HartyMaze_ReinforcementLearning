@@ -1366,15 +1366,19 @@
     .lesson-idea {
       display: grid;
       justify-items: center;
-      gap: 8px;
+      gap: 6px;
       margin: 0 0 12px;
-      padding: 12px 10px;
+      padding: 10px 10px 9px;
       border: 2px solid var(--rule);
       border-radius: 16px;
       background: var(--paper);
       color: var(--ink);
     }
     .lesson-idea[hidden] { display: none; }
+    .idea-pic { display: grid; justify-items: center; gap: 8px; }
+    .idea-explain { justify-self: stretch; margin: 0; padding-top: 6px; border-top: 2px dashed rgba(29, 26, 59, 0.16); color: var(--ink); font-size: 0.84rem; font-weight: 600; line-height: 1.32; }
+    /* The sentence says it better than the small caption inside the picture, so the caption goes. */
+    .lesson-idea:has(.idea-explain) .idea-note { display: none; }
     .idea-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
     .idea-group { display: inline-grid; justify-items: center; gap: 3px; }
     .idea-art { display: block; width: 46px; height: 46px; }
@@ -1441,12 +1445,12 @@
     .coin-trail { display: flex; align-items: center; gap: 5px; }
     /* The plus-shaped Bellman picture. */
     .idea-plus { display: grid; grid-template-columns: repeat(5, auto); grid-template-rows: repeat(5, auto); align-items: center; justify-items: center; gap: 1px; }
-    .plus-tile { display: grid; place-items: center; width: 40px; height: 26px; border: 2px solid var(--ink); border-radius: 6px; font: 800 0.72rem var(--font-display); }
+    .plus-tile { display: grid; place-items: center; width: 40px; height: 21px; border: 2px solid var(--ink); border-radius: 6px; font: 800 0.72rem var(--font-display); }
     .plus-tile.at-up { grid-area: 1 / 3; } .plus-tile.at-left { grid-area: 3 / 1; } .plus-tile.at-right { grid-area: 3 / 5; } .plus-tile.at-down { grid-area: 5 / 3; }
     .plus-tile.at-center { grid-area: 3 / 3; width: 46px; height: 30px; border-width: 3px; font-size: 0.82rem; box-shadow: 0 0 0 3px var(--sun); animation: pop-in 500ms cubic-bezier(0.3, 1.5, 0.5, 1) 1.1s backwards; }
     .plus-arrow { display: grid; justify-items: center; color: var(--muted); font: 800 0.62rem var(--font-display); animation: pop-in 360ms ease backwards; }
-    .plus-arrow .idea-key { width: 22px; height: 22px; }
-    .plus-arrow .idea-key svg { width: 14px; height: 14px; }
+    .plus-arrow .idea-key { width: 19px; height: 19px; }
+    .plus-arrow .idea-key svg { width: 12px; height: 12px; }
     .plus-up { grid-area: 2 / 3; animation-delay: 0.1s; } .plus-left { grid-area: 3 / 2; animation-delay: 0.3s; } .plus-right { grid-area: 3 / 4; animation-delay: 0.5s; } .plus-down { grid-area: 4 / 3; animation-delay: 0.7s; }
     .plus-arrow.is-best .idea-key { background: var(--sun); }
     /* The worked example as a picture, beside the maze. */
@@ -2243,7 +2247,7 @@
           <div id="next-action" class="next-action" hidden></div>
         </div>
         <!-- The idea of the slide as a picture (stage 13: less writing, more visual). -->
-        <div id="lesson-idea" class="lesson-idea" role="img" hidden></div>
+        <div id="lesson-idea" class="lesson-idea" hidden></div>
         <!-- The same idea in words, folded away until someone asks "why?". -->
         <details id="lesson-why" class="lesson-why">
           <summary>Why? Read it in words</summary>
@@ -2593,6 +2597,9 @@
     const DARK_LEARNING_RATE = 0.5;     // alpha: each update moves a box half way to what Harty saw
     const DARK_EXPLORE = 0.1;           // epsilon: 1 move in 10 is random, so Harty tries new ways
     const DARK_BATCH = 100;             // walks per press of "100 walks"
+    const DARK_BUMP_REWARD = -0.1;      // a bump into a wall hurts a little, so Harty learns where the walls are
+                                        // (with 0, a blank table makes every move look the same, and in a
+                                        // narrow corridor more than half his moves were bumps)
 
     // During the lesson the arrow keys move Harty, like W A S D and the arrow pad, and Enter,
     // Page Down and Page Up turn the slides. A teacher whose clicker sends ← and → can set this
@@ -5934,7 +5941,7 @@
         title: "In the dark",
         say: "Now I don't know the map! Where are the holes? Where is the treasure?",
         todo: "Press <b>Try one walk</b>. Each square Harty steps on lights up.",
-        text: "In chapters 2 to 6 Harty knew the whole maze: every wall, hole and reward. Now he doesn't. He can only try a move and see what happens. Each square he steps on lights up. Learning from your own tries, without a map, is how most learning machines work.",
+        text: `In chapters 2 to 6 Harty knew the whole maze: every wall, hole and reward. Now he doesn't. He can only try a move and see what happens. Each square he steps on lights up. He can't see the walls either: in the dark, bumping into one costs ${formatReward(DARK_BUMP_REWARD)}. Learning from your own tries, without a map, is how most learning machines work.`,
         show: () => darkShow(true),
         tools: [darkWalkTool],
         idea: () => IDEAS.inTheDark(c)
@@ -5991,7 +5998,7 @@
         title: "Chapter 7 done",
         say: "I learned the maze in the dark, from my own tries!",
         todo: "Press <b>Finish</b> to go back Home.",
-        text: `<ul class="lesson-list"><li>Without a map, Harty learns from his own tries: <b>Q-learning</b>.</li><li>All he knows is a table: a row for each square, a box for each move (the <b>Q-table</b>).</li><li>After each move: new guess = old guess + ${DARK_LEARNING_RATE} × (aim − old guess), where aim = reward + ${DISCOUNT} × the best box of the next square.</li><li>He mostly takes his best box, and sometimes explores (<b>ε-greedy</b>).</li></ul>`,
+        text: `<ul class="lesson-list"><li>Without a map, Harty learns from his own tries: <b>Q-learning</b>.</li><li>All he knows is a table: a row for each square, a box for each move (the <b>Q-table</b>).</li><li>After each move: new guess = old guess + ${DARK_LEARNING_RATE} × (aim − old guess), where aim = reward + ${DISCOUNT} × the best box of the next square.</li><li>He mostly takes his best box, and sometimes explores (<b>ε-greedy</b>).</li><li>In the dark a bump into a wall costs ${formatReward(DARK_BUMP_REWARD)}, so he learns where the walls are.</li></ul>`,
         show: () => darkShow(),
         tools: [creditsTool],
         idea: () => IDEAS.recap(c, [["chapter-7", "no map"], ["icon-table", "Q-table"], ["icon-step", "learn each step"], ["icon-run", "explore 1 in 10"]])
@@ -6027,6 +6034,40 @@
         "The discount": () => IDEAS.discount(c)
       };
       for (const slide of slides) slide.idea ??= IDEA_OF[slide.title];
+      // One plain sentence under each picture: what it shows and what to notice.
+      const returnText = `The return adds up the rewards of one try. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
+      const EXPLAIN = {
+        "Agent and environment": "Harty (the agent) picks a move. The maze (the environment) gives back a reward and his new square.",
+        "Actions": "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
+        "Rewards": `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Every other move gives ${formatReward(REWARD_STEP)}.`,
+        "The return": returnText,
+        "Your try": returnText,
+        "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
+        "Start at 0, then sweep": `New value = average of the 4 neighbors&nbsp;×&nbsp;${DISCOUNT}. One pass over all squares is a sweep.`,
+        "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()}) and the holes (red), and spread one square each sweep.`,
+        "When does it stop?": `Each sweep changes the values less than the last. When almost nothing changes, they are final: here after ${walkerSweeps} sweeps.`,
+        "Chapter 2 done": "Policy 0 moves at random. Sweeps with the Bellman equation give each square its value: what Harty can expect from there.",
+        "Which way?": `A move's score = its reward + ${DISCOUNT}&nbsp;×&nbsp;the value where it lands. The crown marks the best score: take that move.`,
+        "Average or best?": "Random moves get the average of the 4 scores. The best move gets at least as much, so a plan beats chance.",
+        "Stay or go?": `Into a wall, Harty stays: that move scores ${DISCOUNT}&nbsp;×&nbsp;his own value. A real move scores ${DISCOUNT}&nbsp;×&nbsp;the next square's value.`,
+        "Policy 1": "A policy is one arrow per square. Policy 1 points each square to its best-scoring move: same square, same move.",
+        "Chapter 3 done": "Scores say how good each move is. The best score in every square gives a better policy: policy 1.",
+        "Better than policy 0?": () => `Left: values with random moves. Right: values with policy 1. More ${goodColorWord()} squares: policy 1 does better.`,
+        "Optimal!": "When improving changes no arrow, this policy is the best: no other policy does better from any square.",
+        "Chapter 4 done": "Policy iteration: evaluate the policy, improve its arrows, and repeat until no arrow changes.",
+        "So many sweeps": `Each dot is one sweep. Each new policy is evaluated from 0 again: ${totalSweeps} sweeps in all.`,
+        "Take the best right away": `Value iteration takes the best neighbor&nbsp;×&nbsp;${DISCOUNT}, not the average. It improves while it evaluates.`,
+        "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
+        "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
+        "The discount": `Each coin is the treasure one more move away. With ${low} it shrinks fast: Harty wants it now. With ${high} he is patient.`,
+        "In the dark": "Before, Harty knew the whole map. Now he knows nothing: a square lights up only when he steps on it.",
+        "Harty's table": `Each box is Harty's guess of how good one move is from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
+        "Learn from each step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the best box of his new square. He moves his old guess half way to the aim.`,
+        "Try, then trust": `Most moves take the best box: he trusts his table. 1 move in ${Math.round(1 / DARK_EXPLORE)} is random, so he still finds new ways.`,
+        "Same answer, no map": "Left: learned only by trying. Right: value iteration, which needed the whole map. Do the arrows lead the same way?",
+        "Chapter 7 done": "With no map, Harty learns a table of move scores from his own tries, one step at a time: Q-learning."
+      };
+      for (const slide of slides) slide.explain ??= EXPLAIN[slide.title];
       return slides;
     }
 
@@ -6344,14 +6385,15 @@
     // The Q-learning rule: fix the box Harty just used.
     function darkLearn(maze, dark, cell, action) {
       const step = maze.steps[cell][action];
+      const reward = step.reward + (step.blocked ? DARK_BUMP_REWARD : 0);
       const old = dark.q[cell][action];
       const nextBest = step.done ? 0 : Math.max(...ACTIONS.map((other) => dark.q[step.next][other]));
-      const aim = step.done ? step.reward : step.reward + DISCOUNT * nextBest;
+      const aim = step.done ? reward : reward + DISCOUNT * nextBest;
       const now = old + DARK_LEARNING_RATE * (aim - old);
       dark.q[cell][action] = now;
       dark.seen.add(step.next);
       if (step.portalFrom !== null) dark.seen.add(step.portalFrom);
-      dark.last = { cell, action, step, old, nextBest, aim, now };
+      dark.last = { cell, action, step, reward, old, nextBest, aim, now };
       return step;
     }
 
@@ -6409,7 +6451,7 @@
           moves.push(step);
           dark.at = step.next;
           dark.moves += 1;
-          if (!hurried || step.reward !== 0) rewardPop(step.next, step.reward);
+          if (!hurried || dark.last.reward !== 0) rewardPop(step.next, dark.last.reward);
           drawDark(true);
           if (step.done || dark.moves >= MAX_MOVES_PER_ATTEMPT) {
             const outcome = step.done ? (step.next === maze.treasure ? "treasure" : "hole") : "out";
@@ -6426,7 +6468,7 @@
           }
           if (oneStep) {
             stopThinking(runner);
-            hartySays(step.reward === 0 && dark.last.aim === dark.last.old ? "Nothing new here: the box stays the same." : "I fixed one box. See the bar?");
+            hartySays(step.blocked ? "Ouch, a wall! That box just got worse." : dark.last.aim === dark.last.old ? "Nothing new here: the box stays the same." : "I fixed one box. See the bar?");
             return;
           }
         }
@@ -6508,16 +6550,16 @@
       drawLessonView();
     }
 
-    function darkUpdateText({ cell, action, step, old, nextBest, aim, now }) {
-      return `${squareName(cell)}, move ${action}: aim = reward ${formatReward(step.reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × best box of ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: half way to the aim.`;
+    function darkUpdateText({ cell, action, step, reward, old, nextBest, aim, now }) {
+      return `${squareName(cell)}, move ${action}${step.blocked ? " (a bump into a wall)" : ""}: aim = reward ${formatReward(reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × best box of ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: half way to the aim.`;
     }
 
-    function darkUpdatePicture({ cell, action, step, old, nextBest, aim, now }) {
+    function darkUpdatePicture({ cell, action, step, reward, old, nextBest, aim, now }) {
       const place = (value) => `${((Math.max(-1, Math.min(1, value / VALUE_SCALE)) + 1) * 50).toFixed(1)}%`;
       const same = Math.abs(aim - old) < 0.005;
       const formula = step.done
-        ? ideaRow(ideaGroup(ideaChip(step.reward), "reward"), ideaOp("="), ideaGroup(ideaChip(aim), "aim: the try ends"))
-        : ideaRow(ideaGroup(ideaChip(step.reward), "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, `best box of ${squareName(step.next)}`), ideaOp("="), ideaGroup(ideaChip(aim), "aim"));
+        ? ideaRow(ideaGroup(ideaChip(reward), "reward"), ideaOp("="), ideaGroup(ideaChip(aim), "aim: the try ends"))
+        : ideaRow(ideaGroup(ideaChip(reward), step.blocked ? "a bump!" : "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, `best box of ${squareName(step.next)}`), ideaOp("="), ideaGroup(ideaChip(aim), "aim"));
       const bar = `<div class="dark-bar" aria-hidden="true"><span class="dark-bar-scale"></span>` +
         `<span class="dark-mark is-aim" data-label="aim" style="left: ${place(aim)}"></span>` +
         (same ? "" : `<span class="dark-mark is-old" data-label="old" style="left: ${place(old)}"></span>`) +
@@ -6695,7 +6737,7 @@
       }),
       sweeps: (c) => {
         const last = Math.min(8, c.walkerSweeps);
-        const frames = Array.from({ length: last + 1 }, (_, at) => ideaGroup(ideaMap(c.maze, { values: c.walkerTrace.values[at], size: 116 }), at === 0 ? "start: all 0" : `sweep ${at}`));
+        const frames = Array.from({ length: last + 1 }, (_, at) => ideaGroup(ideaMap(c.maze, { values: c.walkerTrace.values[at], size: 104 }), at === 0 ? "start: all 0" : `sweep ${at}`));
         return {
           label: `The maze sweep by sweep, from all 0 to sweep ${last}: the colors spread out one square at a time from the treasure and the holes.`,
           html: ideaFilm(frames, 0.75)
@@ -6814,8 +6856,14 @@
     function showIdea(slide) {
       const idea = slide.idea ? slide.idea() : null;
       lessonIdea.hidden = idea === null;
-      lessonIdea.innerHTML = idea?.html ?? "";
-      lessonIdea.setAttribute("aria-label", idea?.label ?? "");
+      if (idea === null) {
+        lessonIdea.replaceChildren();
+        return;
+      }
+      // The picture, then one plain sentence that says what it shows (KP: "add text to explain better").
+      const explain = typeof slide.explain === "function" ? slide.explain() : slide.explain;
+      lessonIdea.innerHTML = `<div class="idea-pic" role="img">${idea.html}</div>` + (explain ? `<p class="idea-explain">${explain}</p>` : "");
+      lessonIdea.querySelector(".idea-pic").setAttribute("aria-label", idea.label);
     }
 
     function valueColor(value) {
