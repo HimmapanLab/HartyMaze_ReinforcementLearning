@@ -34,6 +34,8 @@
       --stop: #e0484e;           /* you can't drop here / remove */
       --wood: #c98d55;           /* the shelves the pieces stand on */
       --wood-dark: #93592c;
+      --rule: rgba(159, 179, 191, 0.45);   /* dashed lines and quiet borders */
+      --focus: var(--sun);       /* the keyboard focus ring */
       --font-display: ui-rounded, "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
       --font-body: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
       --top-row: 96px;           /* height of the speech bubble row (fixed, so the maze never jumps when Harty talks) */
@@ -66,6 +68,64 @@
     }
 
     body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+    /* ===== Home: Learn (the chapters) and Make (build a maze) ===== */
+    .home { display: none; }
+    .is-home .home { display: flex; flex-direction: column; gap: 26px; max-width: 1180px; margin: 0 auto; padding: 24px 28px 40px; }
+    .is-home .app { display: none; }
+    .home-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .home-top h1 { margin: 0; font: 800 2.15rem/1 var(--font-display); transform: rotate(-2deg); transform-origin: left center; }
+    .home-links { margin: 0; color: var(--chalk-dim); font-size: 0.95rem; }
+    .home-hero { display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px; }
+    .home-hello { flex: 1 1 380px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+    .home-hello h2 { margin: 0; font: 800 2.3rem/1.12 var(--font-display); }
+    .home-hello p { margin: 0; color: var(--chalk-dim); font-size: 1.1rem; }
+    .home-next { flex: 1 1 340px; max-width: 470px; margin: 0; align-content: start; }
+    .home-area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+    .home-area-head h2 { margin: 0; font: 800 1.6rem var(--font-display); }
+    .home-area-head p { margin: 0; color: var(--chalk-dim); }
+    .home-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+    .home-part { display: grid; gap: 8px; padding: 12px; border: 2px dashed var(--rule); border-radius: 18px; }
+    .home-part-head { margin: 0 0 2px; color: var(--chalk-dim); font: 800 0.74rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+    .home-chapter, .home-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 4px 0 var(--slate-deep);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .home-chapter:active, .home-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--slate-deep); }
+    .home-chapter:focus-visible, .home-card:focus-visible, .brand-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .home-chapter.is-current { box-shadow: 0 4px 0 var(--slate-deep), inset 0 0 0 3px var(--harty); }
+    .home-chapter.is-later, .home-card.is-later { border-style: dashed; background: transparent; color: var(--chalk-dim); box-shadow: none; cursor: default; }
+    .home-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #e9ebf7; color: var(--ink); }
+    .home-icon svg { width: 24px; height: 24px; }
+    .home-chapter.is-later .home-icon, .home-card.is-later .home-icon { background: transparent; color: var(--chalk-dim); }
+    .home-chapter-text, .home-card-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+    .home-chapter-text strong, .home-card-text strong { font: 800 1.05rem var(--font-display); }
+    .home-chapter-text small, .home-card-text small { color: var(--muted); font-size: 0.86rem; line-height: 1.3; }
+    .home-chapter.is-later small, .home-card.is-later small { color: var(--chalk-dim); }
+    .home-status { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 2px solid currentColor; border-radius: 999px; font: 800 0.76rem var(--font-display); color: var(--muted); }
+    .home-status svg { width: 14px; height: 14px; }
+    .home-status.is-done { border-color: var(--go); background: var(--go); color: #fff; }
+    .home-status.is-current { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+    .home-card { padding: 16px; }
+    .home-card .home-icon { width: 52px; height: 52px; }
+    .home-chevron { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .soon-tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--sun); color: var(--ink); font: 800 0.68rem var(--font-display); letter-spacing: 0.04em; vertical-align: middle; }
+    .home-foot { color: var(--chalk-dim); font-size: 0.82rem; text-align: center; }
+    /* The title in the app is a button that goes Home. */
+    .brand-home { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 
     /* ===== Page layout: the tools and the lesson on the left, the maze on the right =====
        Like Canva, Scratch or a course page (Jakob's Law): the panel you read and work with sits
@@ -894,7 +954,7 @@
     .how-to-dot:focus-visible,
     .how-to-close:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
-    /* ===== The lesson (after Run is pressed) ===== */
+    /* ===== The lesson (after a chapter is picked on Home) ===== */
     .run-panel { display: none; }
     .is-running .run-panel { display: flex; flex-direction: column; animation: rise-in 350ms ease-out; }
     .is-running .builder-only { display: none; }
@@ -1572,11 +1632,67 @@
     }
   </style>
 </head>
-<body>
+<body class="is-home">
+  <!-- HOME: where every visit starts. Learn = the chapters, each one a short lesson on the maze;
+       Make = build a maze. (Stage 12, from the advisor's review: Build, Chapters, Lessons and Lab
+       must not look like four unrelated places.) The script writes the chapters (renderHome). -->
+  <main id="home" class="home" aria-labelledby="home-title">
+    <header class="home-top">
+      <div class="brand-text">
+        <h1>Harty's Maze</h1>
+        <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
+      </div>
+      <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
+    </header>
+
+    <section class="home-hero">
+      <div class="home-hello">
+        <h2 id="home-title">Learn how a computer learns, with Harty.</h2>
+        <p>Short chapters. Harty shows you each idea on a maze, then you try it.</p>
+      </div>
+      <!-- The same orange card as in the lesson: the one thing to do next. -->
+      <div class="lesson-todo home-next">
+        <span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Your next step</span>
+        <span id="home-next-text"></span>
+        <div class="next-action">
+          <button id="home-next-button" class="lesson-tool" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-run"></use></svg><span id="home-next-label">Start</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-area" aria-labelledby="learn-title">
+      <div class="home-area-head">
+        <h2 id="learn-title">Learn</h2>
+        <p>Chapters, in order. Each one is a short lesson on your maze.</p>
+      </div>
+      <div id="home-parts" class="home-parts"></div>
+    </section>
+
+    <section class="home-area" aria-labelledby="make-title">
+      <div class="home-area-head">
+        <h2 id="make-title">Play and make</h2>
+        <p>Any time, outside the chapters.</p>
+      </div>
+      <div class="home-cards">
+        <button id="home-build" class="home-card" type="button">
+          <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg></span>
+          <span class="home-card-text"><strong>Build a maze</strong><small>Draw walls, place the pieces and walk Harty around. The chapters then use your maze.</small></span>
+          <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div class="home-card is-later">
+          <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
+          <span class="home-card-text"><strong>Lab: play yourself <span class="soon-tag">Coming soon</span></strong><small>A bigger maze with hidden traps. Can you beat Harty's score?</small></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-foot">Made by Khant Phyo Wai · Advisor: Irving Gomez</footer>
+  </main>
+
   <div class="app">
     <header class="brand">
       <div class="brand-text">
-        <h1>Harty's Maze</h1>
+        <h1><button id="brand-home" class="brand-home" type="button" aria-label="Harty's Maze: go to Home">Harty's Maze</button></h1>
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
         <p>Build a maze. Harty learns it. <span class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></span></p>
       </div>
@@ -1729,7 +1845,7 @@
         </button>
       </div>
 
-      <!-- The lesson, shown instead of the shelves after Run is pressed (see THE LESSON in the script). -->
+      <!-- The lesson, shown instead of the shelves once a chapter is picked on Home (see THE LESSON in the script). -->
       <section class="run-panel" aria-label="Lesson">
         <ol id="lesson-steps" class="lesson-steps" aria-label="Chapters of the lesson"></ol>
         <p id="lesson-count" class="lesson-count"></p>
@@ -1882,7 +1998,7 @@
             <text x="296" y="50">4</text><text x="344" y="50">5</text><text x="392" y="50">6</text>
           </g>
         </svg>
-        <h2>Press Run for the lesson</h2>
+        <h2>Pick a chapter on Home</h2>
         <ol class="how-to-steps is-short">
           <li><strong>The game:</strong> states, actions, rewards and returns. Then play Harty yourself.</li>
           <li><strong>Policy evaluation:</strong> every value starts at 0. Step through the sweeps.</li>
@@ -1891,7 +2007,7 @@
           <li><strong>Value iteration:</strong> the same best policy in far fewer sweeps.</li>
           <li><strong>Extra, the discount:</strong> patient or short-sighted?</li>
         </ol>
-        <p class="how-to-tip">Each chapter is short: do them in order, or pick one. Every slide's <strong>To do</strong> says what to do, and Harty waits for you: press Next (<span data-fill="next-keys">or Enter, N or Page Down</span>) when the class is ready. The numbered circles jump to any chapter, and Stop returns to building. <span data-fill="move-keys">The arrow keys, W A S D and the arrow pad move Harty on every slide.</span></p>
+        <p class="how-to-tip">Each chapter is short: do them in order, or pick one. The orange <strong>Your next step</strong> card says what to do, and Harty waits for you: press Next (<span data-fill="next-keys">or Enter, N or Page Down</span>) when the class is ready. The numbered circles jump to any chapter, and Home goes back to the chapters. <span data-fill="move-keys">The arrow keys, W A S D and the arrow pad move Harty when it is the class's turn.</span></p>
       </section>
 
       <section class="how-to-page" hidden>
@@ -1979,7 +2095,7 @@
 
     // Show the "How to play" guide when the page opens. Students can always open it again
     // from "How to play" under the title.
-    const SHOW_HOW_TO_AT_START = true;
+    const SHOW_HOW_TO_AT_START = false;   // Home explains the app now; "How to play" is still a tap away
 
     // Open the page with the example maze already built (handy while testing).
     // Leave it false for students, so they start with an empty maze.
@@ -3785,8 +3901,8 @@
       const blocked = whyRunIsBlocked();
       if (blocked !== null && blocked.kind === "no-path") return "I can't reach the treasure! Make a way through.";
       if (blocked !== null && blocked.kind === "too-far") return "The treasure is too far away for one try.";
-      if (walls.size === 0) return wallBuilder === "shapes" ? "Drag wall shapes onto the maze, or press Run!" : "Add walls to make it tricky, or press Run!";
-      return "Looking good! Press Run to watch me learn.";
+      if (walls.size === 0) return wallBuilder === "shapes" ? "Drag wall shapes onto the maze, or press Done!" : "Add walls to make it tricky, or press Done!";
+      return "Looking good! Press Done, then pick a chapter.";
     }
 
     // The small line in the bubble: what just happened. It fades after a few seconds.
@@ -3946,9 +4062,9 @@
         if (event.key === "ArrowLeft") showHowToPage(howToPage - 1);
         return;                           // Escape closes the guide by itself
       }
+      if (view === "home") return;          // Home has only buttons: no keys to listen to
       if (event.key === "Escape" && run !== null) {
-        leaveRun();
-        note("Stopped. Back to building.");
+        goHome();
       } else if (run !== null && (event.key === "PageDown" || event.key === "PageUp")) {
         event.preventDefault();          // presentation clickers send these
         if (event.key === "PageDown") nextSlide();
@@ -4423,10 +4539,10 @@
     // so the Run button and Harty's bubble always say what is missing.
     // Gives back { kind, message } and, when there is no way through, the squares Harty can reach.
     function whyRunIsBlocked() {
-      if (findCell("harty") === null) return { kind: "no-harty", message: "Put me in the maze first, then press Run." };
-      if (findCell("treasure") === null) return { kind: "no-treasure", message: "Hide the treasure first, then press Run." };
+      if (findCell("harty") === null) return { kind: "no-harty", message: "Put me in the maze first, then press Done." };
+      if (findCell("treasure") === null) return { kind: "no-treasure", message: "Hide the treasure first, then press Done." };
       const waiting = waitingPortalPair();
-      if (waiting !== -1) return { kind: "lonely-portal", message: `Portal ${waiting + 1} needs a partner before I can run.` };
+      if (waiting !== -1) return { kind: "lonely-portal", message: `Portal ${waiting + 1} needs a partner before Harty can learn here.` };
       const maze = snapshotMaze();
       const fewestMoves = exploreFromStart(maze);
       if (!fewestMoves.has(maze.treasure)) {
@@ -4441,7 +4557,7 @@
       return null;
     }
 
-    function startRun() {
+    function startRun(chapter = 1) {
       const problem = whyRunIsBlocked();
       if (problem !== null) {
         note(problem.message, true);
@@ -4497,7 +4613,7 @@
       run.numbers = addSvg("g", { class: "lesson-numbers" }, effects);   // values, on top of Harty
       run.marks = addSvg("g", { class: "lesson-marks" }, effects);       // labels for one slide
       refresh();
-      goToSlide(0);
+      goToChapter(chapter);
     }
 
     // Stop the lesson and go back to building.
@@ -4528,6 +4644,8 @@
       if (!auto) run.autoRounds = false;
       const slide = run.slides[index];
       run.slide = index;
+      lastChapter = slide.chapter;
+      if (run.slides[index + 1]?.chapter !== slide.chapter) chaptersDone.add(slide.chapter);
       const play = startPlay();
       run.view = blankView();
       run.sweep = null;
@@ -4596,7 +4714,8 @@
       if (problem instanceof RunStopped) return;    // the class moved on: nothing went wrong
       // Anything else is a bug. Go back to building so the class isn't stuck, and report it.
       leaveRun();
-      note("Something went wrong, so I stopped. Try Run again.", true);
+      showView("build");
+      note("Something went wrong, so I stopped. Press Done, then pick the chapter again.", true);
       console.error(problem);
     }
 
@@ -4615,19 +4734,21 @@
 
     // The circles along the top of the lesson panel: the list of chapters, then one circle for
     // each chapter. Each one jumps to the start of its chapter.
-    const chapterButtons = ["List of chapters", ...LESSON_CHAPTERS.map((chapter, index) => `Chapter ${index + 1}: ${chapter.name}`)].map((name, chapter) => {
+    const chapterButtons = ["Home", ...LESSON_CHAPTERS.map((chapter, index) => `Chapter ${index + 1}: ${chapter.name}`)].map((name, chapter) => {
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lesson-step";
       button.title = name;
       const mark = document.createElement("span");
-      if (chapter === 0) mark.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.5h9M3.5 8h9M3.5 11.5h9"/></svg>';
+      if (chapter === 0) mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"></use></svg>';
       else mark.textContent = chapter;
       button.append(mark);
       button.setAttribute("aria-label", name);
       button.addEventListener("click", () => {
-        if (run !== null) goToChapter(chapter);
+        if (run === null) return;
+        if (chapter === 0) goHome();
+        else goToChapter(chapter);
       });
       item.append(button);
       lessonSteps.append(item);
@@ -4649,9 +4770,7 @@
         button.setAttribute("aria-current", chapter === slide.chapter ? "step" : "false");
       });
       const inChapter = run.slides.filter((other) => other.chapter === slide.chapter);
-      lessonCount.textContent = slide.chapter === 0
-        ? "Harty's lessons"
-        : `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name} · ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
+      lessonCount.textContent = `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name} · ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
       lessonTitle.textContent = slide.title;
       lessonTodo.hidden = !slide.todo;
       lessonTodoText.innerHTML = slide.todo ?? "";   // written in this file, with <b> around buttons to press
@@ -4754,8 +4873,7 @@
     function nextSlide() {
       if (run === null) return;
       if (run.slide === run.slides.length - 1) {
-        leaveRun();
-        note("That's the whole lesson! Change the maze and press Run again.");
+        goHome();
       } else {
         goToSlide(run.slide + 1);
       }
@@ -4812,18 +4930,6 @@
           showSweep(0);
         }) }
       ];
-
-      // The list of chapters
-      const chapterList = LESSON_CHAPTERS.map((chapter, index) =>
-        `<li><button type="button" class="chapter-link" data-chapter="${index + 1}"><span class="chapter-num">${index + 1}</span><span><strong>${chapter.name}</strong><small>${chapter.about}</small></span></button></li>`).join("");
-      add(0, {
-        title: "Pick a chapter",
-        say: "Let's learn! Start at chapter 1, or pick a chapter.",
-        noReturn: true,
-        todo: "Press <b>Next</b> to start at chapter 1, or tap a chapter.",
-        text: `<ol class="chapter-list">${chapterList}</ol>`,
-        tools: [creditsTool]
-      });
 
       // 1. The game: the rules of the game, learned by playing it
       add(1, {
@@ -6707,26 +6813,138 @@
       movesBar.classList.toggle("is-late", movesUsed >= MAX_MOVES_PER_ATTEMPT * 0.8);
     }
 
-    // The round button next to the title says Run, or Stop while the lesson is on.
+    // The round button next to the title. Building: "Done" checks the maze and goes Home, where
+    // the class picks a chapter. In the lesson: "Home".
     function updateRunButton() {
-      const state = run === null ? "run" : "stop";
-      const blocked = run === null && whyRunIsBlocked() !== null;
-      runLabel.textContent = state === "run" ? "Run" : "Stop";
-      runIcon.setAttribute("href", `#icon-${state}`);
-      runButton.classList.toggle("is-stop", state === "stop");
-      runButton.classList.toggle("is-ready", state === "run" && !blocked);
+      const building = run === null;
+      const blocked = building && whyRunIsBlocked() !== null;
+      runLabel.textContent = building ? "Done" : "Home";
+      runIcon.setAttribute("href", building ? "#icon-done" : "#icon-home");
+      runButton.classList.toggle("is-stop", !building);
+      runButton.classList.toggle("is-ready", building && !blocked);
       // aria-disabled (not "disabled") so a tap can still explain what is missing.
       runButton.setAttribute("aria-disabled", String(blocked));
     }
 
     runButton.addEventListener("click", () => {
-      if (run === null) {
-        startRun();
-      } else {
-        leaveRun();
-        note("Stopped. Back to building.");
+      if (run !== null) {
+        goHome();
+        return;
       }
+      const problem = whyRunIsBlocked();
+      if (problem !== null) {
+        note(problem.message, true);
+        if (problem.reachable) glowReachable(problem.reachable);
+        return;
+      }
+      goHome();
     });
+
+    // =====================================================================
+    // HOME: where every visit starts (stage 12)
+    // Learn: the chapters, in 3 parts (each opens as a lesson on the maze). Make: build a maze.
+    // Nothing is saved in the browser, so the ticks only last for this visit.
+    // =====================================================================
+
+    let view = "home";                // "home", "build" or "lesson"
+    let lastChapter = 0;              // the chapter the class was in last, or 0
+    const chaptersDone = new Set();   // the chapters the class reached the end of
+    const HOME_PARTS = [
+      { name: "Part 1 · The game", chapters: [1] },
+      { name: "Part 2 · Find a good plan", chapters: [2, 3, 4] },
+      { name: "Part 3 · Faster and further", chapters: [5, 6] }
+    ];
+    const homeParts = document.querySelector("#home-parts");
+    const homeNextText = document.querySelector("#home-next-text");
+    const homeNextLabel = document.querySelector("#home-next-label");
+
+    function showView(next) {
+      view = next;
+      document.body.classList.toggle("is-home", next === "home");
+      if (next === "home") renderHome();
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      if (run !== null) leaveRun();
+      stopEverything();
+      showView("home");
+    }
+
+    // The chapter to do next: the one the class is in, or the first one not done yet.
+    function nextChapter() {
+      if (lastChapter > 0 && !chaptersDone.has(lastChapter)) return lastChapter;
+      for (let chapter = 1; chapter <= LESSON_CHAPTERS.length; chapter++) if (!chaptersDone.has(chapter)) return chapter;
+      return null;
+    }
+
+    function renderHome() {
+      const next = nextChapter();
+      if (next === null) {
+        homeNextText.textContent = "You've done every chapter! Build your own maze, then run the chapters on it.";
+        homeNextLabel.textContent = "Build a maze";
+      } else {
+        const started = next === lastChapter;        // the class left this chapter half-way
+        homeNextText.textContent = `${started ? "Carry on with" : "Start"} chapter ${next}: ${LESSON_CHAPTERS[next - 1].name}.`;
+        homeNextLabel.textContent = started ? "Continue" : "Start";
+      }
+      homeParts.replaceChildren();
+      for (const part of HOME_PARTS) {
+        const box = document.createElement("div");
+        box.className = "home-part";
+        box.innerHTML = `<p class="home-part-head">${part.name}</p>`;
+        for (const chapter of part.chapters) {
+          const { name, about } = LESSON_CHAPTERS[chapter - 1];
+          const done = chaptersDone.has(chapter);
+          const current = chapter === next;
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = `home-chapter${current ? " is-current" : ""}`;
+          row.innerHTML = `<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-${chapter}"></use></svg></span>` +
+            `<span class="home-chapter-text"><strong>${chapter} · ${name}</strong><small>${about}</small></span>` +
+            (done ? '<span class="home-status is-done"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-done"></use></svg>Done</span>'
+              : current ? '<span class="home-status is-current">Next</span>' : "");
+          row.addEventListener("click", () => startChapter(chapter));
+          box.append(row);
+        }
+        homeParts.append(box);
+      }
+      // Coming later: the chapters where Harty does not know the map.
+      const later = document.createElement("div");
+      later.className = "home-chapter is-later";
+      later.innerHTML = '<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-lock"></use></svg></span>' +
+        '<span class="home-chapter-text"><strong>Coming later: learning in the dark</strong><small>Harty does not know the map. Monte Carlo, TD and Q-learning.</small></span>';
+      homeParts.lastElementChild.append(later);
+    }
+
+    // Start a chapter on the maze as it is. A blank maze gets the example maze first, so Learn
+    // works straight away. If a maze the class started can't run yet, the builder says why.
+    function startChapter(chapter) {
+      if (walls.size === 0 && pieces.size === 0) loadExample(true);
+      const problem = whyRunIsBlocked();
+      if (problem !== null) {
+        showView("build");
+        refresh();
+        note(problem.message, true);
+        if (problem.reachable) glowReachable(problem.reachable);
+        return;
+      }
+      showView("lesson");
+      startRun(chapter);
+    }
+
+    document.querySelector("#home-next-button").addEventListener("click", () => {
+      const next = nextChapter();
+      if (next === null) showView("build");
+      else startChapter(next);
+    });
+    document.querySelector("#home-build").addEventListener("click", () => {
+      showView("build");
+      refresh();
+    });
+    document.querySelector("#home-how-to").addEventListener("click", openHowTo);
+    document.querySelector("#home-credits").addEventListener("click", openCredits);
+    document.querySelector("#brand-home").addEventListener("click", goHome);
 
     for (const button of speedButtons) {
       button.addEventListener("click", () => {
@@ -6902,8 +7120,8 @@
       for (const name of howTo.querySelectorAll(".builder-name")) name.hidden = !LET_STUDENTS_SWITCH_BUILDER;
       howTo.querySelector('[data-fill="next-keys"]').textContent = ARROW_KEYS_MOVE_HARTY ? "or Enter, N or Page Down" : "or →, Enter, N or Page Down";
       howTo.querySelector('[data-fill="move-keys"]').textContent = ARROW_KEYS_MOVE_HARTY
-        ? "The arrow keys, W A S D and the arrow pad move Harty on every slide."
-        : "W A S D and the arrow pad move Harty on every slide; ← and → turn the slides.";
+        ? "The arrow keys, W A S D and the arrow pad move Harty when it is the class's turn."
+        : "W A S D and the arrow pad move Harty when it is the class's turn; ← and → turn the slides.";
     }
 
     function showHowToPage(number) {
@@ -6988,6 +7206,7 @@
     document.body.classList.toggle("no-idle", !IDLE_ANIMATIONS);
     if (START_WITH_EXAMPLE) loadExample(true);
     refresh();
+    showView("home");
     if (SHOW_HOW_TO_AT_START) openHowTo();
   </script>
 
@@ -7088,6 +7307,17 @@
       </symbol>
 
       <!-- Icons for the Run button: run, stop, and run again. -->
+      <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-flag" viewBox="0 0 24 24"><path d="M5 21V4 M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="chapter-1" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10.5v4M5 12.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="18" cy="14" r="1.1" fill="currentColor"/></symbol>
+      <symbol id="chapter-2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/></symbol>
+      <symbol id="chapter-3" viewBox="0 0 24 24"><path d="M12 3v18 M5 6h11l3 3-3 3H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="chapter-4" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L3.5 8.5 M3.5 3.5v5h5 M4 13a8 8 0 0 0 14.3 4.9l2.2-2.4 M20.5 20.5v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="chapter-5" viewBox="0 0 24 24"><path d="M3.5 6v12l8-6zM12 6v12l8-6z" fill="currentColor"/></symbol>
+      <symbol id="chapter-6" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12 M7 3c0 4 5 6 5 9s-5 5-5 9 M17 3c0 4-5 6-5 9s5 5 5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
       <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
       <symbol id="icon-step" viewBox="0 0 24 24"><path d="M5 5.2v13.6L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="16.5" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
