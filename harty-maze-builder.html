@@ -799,22 +799,25 @@
     .token-badge[hidden] { display: none; }
     .token-badge.is-done { background: var(--go); color: #fff; }
 
-    /* The chalk arrow that shows a first-time student where Harty goes. */
+    /* The chalk arrow that shows a first-time student where Harty goes: from Harty, over the
+       treasure, to the maze on the right (the shelf is left of the maze since stage 11). */
     .start-arrow {
       position: absolute;
-      top: -4px;
-      right: calc(50% + var(--art) / 2 + 4px);
-      width: 120px;
+      top: -24px;
+      left: calc(50% + var(--art) / 2 + 6px);
+      width: 260px;
       height: 80px;
       overflow: visible;
       pointer-events: none;
       opacity: 0;
       transition: opacity 200ms;
     }
+    .start-arrow.is-up { display: none; }
 
     .start-arrow path { fill: none; stroke: var(--chalk); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
     /* It fades in after Harty has landed on the shelf, then keeps nudging toward the maze. */
-    .show-start-arrow:not(.is-dragging) .start-arrow { opacity: 0.85; animation: arrow-in 400ms ease-out 900ms backwards, nudge 1.6s ease-in-out 1.3s infinite; }
+    .show-start-arrow:not(.is-dragging) .start-arrow { opacity: 0.85; animation: arrow-in 400ms ease-out 900ms backwards, nudge-right 1.6s ease-in-out 1.3s infinite; }
+    .show-start-arrow:not(.is-dragging) .start-arrow.is-up { animation-name: arrow-in, nudge; }
 
     /* The Maze section: size buttons and the example maze. */
     .maze-row { display: flex; align-items: center; gap: 10px; }
@@ -1845,6 +1848,7 @@
     @keyframes wall-draw { from { stroke-dashoffset: 100; stroke: var(--harty); } 70% { stroke: var(--harty); } to { stroke-dashoffset: 0; } }
     @keyframes float { 0%, 100% { transform: translateY(-8px) rotate(-2deg); } 50% { transform: translateY(-16px) rotate(2deg); } }
     @keyframes nudge { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-8px, 5px); } }
+    @keyframes nudge-right { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, 5px); } }
     @keyframes pick-up { from { transform: scale(0.75); } }
     @keyframes ready {
       0%, 100% { box-shadow: 0 5px 0 var(--slate-deep), 0 0 0 0 rgba(242, 102, 28, 0.55); }
@@ -1966,7 +1970,9 @@
       .shelves { grid-template-columns: 1fr 1fr; gap: 0 24px; }
 
       /* The board is above the shelves here, so the chalk arrow points up. */
-      .start-arrow {
+      .start-arrow.is-right { display: none; }
+      .start-arrow.is-up {
+        display: block;
         top: auto;
         bottom: calc(100% - 6px);
         right: auto;
@@ -2148,7 +2154,10 @@
               <span class="token-badge" hidden></span>
               <span class="token-name">Harty</span>
               <span class="token-info">Starts here</span>
-              <svg class="start-arrow" viewBox="0 0 120 80" aria-hidden="true">
+              <svg class="start-arrow is-right" viewBox="0 0 260 80" aria-hidden="true">
+                <g filter="url(#chalk)"><path d="M6 46 C 50 4, 190 -6, 244 58"/><path d="M242 40 L 244 58 L 227 53"/></g>
+              </svg>
+              <svg class="start-arrow is-up" viewBox="0 0 120 80" aria-hidden="true">
                 <g filter="url(#chalk)"><path d="M114 26 C 88 4, 42 8, 18 50"/><path d="M8 34 L 17 53 L 37 45"/></g>
               </svg>
             </button>
