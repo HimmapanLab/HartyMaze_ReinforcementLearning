@@ -67,14 +67,16 @@
 
     body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 
-    /* ===== Page layout: maze on the left, tools on the right ===== */
+    /* ===== Page layout: the tools and the lesson on the left, the maze on the right =====
+       Like Canva, Scratch or a course page (Jakob's Law): the panel you read and work with sits
+       where the eye starts, and the maze is the canvas. */
     .app {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-columns: 340px minmax(0, 1fr);
       grid-template-rows: var(--top-row) auto;
       grid-template-areas:
-        "stage brand"
-        "stage tools";
+        "brand stage"
+        "tools stage";
       column-gap: 40px;
       row-gap: 14px;
       align-items: start;
@@ -951,31 +953,47 @@
       white-space: pre-line;       /* worked examples can have a second line */
     }
 
-    /* What to do on this slide: a yellow box under the title. */
+    /* What to do now: the one orange card in the panel, with the button that does it inside.
+       Nothing else in the panel is orange, so the eye goes here first (Von Restorff). It used to be
+       a yellow box, but yellow reads as a warning (the advisor's review, 2026-11-25). */
     .lesson-todo {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin: 0 0 10px;
-      padding: 8px 12px;
-      border: 2.5px solid var(--sun);
-      border-radius: 12px;
-      background: rgba(255, 201, 60, 0.12);
-      font-size: 0.95rem;
-      line-height: 1.35;
+      display: grid;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 12px 16px 16px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: var(--harty);
+      color: var(--ink);
+      box-shadow: 0 5px 0 var(--slate-deep);
+      font: 800 1.08rem/1.3 var(--font-display);
     }
     .lesson-todo[hidden] { display: none; }
-    .lesson-todo b { color: var(--sun); }
+    .lesson-todo b { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .lesson-todo-label {
-      flex: none;
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: var(--sun);
-      color: var(--ink);
-      font: 800 0.7rem var(--font-display);
-      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font: 900 0.72rem var(--font-display);
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+    .lesson-todo-label svg { width: 16px; height: 16px; }
+    /* The slide's main button, inside the card: big and white, so it is easy to hit (Fitts). */
+    .next-action { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .next-action[hidden] { display: none; }
+    .next-action .lesson-tool {
+      min-height: 50px;
+      padding: 0 20px;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 4px 0 rgba(29, 26, 59, 0.45);
+      font: 800 1.02rem var(--font-display);
+    }
+    .next-action .lesson-tool:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 26, 59, 0.45); }
+    .next-action .lesson-tool svg { width: 22px; height: 22px; }
 
     /* ===== The dice for policy 0 =====
        A green felt tray with a wooden rim. The die is a real 3D cube (CSS 3D): the 4 arrows on its
@@ -1162,6 +1180,9 @@
     .lesson-tools-label { color: var(--chalk-dim); font-size: 0.86rem; font-weight: 700; }
     .lesson-tools[hidden] { display: none; }
     .lesson-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       min-height: 44px;
       padding: 0 13px;
       border: 2.5px solid var(--chalk-dim);
@@ -1175,24 +1196,42 @@
     .lesson-tool[aria-pressed="true"] { border-color: var(--ink); background: var(--sun); color: var(--ink); }
     .lesson-tool[aria-disabled="true"] { opacity: 0.45; }
     .lesson-tool:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .lesson-tool svg { width: 18px; height: 18px; flex: none; }
 
     /* The value colors, from the worst (red) through 0 to the best (purple), like the notebook. */
     .value-legend { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--chalk-dim); font-size: 0.8rem; font-weight: 600; }
     .value-legend[hidden] { display: none; }
     .legend-bar { height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: linear-gradient(90deg, #c8463a, #f0a596, #f1efe9, #b9acdd, #5f45a7); }
 
-    /* Next and Back. */
-    .lesson-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 2px dashed rgba(159, 179, 191, 0.3); }
-    .lesson-nav .pad { margin-inline: auto; }
-    .lesson-nav .text-btn { color: var(--chalk); }
+    /* Next and Back, with the arrow pad on its own row above them when it is the class's turn,
+       so the keys that move Harty are not mixed up with the ones that turn the page. */
+    .lesson-nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "pad pad pad" "back . next";
+      align-items: center;
+      gap: 10px 16px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(159, 179, 191, 0.3);
+    }
+    .lesson-nav .pad { grid-area: pad; justify-self: center; }
+    #lesson-back { grid-area: back; }
+    #lesson-next { grid-area: next; }
+    .lesson-nav .text-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--chalk); }
+    .lesson-nav svg { width: 18px; height: 18px; flex: none; }
+    /* Next is white, not orange: orange is kept for the card that says what to do now. */
     .lesson-next {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       min-width: 112px;
       min-height: 52px;
-      padding: 0 28px;
+      padding: 0 22px 0 26px;
       border: 3px solid var(--ink);
       border-radius: 999px;
-      background: var(--harty);
-      color: #fff;
+      background: var(--paper);
+      color: var(--ink);
       box-shadow: 0 4px 0 var(--slate-deep);
       font: 800 1.1rem var(--font-display);
       cursor: pointer;
@@ -1270,7 +1309,25 @@
     .fx-reward.is-bad { fill: #e34948; }
     .fx-reward.is-zero { fill: #fff; font-size: 19px; stroke-width: 4px; }
 
-    .run-controls { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .more-controls { margin-top: 12px; }
+    .more-controls summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 2px dashed rgba(159, 179, 191, 0.45);
+      border-radius: 12px;
+      color: var(--chalk-dim);
+      font: 700 0.86rem var(--font-body);
+      cursor: pointer;
+      list-style: none;
+    }
+    .more-controls summary::-webkit-details-marker { display: none; }
+    .more-controls summary::after { content: "›"; margin-left: auto; font-size: 1.2rem; transition: transform 200ms ease; }
+    .more-controls[open] summary::after { transform: rotate(90deg); }
+    .more-controls summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .run-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
     .speed-label { color: var(--chalk-dim); font-size: 0.86rem; font-weight: 600; }
     .speeds { display: flex; gap: 6px; }
     .speed {
@@ -1289,6 +1346,7 @@
 
     /* ===== The arrow pad: four keys laid out like a keyboard's arrow keys =====
        A finger, a mouse, WASD or the arrow keys all move Harty one square. */
+    .pad[hidden] { display: none; }
     .pad {
       --key: 42px;
       display: grid;
@@ -1399,7 +1457,8 @@
       .tools .lesson-title { margin-bottom: 6px; font-size: 1.3rem; }
       .lesson-text { margin-bottom: 8px; font-size: 0.92rem; line-height: 1.38; }
       .lesson-example { margin-bottom: 8px; padding: 8px 10px; font-size: 0.86rem; }
-      .lesson-todo { margin-bottom: 8px; padding: 6px 10px; font-size: 0.88rem; }
+      .lesson-todo { margin-bottom: 8px; padding: 10px 12px 12px; font-size: 0.98rem; }
+      .next-action .lesson-tool { min-height: 44px; padding: 0 14px; }
       .lesson-tools { gap: 6px; }
       .lesson-tool { min-height: 40px; padding: 0 11px; font-size: 0.82rem; }
       .chapter-link { min-height: 44px; padding-block: 4px; }
@@ -1452,6 +1511,9 @@
         width: min(100%, max(300px, calc(100dvh - 470px)));
       }
       .is-running .lesson-nav .pad { --key: 44px; }
+      .is-running .lesson-nav { display: flex; justify-content: space-between; }
+      .is-running .lesson-nav .pad { order: 2; margin-inline: auto; }
+      .is-running #lesson-next { order: 3; }
       .is-running .lesson-next { min-width: 96px; padding: 0 18px; }
 
       /* In the builder, "Walk around" is a bar at the bottom of the screen, under the thumbs. */
@@ -1673,7 +1735,12 @@
         <p id="lesson-count" class="lesson-count"></p>
         <h2 id="lesson-title" class="lesson-title"></h2>
         <!-- What the class should do on this slide. -->
-        <p id="lesson-todo" class="lesson-todo" aria-live="polite" hidden><span class="lesson-todo-label">To do</span><span id="lesson-todo-text"></span></p>
+        <div id="lesson-todo" class="lesson-todo" hidden>
+          <span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Your next step</span>
+          <span id="lesson-todo-text" aria-live="polite"></span>
+          <!-- The slide's main button goes here (see showTools). -->
+          <div id="next-action" class="next-action" hidden></div>
+        </div>
         <!-- Policy 0's dice: it picks each random move (see THE DICE in the script). -->
         <div id="dice-tray" class="dice-tray" hidden>
           <div class="dice-felt" aria-hidden="true">
@@ -1733,18 +1800,21 @@
           <span id="legend-label">Value</span><span id="legend-low">−1</span><span class="legend-bar"></span><span id="legend-high">+1</span>
         </div>
         <div class="lesson-nav">
-          <button id="lesson-back" class="text-btn" type="button">Back</button>
           <div id="lesson-pad" class="pad" role="group" aria-label="Move Harty"></div>
-          <button id="lesson-next" class="lesson-next" type="button">Next</button>
+          <button id="lesson-back" class="text-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button id="lesson-next" class="lesson-next" type="button"><span id="lesson-next-label">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <div class="run-controls">
-          <span id="speed-label" class="speed-label">Speed</span>
-          <div class="speeds" role="group" aria-labelledby="speed-label">
-            <button class="speed" type="button" data-speed="1" aria-pressed="true">1×</button>
-            <button class="speed" type="button" data-speed="2" aria-pressed="false">2×</button>
-            <button class="speed" type="button" data-speed="4" aria-pressed="false">4×</button>
+        <details class="more-controls">
+          <summary>More controls</summary>
+          <div class="run-controls">
+            <span id="speed-label" class="speed-label">Speed</span>
+            <div class="speeds" role="group" aria-labelledby="speed-label">
+              <button class="speed" type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button class="speed" type="button" data-speed="2" aria-pressed="false">2×</button>
+              <button class="speed" type="button" data-speed="4" aria-pressed="false">4×</button>
+            </div>
           </div>
-        </div>
+        </details>
       </section>
     </aside>
   </div>
@@ -2228,6 +2298,7 @@
     const lessonPad = document.querySelector("#lesson-pad");
     const walkSection = document.querySelector("#walk-section");
     const lessonNext = document.querySelector("#lesson-next");
+    const lessonNextLabel = document.querySelector("#lesson-next-label");
     const walkPanel = document.querySelector("#walk-panel");
     const attemptName = document.querySelector("#attempt-name");
     const attemptMoves = document.querySelector("#attempt-moves");
@@ -2243,6 +2314,7 @@
     const rlReturnLine = document.querySelector(".rl-return");
     const lessonTodo = document.querySelector("#lesson-todo");
     const lessonTodoText = document.querySelector("#lesson-todo-text");
+    const nextAction = document.querySelector("#next-action");
     const diceTray = document.querySelector("#dice-tray");
     const diceThrow = document.querySelector("#dice-throw");
     const diceSquash = document.querySelector("#dice-squash");
@@ -4465,6 +4537,7 @@
       showLessonText(slide);
       showTools(slide);
       showDice(slide.dice === true || slide.diceTray === true);
+      lessonPad.hidden = !classMoves(slide);
       showLoop(slide.loop ?? null);
       rlReturnLine.hidden = slide.noReturn === true;
       slide.show?.(play);
@@ -4537,7 +4610,7 @@
       if (cell === null) return;
       const slide = run.slides[run.slide];
       if (slide.onSquare) slide.onSquare(cell);
-      else stepToward(cell);
+      else if (classMoves(slide)) stepToward(cell);
     }
 
     // The circles along the top of the lesson panel: the list of chapters, then one circle for
@@ -4602,9 +4675,28 @@
     // A tool can have a "label" that changes (a getter) and an "inactive" test: inactive buttons
     // look faded but can still be pressed, so Harty can say why nothing happens.
     let toolButtons = [];    // [tool, button] for each button on screen
+    // An icon next to the words on the buttons people know from other apps (Jakob's Law):
+    // play, step, replay, the dice.
+    const TOOL_ICONS = {
+      "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
+      "Another random try": "#icon-dice", "Roll the dice": "#icon-dice", "Start again": "#icon-again",
+      "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again"
+    };
+
+    // The slide's main button goes in the orange card: its first button, unless that is one of
+    // a pair to choose between, or the class answers with the arrow pad.
+    function mainTool(slide) {
+      const first = slide.tools?.[0];
+      if (!first || !slide.todo || first.pressed !== undefined || slide.onMove) return null;
+      if (slide.handName !== undefined && !slide.dice) return null;   // "your try": the pad is the main thing
+      return first;
+    }
+
     function showTools(slide) {
       lessonTools.replaceChildren();
+      nextAction.replaceChildren();
       toolButtons = [];
+      const main = mainTool(slide);
       if (slide.toolsLabel) {
         const label = document.createElement("span");
         label.className = "lesson-tools-label";
@@ -4630,16 +4722,19 @@
           }
           tool.action();
         });
-        lessonTools.append(button);
+        (tool === main ? nextAction : lessonTools).append(button);
         toolButtons.push([tool, button]);
       }
       lessonTools.hidden = lessonTools.childElementCount === 0;
+      nextAction.hidden = nextAction.childElementCount === 0;
       refreshTools();
     }
 
     function refreshTools() {
       for (const [tool, button] of toolButtons) {
-        button.textContent = tool.label;
+        const icon = TOOL_ICONS[tool.label];
+        button.innerHTML = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${icon}"></use></svg>` : "";
+        button.append(tool.label);
         if (tool.inactive) button.setAttribute("aria-disabled", String(tool.inactive()));
       }
     }
@@ -4653,7 +4748,7 @@
 
     function updateLessonNav() {
       lessonBack.disabled = run.slide === 0;
-      lessonNext.textContent = run.slide === run.slides.length - 1 ? "Finish" : "Next";
+      lessonNextLabel.textContent = run.slide === run.slides.length - 1 ? "Finish" : "Next";
     }
 
     function nextSlide() {
@@ -4733,6 +4828,7 @@
       // 1. The game: the rules of the game, learned by playing it
       add(1, {
         title: "Agent and environment",
+        usesPad: true,
         say: "This maze is my world. Walk me around!",
         noReturn: true,
         todo: "Walk Harty around: the arrow keys, W A S D, the arrow pad, or tap a square next to him.",
@@ -5878,8 +5974,18 @@
     // own walks. Some slides use the presses for something else: on "which way?" slides they
     // answer the question, and on the dice slide the dice picks the move.
 
+    // The class moves Harty only on "your turn" slides (the advisor: block the controls while
+    // the computer plays). On the others the pad is hidden, and keys and taps leave Harty alone.
+    function classMoves(slide) {
+      return slide.usesPad === true || slide.dice === true || slide.handName !== undefined || slide.onMove !== undefined;
+    }
+
     function moveInLesson(action, held = false) {
       const slide = run.slides[run.slide];
+      if (!classMoves(slide)) {
+        if (!held) note("Harty moves by himself on this step. You can move him when the arrow pad is showing.");
+        return;
+      }
       run.autoRounds = false;                // any press stops "Play all policies"
       refreshTools();
       if (run.demo !== null) {
@@ -6984,6 +7090,8 @@
       <!-- Icons for the Run button: run, stop, and run again. -->
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
       <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+      <symbol id="icon-step" viewBox="0 0 24 24"><path d="M5 5.2v13.6L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="16.5" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+      <symbol id="icon-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></symbol>
       <symbol id="icon-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 
       <!-- Small pictures used by the effects. -->
