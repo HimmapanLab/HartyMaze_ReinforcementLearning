@@ -1203,6 +1203,107 @@
     .dice-tally-label { font: 700 0.72rem var(--font-display); color: var(--chalk-dim); white-space: nowrap; }
     .dice-total { margin: 4px 0 0; color: var(--chalk-dim); font-size: 0.74rem; }
 
+    /* ===== The picture of a slide's idea (stage 13) =====
+       Made from the game's own art and, where it can, from this maze's real numbers. */
+    .lesson-idea {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 12px 10px;
+      border: 2px solid var(--rule);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .lesson-idea[hidden] { display: none; }
+    .idea-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
+    .idea-group { display: inline-grid; justify-items: center; gap: 3px; }
+    .idea-art { display: block; width: 46px; height: 46px; }
+    .idea-art svg { width: 100%; height: 100%; overflow: visible; }
+    .idea-art.is-small { width: 34px; height: 34px; }
+    .idea-key {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--harty);
+      box-shadow: 0 2px 0 rgba(29, 26, 59, 0.25);
+    }
+    .idea-key svg { width: 18px; height: 18px; overflow: visible; }
+    .idea-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 2px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font: 800 0.8rem var(--font-display);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .idea-op { font: 900 1.2rem var(--font-display); color: var(--ink); }
+    .idea-cap { color: var(--muted); font: 700 0.7rem var(--font-display); text-align: center; line-height: 1.15; max-width: 110px; }
+    .idea-note { margin: 0; color: var(--muted); font: 700 0.76rem var(--font-display); text-align: center; }
+    .idea-map { display: block; border-radius: 4px; }
+    .idea-crown { color: var(--harty); font-size: 0.9rem; line-height: 1; }
+    .idea-loop { display: grid; gap: 4px; }
+    .idea-loop span { position: relative; padding: 2px 10px; border-bottom: 2.5px solid var(--ink); color: var(--muted); font: 800 0.7rem var(--font-display); text-align: center; white-space: nowrap; }
+    .idea-loop span::after { content: ""; position: absolute; bottom: -6px; width: 0; height: 0; border: 5px solid transparent; }
+    .idea-loop .is-right::after { right: -4px; border-left-color: var(--ink); }
+    .idea-loop .is-left::after { left: -4px; border-right-color: var(--ink); }
+    .idea-coin { display: inline-block; border: 2px solid var(--ink); border-radius: 50%; background: var(--sun); }
+    .idea-bars { display: grid; gap: 6px; width: 100%; max-width: 280px; }
+    .idea-bar { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; color: var(--ink); font: 800 0.74rem var(--font-display); }
+    .idea-bar span:last-child { display: flex; align-items: center; gap: 6px; }
+    .idea-bar i { display: block; height: 14px; border: 2px solid var(--ink); border-radius: 4px; background: var(--harty); }
+    .idea-bar i.is-quiet { background: var(--sun); }
+    .idea-spark { display: flex; align-items: flex-end; gap: 3px; height: 44px; padding-bottom: 2px; border-bottom: 2px solid var(--ink); }
+    .idea-spark i { display: block; width: 9px; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--harty); }
+    .idea-word { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font: 800 0.78rem var(--font-display); }
+    .idea-word svg { width: 18px; height: 18px; }
+    /* The words, folded away. */
+    .lesson-why { margin: 0 0 12px; }
+    .lesson-why summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 2px dashed var(--rule);
+      border-radius: 12px;
+      color: var(--chalk-dim);
+      font: 700 0.86rem var(--font-body);
+      cursor: pointer;
+      list-style: none;
+    }
+    .lesson-why summary::-webkit-details-marker { display: none; }
+    .lesson-why summary::after { content: "›"; margin-left: auto; font-size: 1.2rem; transition: transform 200ms ease; }
+    .lesson-why[open] summary { margin-bottom: 8px; }
+    .lesson-why[open] summary::after { transform: rotate(90deg); }
+    .lesson-why summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .numbers-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      margin: -4px 0 12px;
+      padding: 0 12px;
+      border: 2px solid var(--chalk-dim);
+      border-radius: 999px;
+      background: none;
+      color: var(--chalk);
+      font: 700 0.8rem var(--font-body);
+      cursor: pointer;
+    }
+    .numbers-toggle[hidden] { display: none; }
+    .numbers-toggle[aria-pressed="true"] { border-color: var(--ink); background: var(--sun); color: var(--ink); }
+    .numbers-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
     /* The list of chapters. */
     .chapter-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
     .chapter-link {
@@ -1362,7 +1463,7 @@
     .mark-state { fill: none; stroke: var(--sun); stroke-width: 4; stroke-dasharray: 10 8; }
     .mark-label rect { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
     .mark-label text { fill: var(--ink); font: 800 14px var(--font-display); text-anchor: middle; dominant-baseline: central; }
-    .mark-label.is-good rect { fill: #8f7cc4; }
+    .mark-label.is-good rect { fill: var(--good-fx); }
     .mark-label.is-bad rect { fill: #e2705f; }
     .mark-label.is-good text, .mark-label.is-bad text { fill: #fff; }
     .mark-label.is-best rect { fill: var(--sun); }
@@ -1920,12 +2021,18 @@
           </div>
           <div class="dice-info">
             <p id="dice-result" class="dice-result" aria-live="polite"></p>
-            <p class="dice-odds">4 arrows and 2 "roll again" sides: each move comes up 1 time in 4.</p>
+            <p class="dice-odds">Each arrow: 1 time in 4 (the dashed line).</p>
             <div id="dice-tally" class="dice-tally" aria-label="How often each arrow came up"></div>
             <p id="dice-total" class="dice-total" aria-hidden="true"></p>
           </div>
         </div>
-        <div id="lesson-text" class="lesson-text" aria-live="polite"></div>
+        <!-- The idea of the slide as a picture (stage 13: less writing, more visual). -->
+        <div id="lesson-idea" class="lesson-idea" role="img" hidden></div>
+        <!-- The same idea in words, folded away until someone asks "why?". -->
+        <details id="lesson-why" class="lesson-why">
+          <summary>Why? Read it in words</summary>
+          <div id="lesson-text" class="lesson-text" aria-live="polite"></div>
+        </details>
         <!-- Chapter 4: the loop of policy iteration, with the step Harty is doing lit up. -->
         <div id="loop-panel" class="loop-panel" aria-hidden="true" hidden>
           <span class="loop-step" data-phase="evaluate">Evaluate</span><span class="loop-arrow">→</span>
@@ -1948,12 +2055,14 @@
             <span class="rl-arrow">→</span>
             <div class="rl-slot"><span class="rl-label">Next state</span><strong id="rl-next">–</strong></div>
           </div>
-          <p class="rl-return">Return (rewards added up, later ones count less): <strong id="rl-return">0</strong></p>
+          <p class="rl-return">Return: <strong id="rl-return">0</strong></p>
         </div>
         <div id="lesson-tools" class="lesson-tools" hidden></div>
         <div id="value-legend" class="value-legend" aria-hidden="true" hidden>
           <span id="legend-label">Value</span><span id="legend-low">−1</span><span class="legend-bar"></span><span id="legend-high">+1</span>
         </div>
+        <!-- The colors say it all, so the numbers on the squares are off until someone wants them. -->
+        <button id="numbers-toggle" class="numbers-toggle" type="button" aria-pressed="false" hidden>Show numbers</button>
         <div class="lesson-nav">
           <div id="lesson-pad" class="pad" role="group" aria-label="Move Harty"></div>
           <button id="lesson-back" class="text-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
@@ -2445,6 +2554,8 @@
     const lessonCount = document.querySelector("#lesson-count");
     const lessonTitle = document.querySelector("#lesson-title");
     const lessonText = document.querySelector("#lesson-text");
+    const lessonIdea = document.querySelector("#lesson-idea");
+    const numbersToggle = document.querySelector("#numbers-toggle");
     const lessonExample = document.querySelector("#lesson-example");
     const lessonTools = document.querySelector("#lesson-tools");
     const valueLegend = document.querySelector("#value-legend");
@@ -4815,6 +4926,7 @@
       lessonTodo.hidden = !slide.todo;
       lessonTodoText.innerHTML = slide.todo ?? "";   // written in this file, with <b> around buttons to press
       lessonText.innerHTML = slide.text;             // written in this file, with <b> around the new words
+      showIdea(slide);
       showExample(null);
     }
 
@@ -4977,7 +5089,7 @@
         usesPad: true,
         say: "This maze is my world. Walk me around!",
         noReturn: true,
-        todo: "Walk Harty around: the arrow keys, W A S D, the arrow pad, or tap a square next to him.",
+        todo: "Walk Harty around with the arrows, or tap a square next to him.",
         text: "In reinforcement learning, a learner called the <b>agent</b> acts in an <b>environment</b>. Here Harty is the agent, and the maze is his environment. Each square he can stand on is a <b>state</b>.",
         show: () => markStates(maze)
       });
@@ -4985,7 +5097,7 @@
         title: "Actions",
         say: "In every state I can take 4 actions.",
         noReturn: true,
-        todo: "Watch Harty try each action from his square.",
+        todo: "Watch Harty try his 4 moves.",
         text: "The <b>actions</b> are up, down, left and right. A wall or the edge of the maze blocks a move: Harty bumps, stays where he is, and it still counts as a move." +
           (maze.portals.size > 0 ? " A portal sends him straight to its partner square." : ""),
         show: () => showExample(actionsText(maze, maze.start)),
@@ -4996,15 +5108,15 @@
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
         todo: holes
-          ? `Find the ${formatReward(REWARD_TREASURE)} and the ${formatReward(REWARD_HOLE)} on the maze, then press <b>Next</b>.`
-          : `Find the ${formatReward(REWARD_TREASURE)} on the maze, then press <b>Next</b>.`,
+          ? `Find the ${formatReward(REWARD_TREASURE)} and the ${formatReward(REWARD_HOLE)} on the maze.`
+          : `Find the ${formatReward(REWARD_TREASURE)} on the maze.`,
         text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole, ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
         show: () => markRewards(maze)
       });
       add(1, {
         title: "The return",
         say: "The sooner I get the treasure, the better!",
-        todo: "Read the example below, then press <b>Next</b>.",
+        todo: "Later rewards count less. Press <b>Next</b> when ready.",
         text: `The <b>return</b> adds up an episode's rewards, but later ones count less: each extra move multiplies a reward by ${DISCOUNT}, the <b>discount</b>. Treasure on move 1: return 1. On move 3: ${DISCOUNT} × ${DISCOUNT} = ${formatValue(DISCOUNT ** 2)}. A hole counts the same way, with ${formatReward(REWARD_HOLE)}.`,
         show: () => {
           markRewards(maze);
@@ -5015,7 +5127,7 @@
         title: "Your try",
         handName: "Your try",
         say: "Your turn! Get me to the treasure, fast.",
-        todo: "Steer Harty to the treasure. Then press <b>Start again</b> and try to raise your return.",
+        todo: "Steer Harty to the treasure. Then try again for a better return.",
         text: `${holes ? "Keep out of the holes. " : ""}Watch the panel: state, action, reward, next state. Your return shows how well you did: the fewer moves, the higher it is.`,
         show: () => markRewards(maze),
         play: waitForClass,
@@ -5033,7 +5145,7 @@
         title: "Chapter 1 done",
         thought: "?",
         say: "You can see the way. I have to work it out!",
-        todo: "Press <b>Next</b> for chapter 2: policy evaluation.",
+        todo: "Press <b>Next</b> for chapter 2.",
         text: "<ul class=\"lesson-list\"><li>Harty is the <b>agent</b>, the maze is his <b>environment</b>, and each square is a <b>state</b>.</li><li>Each <b>action</b> earns a <b>reward</b>. One try is an <b>episode</b>.</li><li>The <b>return</b> adds up an episode's rewards, and later ones count less.</li></ul>Harty knows the rules, but not which moves pay off later. He learns in three steps: find out how good his way of choosing moves is (chapter 2), improve it (chapter 3), and repeat (chapter 4).",
         play: lightRecipe
       });
@@ -5045,7 +5157,7 @@
         thought: "?",
         diceTray: true,
         say: "I have no favorite moves yet, so the dice picks every move.",
-        todo: "Watch a random try. Press <b>Another random try</b>, or tap a square to start one there.",
+        todo: "Watch a random try, or tap a square to start one there.",
         text: "A <b>policy</b> is how Harty chooses an action in every state. With no favorites yet, he starts with <b>policy 0</b>: before every move he rolls the dice, so each action comes up 1 time in 4. How good is it? One try is just luck. Harty wants each square's <b>value</b>: the return he can expect from there, on average.",
         play: walkAtRandom,
         tools: [{ label: "Another random try", action: () => replay(walkAtRandom) }],
@@ -5058,20 +5170,20 @@
         title: "Start at 0, then sweep",
         thought: "?",
         say: "My value depends on my neighbors' values. And theirs on theirs!",
-        todo: "Press <b>Next sweep</b>. Then tap a square that changed to see why.",
+        todo: "Sweep once. Then tap a square that changed.",
         text: `A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Moving at random, a square's value is the average of its 4 scores: the <b>Bellman equation</b>. But every value needs other values first! So Harty starts them all at 0 and updates every square at once. That is one <b>sweep</b>.`,
         sweeps: { ...walkerSweepsShown, from: 0 },
         onSweep: (at) => hartySays(at === 0 ? "My value depends on my neighbors' values. And theirs on theirs!"
           : at === 1 ? `Only squares one move from the treasure${holes ? " or a hole" : ""} changed. Why?`
-          : `Sweep ${at}: the numbers spread one move further.`),
+          : `Sweep ${at}: the colors spread one move further.`),
         tools: sweepTools(false),
         onSquare: pickSweepSquare
       });
       add(2, {
         title: "Sweep after sweep",
         thought: "?",
-        say: "Each sweep, the numbers spread one move further.",
-        todo: "Press <b>Next sweep</b> a few times. Tap any square to see how its new value comes from the old ones.",
+        say: "Each sweep, the colors spread one move further.",
+        todo: "Sweep a few times. Tap a square to see why it changed.",
         text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from the treasure${holes ? " and the holes" : ""}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
         sweeps: { ...walkerSweepsShown, from: "last" },
         tools: sweepTools(),
@@ -5106,7 +5218,7 @@
         dice: true,
         handName: "Your random try",
         say: "Your turn! You roll, the dice picks the move.",
-        todo: "Press <b>Roll the dice</b>, or any arrow or W A S D: the dice picks every move. Compare your return with the number on Harty's square.",
+        todo: "Roll the dice for every move. Is your return near the average?",
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
         play: waitForClass,
@@ -5128,7 +5240,7 @@
         title: "Chapter 2 done",
         thought: "?",
         say: "Now I know how good moving at random is. Can I do better?",
-        todo: "Press <b>Next</b> for chapter 3: policy improvement.",
+        todo: "Press <b>Next</b> for chapter 3.",
         text: `<ul class="lesson-list"><li><b>Policy evaluation</b> works out the value of every square for one policy.</li><li>Every value starts at 0. Each <b>sweep</b> updates them all with the <b>Bellman equation</b>, using the values from the sweep before.</li><li>It stops when the values stop changing. For moving at random, that took ${walkerSweeps} sweeps.</li></ul>`,
         show: showWalker
       });
@@ -5139,8 +5251,8 @@
       add(3, {
         title: "Which way?",
         thought: "?",
-        say: `I'm on ${squareName(quiz)}. Which way should I go? Use the numbers!`,
-        todo: "Press the arrow you think is best. Harty only leans that way and shows its score. Find the best one!",
+        say: `I'm on ${squareName(quiz)}. Which way should I go? Use the colors!`,
+        todo: "Press the arrow you think scores best.",
         text: `Harty uses the values of moving at random from chapter 2. A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Which move scores best here?`,
         show: () => {
           showWalker();
@@ -5154,7 +5266,7 @@
         title: "Average or best?",
         thought: "?",
         say: "Random me takes the average. Smart me takes the best!",
-        todo: "Tap any square to see its four scores and their average.",
+        todo: "Tap a square: its 4 scores and their average.",
         text: "Moving at random, Harty gets the average of the four scores, and that average is this square's value. Choosing the best score instead is <b>policy improvement</b>: it can only do as well as the average, or better.",
         show: () => {
           showWalker();
@@ -5175,7 +5287,7 @@
           title: "Stay or go?",
           thought: "?",
           say: `I'm on ${squareName(stay)}. Should I leave? Check the scores!`,
-          todo: "Press the arrows to compare staying put with moving away.",
+          todo: "Press the arrows: stay put, or move away?",
           text: `A bump keeps Harty on his square, so it scores ${DISCOUNT} × his own value. Moving scores ${DISCOUNT} × the value of the square he moves to. Which is best here?`,
           show: () => {
             showWalker();
@@ -5192,7 +5304,7 @@
       add(3, {
         title: "Policy 1",
         say: "My best move in every square: that's policy 1!",
-        todo: "Tap a square to see why its arrow won. <b>Walk policy 1</b> shows where it takes Harty.",
+        todo: "Tap a square to see why its arrow won.",
         text: `Every square now has one arrow, its best-scoring move. This is <b>policy 1</b>. Unlike policy 0 it never rolls a dice: same square, same move. ${describePlan(maze, policy1)} ${braveText(maze, policy1)}`,
         show: () => {
           showWalker();
@@ -5209,7 +5321,7 @@
       add(3, {
         title: "Chapter 3 done",
         say: "Policy 1! But how good is it?",
-        todo: "Press <b>Next</b> for chapter 4: policy iteration.",
+        todo: "Press <b>Next</b> for chapter 4.",
         text: "<ul class=\"lesson-list\"><li><b>Policy improvement</b>: in every square, switch to the move with the best score.</li><li>The scores come from the values that policy evaluation worked out.</li><li>The best score is never worse than the average, so the new policy is never worse than the old one.</li></ul>To know how good policy 1 really is, Harty has to evaluate it, sweep by sweep. Evaluate, improve, evaluate, improve: that is chapter 4.",
         show: () => {
           showWalker();
@@ -5223,7 +5335,7 @@
         title: "Evaluate, improve, repeat",
         loop: "",
         say: "Evaluate, improve, and again, until nothing changes.",
-        todo: "Read, then press <b>Next</b> to evaluate policy 1.",
+        todo: "Press <b>Next</b> to evaluate policy 1.",
         text: `<b>Policy iteration</b> repeats two steps: <b>evaluate</b> the policy (chapter 2), then <b>improve</b> it (chapter 3), until improving changes no arrow. Harty has done it once: he evaluated moving at random (${walkerSweeps} sweeps) and improved it into policy 1. Next: evaluate policy 1.`,
         show: () => {
           showWalker();
@@ -5235,7 +5347,7 @@
         title: "Evaluate policy 1",
         loop: "evaluate",
         say: "Every value starts at 0 again. Sweep!",
-        todo: "Watch the sweeps. Then tap a square to see how its value was worked out.",
+        todo: "Watch the sweeps, then tap a square.",
         text: `The same sweeps as in chapter 2, but with arrows there is no average: a square's value = reward + ${DISCOUNT} × the value of the square its arrow leads to. Each sweep reaches one move further back along the arrows.`,
         show: () => { run.view.arrows = policy1; },
         sweeps: { trace: traces[1], legend: "Value with policy 1", from: 0 },
@@ -5255,8 +5367,8 @@
       add(4, {
         title: "Better than policy 0?",
         loop: "",
-        say: wentDown ? "Policy 1 is better than moving at random." : "No number went down! Policy 1 beats random moves.",
-        todo: "Switch between the <b>Policy 0</b> and <b>Policy 1</b> numbers. Then tap a square to watch policy 1 from there.",
+        say: wentDown ? "Policy 1 is better than moving at random." : "No square got worse! Policy 1 beats random moves.",
+        todo: "Switch between policy 0 and policy 1. Which looks better?",
         text: `${betterText(maze, walker.values, round2.values)} A square's value is exactly the return Harty gets by following the arrows from there.`,
         show: () => {
           showPolicy1();
@@ -5284,7 +5396,7 @@
           title: "Improve again",
           loop: "improve",
           say: "Same rule again. Which square will change? Tap it!",
-          todo: "Tap the square you think will switch its arrow, or press <b>Show me</b>.",
+          todo: "Tap the square whose arrow will switch.",
           text: `Harty improves policy 1 the same way: every square takes the move with the best score, now using policy 1's values. Which square will switch its arrow? Hint: look for a square that could step onto a ${goodColorWord()} one.`,
           show: showPolicy1,
           onSquare: (cell) => {
@@ -5321,7 +5433,7 @@
           title: `Policy ${after}`,
           loop: "improve",
           say: `Improve: ${plural(round.changedCells.length, "square")} found a better move. That's policy ${after}!`,
-          todo: "Watch: first the orange arrows change, then the sweeps evaluate the new policy. <b>Play all policies</b> carries on by itself.",
+          todo: "Watch the arrows change, then the sweeps.",
           text: `<b>Improve:</b> every square takes its best move, using policy ${before}'s values. The orange arrows changed. <b>Evaluate:</b> every value starts at 0 again, and Harty sweeps until they settle. The new values are never lower than the old ones.`,
           show: () => {
             run.view.values = round.values;
@@ -5342,7 +5454,7 @@
         title: "Optimal!",
         loop: "",
         say: "Nothing changed this time. My policy is optimal!",
-        todo: "Read, then press <b>Next</b> to watch the best policy.",
+        todo: "No arrow changes any more. Press <b>Next</b>.",
         text: `When improving changes no arrow, every arrow is already the best move for its values, and no policy scores higher on any square: the policy is <b>optimal</b>. Evaluate, improve, repeat until nothing changes: that's <b>policy iteration</b>. Harty evaluated ${rounds.length} policies, with ${totalSweeps} sweeps in all.`,
         show: () => {
           showBest();
@@ -5355,7 +5467,7 @@
       add(4, {
         title: "Follow the best policy",
         say: "Now I just follow my arrows. No more guessing!",
-        todo: "Watch Harty follow his arrows. Then tap any square to start him there.",
+        todo: "Watch Harty follow his arrows, or tap a square to start there.",
         text: `${bestPolicyText(maze, bestValues, bestWalk)} A policy has an action for every state, so Harty knows the way from anywhere.`,
         show: showBest,
         play: walkBest,
@@ -5374,7 +5486,7 @@
       add(4, {
         title: "Can you beat it?",
         say: "Your turn! Change my arrows. Can you do better?",
-        todo: "Tap a square to turn its arrow. Can you make any number go up?",
+        todo: "Turn an arrow by tapping its square. Can any square do better?",
         text: "Each tap turns an arrow, and Harty evaluates your new policy straight away. Watch the numbers: some go down, but none can go up. That is what optimal means: no policy scores higher on any square.",
         show: () => showMyPlan(maze, myPlan, bestPlan, bestValues),
         onSquare: (cell) => {
@@ -5392,7 +5504,7 @@
       add(4, {
         title: "Chapter 4 done",
         say: "I found the best policy! It took a lot of sweeps, though.",
-        todo: "Press <b>Next</b> for chapter 5: value iteration.",
+        todo: "Press <b>Next</b> for chapter 5.",
         text: `<ul class="lesson-list"><li><b>Policy iteration</b>: evaluate, improve, repeat, until improving changes no arrow.</li><li>The policy it ends with is <b>optimal</b>: the best return from every square.</li><li>Every evaluation started at 0 and swept until the values settled: ${totalSweeps} sweeps in all.</li></ul>`,
         show: showBest
       });
@@ -5404,7 +5516,7 @@
       add(5, {
         title: "So many sweeps",
         say: `${totalSweeps} sweeps! Most of them just to evaluate policies.`,
-        todo: "Read, then press <b>Next</b> for a faster way.",
+        todo: "Press <b>Next</b> for a faster way.",
         text: "Before policy iteration can change a single arrow, it evaluates the whole policy: every value from 0, sweep after sweep, until they settle. Then the next policy starts from 0 again. Evaluating takes many sweeps, and that is why policy iteration is not the best algorithm.",
         show: () => {
           showBest();
@@ -5414,7 +5526,7 @@
       add(5, {
         title: "Take the best right away",
         say: "What if every sweep takes the best move straight away?",
-        todo: "Press <b>Next sweep</b> and watch. Tap a square to see which score it took.",
+        todo: "Sweep and watch. Tap a square to see which score it took.",
         text: "Remember chapter 3: random moves take the average of the 4 scores, but a smart Harty takes the best. <b>Value iteration</b> does that in every sweep: a square's new value = the best of its 4 scores. There is no policy to evaluate first. This rule is the <b>Bellman optimality equation</b>.",
         sweeps: { ...shortcutShown, from: 0 },
         onSweep: (at) => {
@@ -5426,7 +5538,7 @@
       add(5, {
         title: "Same answer, fewer sweeps",
         say: `${plural(shortcutCount, "sweep")} instead of ${totalSweeps}. The same best policy!`,
-        todo: "Watch Harty follow the arrows value iteration found. Then tap a square to start him there.",
+        todo: "Watch Harty follow the new arrows, or tap a square.",
         text: `Value iteration stopped after ${plural(shortcutCount, "sweep")}, when the values stopped changing: they are the best policy's values. For the arrows, Harty takes the best move in every square, once, at the end. ${different === 0
           ? "They are the same arrows as policy iteration's best policy."
           : `${plural(different, "arrow")} ${different === 1 ? "points" : "point"} another way than policy iteration's, but ${different === 1 ? "scores" : "score"} just as high.`} Policy iteration needed ${totalSweeps} sweeps.`,
@@ -5442,7 +5554,7 @@
       add(5, {
         title: "Chapter 5 done",
         say: "The same best policy, in far fewer sweeps!",
-        todo: "Press <b>Next</b> for the extra chapter, or <b>Stop</b> to build a new maze.",
+        todo: "Press <b>Next</b> for the extra chapter.",
         text: `<ul class="lesson-list"><li><b>Value iteration</b> improves in every sweep: a square's new value is the best of its 4 scores, the <b>Bellman optimality equation</b>.</li><li>It found the best policy in ${plural(shortcutCount, "sweep")}. Policy iteration needed ${totalSweeps}.</li><li>Both need to know the whole maze. Methods like <b>Q-learning</b> go further: Harty learns from his own tries instead.</li></ul>`,
         show: () => {
           run.view.values = shortcutTrace.values[shortcutCount];
@@ -5459,7 +5571,7 @@
       add(6, {
         title: "The discount",
         say: "How much do I care about rewards that come later?",
-        todo: `Press ${discounts.slice(0, -1).join(", ")} and ${high}, and compare the numbers and the walk.`,
+        todo: `Try each discount. Watch the colors and the walk.`,
         text: discountText(run, low, high),
         show: (play) => showDiscount(play, DISCOUNT),
         toolsLabel: "Discount:",
@@ -5472,6 +5584,35 @@
           })
         }))
       });
+      // The picture of each slide's idea (stage 13). Slides that already show a picture of their
+      // own (the dice tray, the Evaluate → Improve loop, a quiz on the maze) get none.
+      const c = { maze, walker, round2, walkerTrace, walkerSweeps, totalSweeps, shortcutCount, discounts, holes };
+      const IDEA_OF = {
+        "Agent and environment": () => IDEAS.agentEnv(c),
+        "Actions": () => IDEAS.actions(c),
+        "Rewards": () => IDEAS.rewards(c),
+        "The return": () => IDEAS.giveReturn(c),
+        "Your try": () => IDEAS.giveReturn(c),
+        "Chapter 1 done": () => IDEAS.recap(c, [["chapter-1", "agent"], ["icon-pen", "state"], ["icon-step", "action"], ["icon-done", "reward"], ["icon-run", "return"]]),
+        "Start at 0, then sweep": () => IDEAS.bellman(c),
+        "Sweep after sweep": () => IDEAS.sweeps(c),
+        "When does it stop?": () => IDEAS.converge(c),
+        "Chapter 2 done": () => IDEAS.recap(c, [["chapter-2", "policy 0"], ["icon-step", "sweep"], ["chapter-4", "Bellman equation"], ["icon-done", "value"]]),
+        "Which way?": () => IDEAS.bestOf(c),
+        "Average or best?": () => IDEAS.averageOrBest(c),
+        "Stay or go?": () => IDEAS.stayOrGo(c),
+        "Policy 1": () => IDEAS.policy(c, policy1, walker.values, "policy 1"),
+        "Chapter 3 done": () => IDEAS.recap(c, [["chapter-3", "scores"], ["icon-done", "best move"], ["chapter-3", "policy 1"]]),
+        "Better than policy 0?": () => IDEAS.compare(c),
+        "Optimal!": () => IDEAS.policy(c, bestPlan, bestValues, "the best policy"),
+        "Chapter 4 done": () => IDEAS.recap(c, [["chapter-4", "evaluate ⇄ improve"], ["icon-done", "the best policy"]]),
+        "So many sweeps": () => IDEAS.manySweeps(c),
+        "Take the best right away": () => IDEAS.bestRightAway(c),
+        "Same answer, fewer sweeps": () => IDEAS.fewerSweeps(c),
+        "Chapter 5 done": () => IDEAS.recap(c, [["chapter-5", "value iteration"], ["icon-done", "fewer sweeps"]]),
+        "The discount": () => IDEAS.discount(c)
+      };
+      for (const slide of slides) slide.idea ??= IDEA_OF[slide.title];
       return slides;
     }
 
@@ -5716,6 +5857,8 @@
       }
       valueLegend.hidden = values === null;
       legendLabel.textContent = run.view.legend ?? "Value";
+      numbersToggle.hidden = values === null;
+      run.numbers.style.display = showNumbers ? "" : "none";
     }
 
     // Each state's drawings live in three layers: its color under the walls, its arrow over the
@@ -5737,6 +5880,180 @@
         const value = addSvg("text", { x: x + CELL - 13, y: y + CELL - 14, class: "lesson-value" }, run.numbers);
         lessonSquares.set(cell, { group, tint, arrow, value, angle: 0 });
       }
+    }
+
+    // =====================================================================
+    // PICTURES OF THE IDEAS (stage 13: "less writing, more visual")
+    // Each slide shows its idea as a small picture made from the game's own art and, where it can,
+    // from this maze's real numbers. The words are still there, folded under "Why? Read it in words".
+    // =====================================================================
+
+    const ideaCap = (text) => `<span class="idea-cap">${text}</span>`;
+    const ideaGroup = (inner, caption = "") => `<span class="idea-group">${inner}${caption ? ideaCap(caption) : ""}</span>`;
+    const ideaRow = (...parts) => `<div class="idea-row">${parts.join("")}</div>`;
+    const ideaOp = (text) => `<span class="idea-op">${text}</span>`;
+    const ideaNote = (text) => `<p class="idea-note">${text}</p>`;
+    const ideaArt = (symbol, small = false) => `<span class="idea-art${small ? " is-small" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${symbol}"></use></svg></span>`;
+    const ideaKey = (action) => `<span class="idea-key"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES[action]} 12 12)"></use></svg></span>`;
+    const ideaChip = (value, text = formatValue(value)) =>
+      `<span class="idea-chip" style="background: ${valueColor(value)}; color: ${Math.abs(value) / VALUE_SCALE > 0.6 ? "#fff" : "var(--ink)"}">${text}</span>`;
+    const ideaWord = (symbol, word, box = "0 0 24 24") => `<span class="idea-word"><svg viewBox="${box}" aria-hidden="true"><use href="#${symbol}"></use></svg>${word}</span>`;
+    const ideaWall = `<span class="idea-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use><rect x="86" y="8" width="9" height="84" rx="4" fill="#1d1a3b"/></svg></span>`;
+
+    // A small picture of the maze: colors for values, arrows for a policy, the treasure and holes.
+    function ideaMap(maze, { values = null, arrows = null, size = 92 } = {}) {
+      const n = Math.round(Math.sqrt(maze.cells.length));
+      const u = 10;
+      let svg = `<svg class="idea-map" viewBox="-1 -1 ${n * u + 2} ${n * u + 2}" width="${size}" height="${size}" aria-hidden="true">`;
+      for (const cell of maze.cells) {
+        const { row, column } = readKey(cell);
+        const x = column * u;
+        const y = row * u;
+        const value = values?.[cell];
+        const fill = value !== undefined && value !== null ? valueColor(value) : (row + column) % 2 ? "var(--floor-alt)" : "var(--floor)";
+        svg += `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="${fill}"/>`;
+        if (cell === maze.treasure) svg += `<rect x="${x + 2}" y="${y + 2.5}" width="6" height="5" rx="1.2" fill="#dd8b3c" stroke="#1d1a3b" stroke-width="0.9"/>`;
+        else if (maze.holes.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3.2" fill="#1d1a3b"/>`;
+        else if (maze.portals.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3" fill="#2f7cf6" stroke="#1d1a3b" stroke-width="0.8"/>`;
+        else if (arrows?.[cell]) svg += `<path transform="translate(${x + 5} ${y + 5}) rotate(${ANGLES[arrows[cell]]})" d="M0 -3.6 L3.2 0 H1.3 V3.6 H-1.3 V0 H-3.2 Z" fill="#1d1a3b"/>`;
+        if (cell === maze.start && !arrows) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="2.4" fill="#f2661c" stroke="#1d1a3b" stroke-width="0.8"/>`;
+      }
+      for (const wall of maze.walls) {
+        const [a, b] = wall.split("|").map(readKey);
+        const line = a.row === b.row
+          ? [Math.max(a.column, b.column) * u, a.row * u, Math.max(a.column, b.column) * u, a.row * u + u]
+          : [a.column * u, Math.max(a.row, b.row) * u, a.column * u + u, Math.max(a.row, b.row) * u];
+        svg += `<line x1="${line[0]}" y1="${line[1]}" x2="${line[2]}" y2="${line[3]}" stroke="#1d1a3b" stroke-width="1.8" stroke-linecap="round"/>`;
+      }
+      return `${svg}<rect x="0" y="0" width="${n * u}" height="${n * u}" fill="none" stroke="#1d1a3b" stroke-width="1.8"/></svg>`;
+    }
+
+    // Shrinking coins: how much a reward counts, 0, 1, 2... moves later.
+    const ideaCoins = (discount, count = 5) => Array.from({ length: count }, (_, moves) => {
+      const size = Math.max(5, Math.round(26 * Math.pow(discount, moves)));
+      return `<span class="idea-coin" style="width: ${size}px; height: ${size}px"></span>`;
+    }).join("");
+
+    const ideaBars = (rows) => {
+      const most = Math.max(...rows.map(([, count]) => count), 1);
+      return `<div class="idea-bars">${rows.map(([label, count, quiet]) =>
+        `<div class="idea-bar"><span>${label}</span><span><i class="${quiet ? "is-quiet" : ""}" style="width: ${Math.max(4, count / most * 100)}%"></i>${count}</span></div>`).join("")}</div>`;
+    };
+
+    // The pictures. Each gives { html, label }: the label is what a screen reader says.
+    const IDEAS = {
+      agentEnv: (c) => ({
+        label: "Harty, the agent, takes an action in the maze, his environment, and gets back a reward and a new state.",
+        html: ideaRow(ideaGroup(ideaArt("piece-harty"), "agent"),
+          '<span class="idea-loop"><span class="is-right">action</span><span class="is-left">reward + new state</span></span>',
+          ideaGroup(ideaMap(c.maze, { size: 64 }), "environment"))
+      }),
+      actions: () => ({
+        label: "Four actions: up, down, left and right. Into a wall, Harty stays put.",
+        html: ideaRow(ideaGroup(ideaRow(...ACTIONS.map(ideaKey)), "4 actions"), ideaOp("·"), ideaGroup(ideaWall, "a wall: he stays"))
+      }),
+      rewards: (c) => ({
+        label: `Rewards: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(REWARD_STEP)} for any other move.`,
+        html: ideaRow(
+          ideaGroup(ideaArt("piece-treasure") + ideaChip(REWARD_TREASURE, formatReward(REWARD_TREASURE)), "ends the try"),
+          ...(c.holes ? [ideaGroup(ideaArt("piece-hole") + ideaChip(REWARD_HOLE, formatReward(REWARD_HOLE)), "ends the try")] : []),
+          ideaGroup(`<span class="idea-art"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="10" fill="var(--floor)" stroke="#1d1a3b" stroke-width="5"/></svg></span>` + ideaChip(REWARD_STEP, formatReward(REWARD_STEP)), "any other move"))
+      }),
+      giveReturn: () => {
+        const weights = [1, DISCOUNT, DISCOUNT ** 2, DISCOUNT ** 3];
+        const total = weights[3] * REWARD_TREASURE;
+        return {
+          label: `The return adds up the rewards, each one ${DISCOUNT} times smaller per move: 0, 0, 0 then +1 four moves later gives ${formatValue(total)}.`,
+          html: ideaRow(...weights.map((weight, index) => ideaGroup(
+            `<span class="idea-coin" style="width: ${Math.round(26 * weight)}px; height: ${Math.round(26 * weight)}px"></span>` +
+            ideaChip(index === 3 ? REWARD_TREASURE : 0, index === 3 ? formatReward(REWARD_TREASURE) : "0"), `× ${formatValue(weight).replace("−", "")}`)),
+            ideaOp("="), ideaChip(total)) +
+            ideaNote(`later rewards count less: × ${DISCOUNT} every move`)
+        };
+      },
+      bellman: () => ({
+        label: `A square's value is the average of its 4 scores. A move's score is its reward plus ${DISCOUNT} times the value where it lands.`,
+        html: ideaRow(ideaChip(0.3, "value"), ideaOp("="), ideaOp("("), ...ACTIONS.map((action, i) => (i ? ideaOp("+") : "") + ideaKey(action)), ideaOp(")"), ideaOp("÷ 4")) +
+          ideaNote(`score of a move = reward + ${DISCOUNT} × value where it lands`)
+      }),
+      sweeps: (c) => ({
+        label: "Sweep 1, 2 and 3: the colors spread out one square at a time from the treasure and the holes.",
+        html: ideaRow(...[1, 2, 3].flatMap((at, i) => [i ? ideaOp("→") : "", ideaGroup(ideaMap(c.maze, { values: c.walkerTrace.values[Math.min(at, c.walkerSweeps)], size: 70 }), `sweep ${at}`)]))
+      }),
+      converge: (c) => {
+        const shown = Math.min(14, c.walkerSweeps);
+        const changes = Array.from({ length: shown }, (_, i) => biggestChange(c.maze, c.walkerTrace, i + 1));
+        const most = Math.max(...changes, 1e-9);
+        return {
+          label: `The biggest change in each sweep gets smaller and smaller. Harty stops after ${c.walkerSweeps} sweeps.`,
+          html: ideaGroup(`<span class="idea-spark">${changes.map((change) => `<i style="height: ${Math.max(2, change / most * 40)}px"></i>`).join("")}</span>`, "the biggest change, sweep by sweep") +
+            ideaNote(`it stops when no value moves: ${c.walkerSweeps} sweeps here`)
+        };
+      },
+      bestOf: () => {
+        const scores = { up: -0.2, down: 0.3, left: -0.1, right: 0.1 };
+        return {
+          label: "Each move has a score. Harty picks the move with the best score.",
+          html: ideaRow(...ACTIONS.map((action) => ideaGroup((action === "down" ? '<span class="idea-crown">★</span>' : '<span class="idea-crown">&nbsp;</span>') + ideaKey(action) + ideaChip(scores[action])))) +
+            ideaNote("the best score wins")
+        };
+      },
+      averageOrBest: () => ({
+        label: "Policy 0 takes the average of the 4 scores. A better policy takes the best one.",
+        html: ideaRow(
+          ideaGroup(ideaRow(ideaArt("dice-art", true), ideaOp("→"), ideaChip(0.03, "average")), "policy 0: the dice"),
+          ideaOp("vs"),
+          ideaGroup(ideaRow('<span class="idea-crown">★</span>', ideaOp("→"), ideaChip(0.3, "best")), "policy 1: the best move"))
+      }),
+      stayOrGo: () => ({
+        label: `Bumping a wall keeps Harty on his square: that move scores ${DISCOUNT} times his own value. Moving scores ${DISCOUNT} times the value of the next square.`,
+        html: ideaRow(ideaGroup(ideaWall, `stay: ${DISCOUNT} × my value`), ideaOp("or"), ideaGroup(ideaRow(ideaArt("piece-harty", true), ideaKey("right")), `go: ${DISCOUNT} × its value`))
+      }),
+      policy: (c, plan, values, caption) => ({
+        label: `${caption}: every square has one arrow.`,
+        html: ideaGroup(ideaMap(c.maze, { values, arrows: plan, size: 104 }), caption) + ideaNote("one arrow in every square: same square, same move")
+      }),
+      compare: (c) => ({
+        label: "Policy 0's values next to policy 1's values: policy 1 has more good squares.",
+        html: ideaRow(ideaGroup(ideaMap(c.maze, { values: c.walker.values, size: 80 }), "policy 0"), ideaOp("→"), ideaGroup(ideaMap(c.maze, { values: c.round2.values, size: 80 }), "policy 1"))
+      }),
+      manySweeps: (c) => ({
+        label: `One evaluation of moving at random took ${c.walkerSweeps} sweeps; all of policy iteration took ${c.totalSweeps}.`,
+        html: ideaBars([["one evaluation", c.walkerSweeps, true], ["all of policy iteration", c.totalSweeps]]) + ideaNote("every evaluation starts its sweeps again")
+      }),
+      bestRightAway: () => ({
+        label: "Value iteration: a square's new value is the best of its 4 scores, in every sweep.",
+        html: ideaRow(ideaChip(0.4, "value"), ideaOp("="), ideaOp("best of"), ideaOp("("), ...ACTIONS.map(ideaKey), ideaOp(")")) + ideaNote("the best score at once, in every sweep")
+      }),
+      fewerSweeps: (c) => ({
+        label: `Policy iteration took ${c.totalSweeps} sweeps; value iteration took ${c.shortcutCount} for the same best policy.`,
+        html: ideaBars([["policy iteration", c.totalSweeps], ["value iteration", c.shortcutCount, true]]) + ideaNote("the same arrows at the end")
+      }),
+      discount: (c) => ({
+        label: `How much a reward counts 0 to 4 moves later, for discounts ${c.discounts.join(", ")}.`,
+        html: `<div class="idea-bars">${c.discounts.map((discount) => `<div class="idea-bar"><span>discount ${discount}</span><span>${ideaCoins(discount)}</span></div>`).join("")}</div>` +
+          ideaNote("the coin is a reward, one move later each time")
+      }),
+      recap: (c, words) => ({
+        label: `In this chapter: ${words.map(([, word]) => word).join(", ")}.`,
+        html: ideaRow(...words.map(([symbol, word]) => ideaWord(symbol, word)))
+      })
+    };
+
+    // The numbers on the squares: off until someone wants them (the advisor: "the colors are good enough").
+    let showNumbers = false;
+    numbersToggle.addEventListener("click", () => {
+      showNumbers = !showNumbers;
+      numbersToggle.setAttribute("aria-pressed", String(showNumbers));
+      numbersToggle.textContent = showNumbers ? "Hide numbers" : "Show numbers";
+      drawLessonView();
+    });
+
+    function showIdea(slide) {
+      const idea = slide.idea ? slide.idea() : null;
+      lessonIdea.hidden = idea === null;
+      lessonIdea.innerHTML = idea?.html ?? "";
+      lessonIdea.setAttribute("aria-label", idea?.label ?? "");
     }
 
     function valueColor(value) {
@@ -6445,7 +6762,7 @@
         diceTally.append(column);
       }
       diceTally.setAttribute("aria-label", `${plural(total, "roll")} so far: ` + ACTIONS.map((action) => `${action} ${tally[action]}`).join(", "));
-      diceTotal.textContent = total === 0 ? "No rolls yet. The dashed line is 1 in 4." : `${plural(total, "roll")}. The dashed line is 1 in 4.`;
+      diceTotal.textContent = total === 0 ? "No rolls yet" : plural(total, "roll");
     }
 
     // The next turn of the cube: the side that should face the class, after at least "spin"
@@ -7374,6 +7691,7 @@
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
       <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
       <symbol id="icon-step" viewBox="0 0 24 24"><path d="M5 5.2v13.6L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="16.5" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+      <symbol id="dice-art" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="16" fill="#fffef8" stroke="#1d1a3b" stroke-width="5"/><circle cx="34" cy="34" r="7" fill="#1d1a3b"/><circle cx="50" cy="50" r="7" fill="#1d1a3b"/><circle cx="66" cy="66" r="7" fill="#1d1a3b"/></symbol>
       <symbol id="icon-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/></symbol>
       <symbol id="icon-again" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 
