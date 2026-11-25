@@ -97,7 +97,69 @@
     /* ===== Home: Learn (the chapters) and Make (build a maze) ===== */
     .home { display: none; }
     .is-home .home { display: flex; flex-direction: column; gap: 15px; width: 1180px; margin: 0 auto; padding: 12px 28px 8px; }
-    .is-home .app { display: none; }
+    .is-home .app, .is-lab .app { display: none; }
+    /* ===== The Lab ===== */
+    .lab { display: none; }
+    .is-lab .lab {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr) 236px;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "brand brand brand" "panel stage side";
+      column-gap: 28px;
+      row-gap: 12px;
+      align-items: start;
+      width: 1440px;
+      height: 860px;
+      margin: 0 auto;
+      padding: 14px 24px 18px;
+    }
+    .lab-top { grid-area: brand; }
+    .lab-panel { grid-area: panel; display: flex; flex-direction: column; gap: 12px; align-self: stretch; min-height: 0; }
+    .lab-stage { grid-area: stage; justify-self: center; width: min(100%, 700px); }
+    .lab-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .lab-levels { display: flex; gap: 6px; }
+    .lab-level { flex: 1 1 0; display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 4px; border: 2px solid var(--chalk-dim); border-radius: 12px; background: none; color: var(--chalk); font: 800 0.74rem var(--font-display); cursor: pointer; }
+    .lab-level b { font-size: 1rem; }
+    .lab-level[aria-current="true"] { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+    .lab-level:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .lab-stars { color: var(--harty); letter-spacing: 1px; }
+    .lab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .lab-stat { display: grid; justify-items: center; padding: 6px 4px; border: 2px solid var(--rule); border-radius: 12px; }
+    .lab-stat span { color: var(--chalk-dim); font: 700 0.7rem var(--font-display); }
+    .lab-stat b { font: 900 1.3rem var(--font-display); }
+    .lab-stat.is-harty { border-color: var(--harty); }
+    .lab-events { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .lab-events li { padding: 5px 10px; border-radius: 10px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); font-size: 0.86rem; box-shadow: inset 4px 0 0 var(--tone, var(--rule)); }
+    .lab-floor { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; }
+    .lab-floor-art { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--floor); box-shadow: inset 0 0 0 2.5px var(--ink); overflow: hidden; }
+    .lab-floor-art svg { width: 100%; height: 100%; overflow: visible; }
+    .lab-board { position: relative; display: grid; border: 6px solid var(--ink); border-radius: 10px; background: var(--ink); box-shadow: 0 6px 0 var(--slate-deep); }
+    .lab-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; margin: 0; background: var(--floor); transition: background-color 300ms ease; }
+    button.lab-cell { cursor: pointer; }
+    .lab-cell > svg { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; pointer-events: none; }
+    .lab-cell > svg.is-fill { inset: 0; width: 100%; height: 100%; }
+    .lab-cell > svg.is-faint { opacity: 0.4; }
+    .lab-arrow { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: rgba(255, 255, 255, 0.9); color: var(--ink); pointer-events: none; }
+    .lab-arrow svg { width: 16px; height: 16px; }
+    .lab-harty { position: absolute; z-index: 3; pointer-events: none; transition: left 260ms ease, top 260ms ease; }
+    .lab-harty svg { width: 100%; height: 100%; overflow: visible; }
+    .lab-harty.is-stuck svg { animation: lab-stuck 380ms ease; }
+    .lab-harty.is-slip svg { animation: lab-slip 420ms ease; }
+    @keyframes lab-stuck { 25% { transform: translateX(-6%); } 50% { transform: translateX(6%); } 75% { transform: translateX(-4%); } }
+    @keyframes lab-slip { 30% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
+    .lab-pop { position: absolute; z-index: 6; width: 230px; display: grid; gap: 3px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); font-size: 0.82rem; }
+    .lab-pop b { font: 900 0.95rem var(--font-display); }
+    .lab-pop .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .lab-pop .row svg { width: 14px; height: 14px; vertical-align: -2px; }
+    .lab-pop .sum { padding-top: 4px; border-top: 2px solid var(--ink); font-weight: 800; }
+    .lab-pop .chance { display: inline-block; height: 8px; border-radius: 4px; background: var(--harty); }
+    .lab-panel .lesson-title { margin: 2px 0 0; font-size: 1.55rem; line-height: 1.15; }
+    .lab-panel .next-action .lesson-tool { padding: 0 12px; }
+    .lab-views { display: grid; gap: 8px; }
+    .lab-views .lesson-tool, .lab-side > .lesson-tool { justify-content: flex-start; width: 100%; }
+    .lab-side .value-legend { grid-template-columns: auto 1fr auto; grid-template-areas: "label label label" "low bar high"; margin: 0; row-gap: 4px; }
+    .lab-side .value-legend > span:first-child { grid-area: label; }
+    .lab-side .legend-bar { grid-area: bar; }
     .home-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .home-top h1 { margin: 0; font: 800 2.15rem/1 var(--font-display); transform: rotate(-2deg); transform-origin: left center; }
     .home-links { margin: 0; color: var(--chalk-dim); font-size: 0.95rem; }
@@ -1792,6 +1854,7 @@
 
     /* ===== Tablets held upright, and phones: everything in one column ===== */
     @media (max-width: 900px) {
+      .is-lab .lab { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "stage" "side" "panel"; width: auto; height: auto; padding: 16px; }
       .app {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto auto auto;
@@ -1945,14 +2008,35 @@
           <span class="home-card-text"><strong id="home-build-title">Build a maze</strong><small>Draw walls, place the pieces and walk Harty around. The chapters then use your maze.</small></span>
           <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <div class="home-card is-later">
+        <button id="home-lab" class="home-card" type="button">
           <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
-          <span class="home-card-text"><strong>Lab: play yourself <span class="soon-tag">Coming soon</span></strong><small>A bigger maze with hidden traps. Can you beat Harty's score?</small></span>
-        </div>
+          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>3 levels with hidden spikes, slippery ice and mud. Can you match Harty?</small></span>
+          <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     </section>
 
     <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez</p></footer>
+  </main>
+
+  <!-- THE LAB: play yourself (stage 17). Its own mazes, so the class's maze is never touched.
+       New floors: rock, hidden spikes, mud and slippery ice, and a coin bag (see LAB RULES). -->
+  <main id="lab" class="lab" aria-label="Lab: play yourself">
+    <header class="brand lab-top">
+      <div class="brand-text">
+        <h1><button class="brand-home" type="button" data-go-home aria-label="Harty's Maze: go to Home">Harty's Maze</button></h1>
+        <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
+      </div>
+      <p id="lab-where" class="top-where">Lab</p>
+      <span class="brand-gap"></span>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+      <button class="run-btn is-stop" type="button" data-go-home><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"></use></svg><span>Home</span></button>
+    </header>
+    <aside id="lab-panel" class="lab-panel"></aside>
+    <section class="lab-stage" aria-label="The Lab maze">
+      <div id="lab-board" class="lab-board"></div>
+    </section>
+    <aside id="lab-side" class="lab-side"></aside>
   </main>
 
   <div class="app">
@@ -4363,6 +4447,14 @@
         return;                           // Escape closes the guide by itself
       }
       if (view === "home") return;          // Home has only buttons: no keys to listen to
+      if (view === "lab") {
+        const action = moveKeyOf(event);
+        if (action !== null && !event.repeat) {
+          event.preventDefault();
+          moveHarty(action);
+        }
+        return;
+      }
       if (event.key === "Escape" && run !== null) {
         goHome();
       } else if (run !== null && (event.key === "PageDown" || event.key === "PageUp")) {
@@ -5990,6 +6082,7 @@
       document.documentElement.dataset.palette = palette;
       document.querySelectorAll(".theme-switch").forEach((button) => button.setAttribute("aria-checked", String(palette === "chalk")));
       if (run !== null) drawLessonView();
+      if (view === "lab") renderLab();
     }
     // The colors are darkest at the biggest reward (1, with the usual rewards).
     const VALUE_SCALE = Math.max(Math.abs(REWARD_TREASURE), Math.abs(REWARD_HOLE), Math.abs(REWARD_STEP)) || 1;
@@ -7473,7 +7566,7 @@
     // Nothing is saved in the browser, so the ticks only last for this visit.
     // =====================================================================
 
-    let view = "home";                // "home", "build" or "lesson"
+    let view = "home";                // "home", "build", "lesson" or "lab"
     let lastChapter = 0;              // the chapter the class was in last, or 0
     const chaptersDone = new Set();   // the chapters the class reached the end of
     const HOME_PARTS = [
@@ -7488,7 +7581,9 @@
     function showView(next) {
       view = next;
       document.body.classList.toggle("is-home", next === "home");
+      document.body.classList.toggle("is-lab", next === "lab");
       if (next === "home") renderHome();
+      if (next === "lab") renderLab();
       if (next === "build") topWhere.textContent = "Build a maze";
       fitToScreen();
       window.scrollTo(0, 0);
@@ -7502,7 +7597,7 @@
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
       const wide = !narrowScreen.matches;
-      for (const [box, [width, height]] of [[appBox, DESIGN_SIZES.app], [homeBox, DESIGN_SIZES.home]]) {
+      for (const [box, [width, height]] of [[appBox, DESIGN_SIZES.app], [homeBox, DESIGN_SIZES.home], [document.querySelector("#lab"), DESIGN_SIZES.app]]) {
         const zoom = FIT_TO_SCREEN && wide ? Math.min(window.innerWidth / width, window.innerHeight / height, FIT_MAX_ZOOM) : 1;
         box.style.zoom = zoom === 1 ? "" : zoom.toFixed(4);
       }
@@ -7594,6 +7689,261 @@
     document.querySelector("#home-how-to").addEventListener("click", openHowTo);
     document.querySelector("#home-credits").addEventListener("click", openCredits);
     document.querySelector("#brand-home").addEventListener("click", goHome);
+
+    // =====================================================================
+    // THE LAB: play yourself (stage 17)
+    // Three levels on their own mazes, so the class's maze is never touched. New floors:
+    // rock, hidden spikes, mud, slippery ice and a coin bag. "How Harty sees it" shows what the
+    // computer knows: every trap, the value of each square, his best move, and its chances.
+    // =====================================================================
+
+    const LAB_RULES = {
+      iceKeepsCourse: 0.7,     // on ice a move goes the chosen way this often (the advisor's rule)...
+                               // ...and each of the other 3 ways (1 - 0.7) / 3 = 10% of the time
+      mudWorks: 0.5,           // ASSUMPTION: a move out of mud works half the time; otherwise Harty stays
+      spikesReward: -0.5,      // ASSUMPTION: spikes hurt, but the game goes on
+      coinReward: 0.5,         // ASSUMPTION: a coin bag is a small treasure that ends the game
+      moveLimit: 60
+    };
+    // Each map: . floor  S Harty  T treasure  $ coin bag  O hole  R rock  I ice  M mud  X spikes
+    // (spikes stay hidden until Harty steps on them). Checked with value iteration (2026-11-25).
+    const LAB_LEVELS = [
+      { name: "Hidden spikes", about: "The short way looks clear. Is it?",
+        map: ["S.....", ".RRR..", "....RX", ".RR.R.", ".R..RX", "$R...T"], walls: [] },
+      { name: "Slippery ice", about: "Ice next to holes. Where is it safe to cross?",
+        map: [".S....", "......", "OIIIIO", "OIIIIO", "......", "....T."], walls: [] },
+      { name: "All together", about: "Spikes, mud, ice, a rock and a coin bag.",
+        map: ["...S....", ".....R..", ".......$", "OOIIIOO.", "OOIIIOO.", ".......X", "..MX....", "...T...."],
+        walls: [["1,0", "1,1"], ["2,0", "2,1"], ["1,6", "2,6"], ["1,7", "2,7"], ["6,5", "6,6"], ["5,5", "6,5"]] }
+    ];
+    const LAB_KIND = { T: "treasure", $: "coin", O: "hole", R: "rock", I: "ice", M: "mud", X: "spikes" };
+    const LAB_ART = { treasure: "piece-treasure", coin: "lab-coin", hole: "piece-hole", rock: "lab-rock", ice: "lab-ice", mud: "lab-mud", spikes: "lab-spikes" };
+    const LAB_FLOORS = {
+      spikes: "−0.5, and you go on. Hidden until you step on them.",
+      mud: "a move out of it works half the time.",
+      ice: "slippery: 70% your way, 10% each other way.",
+      coin: "+0.5, and the game ends.",
+      rock: "blocks the square.",
+      hole: "−1, and the game ends."
+    };
+
+    const labWorlds = [];
+    function labWorld(level) {
+      if (labWorlds[level]) return labWorlds[level];
+      const def = LAB_LEVELS[level];
+      const n = def.map.length;
+      const k = (r, c) => `${r},${c}`;
+      const kinds = {};
+      let start = null;
+      def.map.forEach((row, r) => [...row].forEach((ch, c) => {
+        if (ch === "S") start = k(r, c);
+        else if (LAB_KIND[ch]) kinds[k(r, c)] = LAB_KIND[ch];
+      }));
+      const walls = new Set(def.walls.map(([a, b]) => [a, b].sort().join("|")));
+      const world = { n, start, kinds, walls };
+      world.at = (cell) => kinds[cell] ?? "floor";
+      world.terminal = (cell) => ["treasure", "hole", "coin"].includes(world.at(cell));
+      world.blocked = (cell, action) => {
+        const [r, c] = cell.split(",").map(Number);
+        const nr = r + STEPS[action][0];
+        const nc = c + STEPS[action][1];
+        return nr < 0 || nc < 0 || nr >= n || nc >= n || walls.has([cell, k(nr, nc)].sort().join("|")) || world.at(k(nr, nc)) === "rock";
+      };
+      world.next = (cell, action) => {
+        if (world.blocked(cell, action)) return cell;
+        const [r, c] = cell.split(",").map(Number);
+        return k(r + STEPS[action][0], c + STEPS[action][1]);
+      };
+      world.reward = (cell) => ({ treasure: REWARD_TREASURE, hole: REWARD_HOLE, coin: LAB_RULES.coinReward, spikes: LAB_RULES.spikesReward })[world.at(cell)] ?? REWARD_STEP;
+      // Every outcome of a move with its chance: the environment's own randomness.
+      world.outcomes = (cell, action) => {
+        const ways = world.at(cell) === "ice"
+          ? ACTIONS.map((way) => [way, way === action ? LAB_RULES.iceKeepsCourse : (1 - LAB_RULES.iceKeepsCourse) / 3])
+          : [[action, 1]];
+        const outs = ways.map(([way, chance]) => {
+          const next = world.next(cell, way);
+          return { way, chance, next, reward: world.reward(next), done: world.terminal(next) };
+        });
+        if (world.at(cell) !== "mud") return outs;
+        const works = LAB_RULES.mudWorks;
+        return [...outs.map((out) => ({ ...out, chance: out.chance * works })), { way: "stuck", chance: 1 - works, next: cell, reward: REWARD_STEP, done: false }];
+      };
+      world.states = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!world.terminal(k(r, c)) && world.at(k(r, c)) !== "rock") world.states.push(k(r, c));
+      world.score = (values, cell, action) => world.outcomes(cell, action).reduce((sum, out) => sum + out.chance * (out.reward + (out.done ? 0 : DISCOUNT * values[out.next])), 0);
+      // What Harty knows: value iteration over the whole map.
+      let values = Object.fromEntries(world.states.map((cell) => [cell, 0]));
+      for (let sweep = 0; sweep < 5000; sweep++) {
+        let biggest = 0;
+        const after = {};
+        for (const cell of world.states) {
+          after[cell] = Math.max(...ACTIONS.map((action) => world.score(values, cell, action)));
+          biggest = Math.max(biggest, Math.abs(after[cell] - values[cell]));
+        }
+        values = after;
+        if (biggest < 1e-10) break;
+      }
+      world.values = values;
+      world.best = Object.fromEntries(world.states.map((cell) => [cell, ACTIONS.reduce((a, b) => (world.score(values, cell, b) > world.score(values, cell, a) + 1e-12 ? b : a))]));
+      labWorlds[level] = world;
+      return world;
+    }
+
+    const lab = { level: 0, at: null, from: null, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), view: "ours", picked: null, events: [], stars: [false, false, false], effect: "" };
+    const labPanel = document.querySelector("#lab-panel");
+    const labBoard = document.querySelector("#lab-board");
+    const labSide = document.querySelector("#lab-side");
+    const labBox = document.querySelector("#lab");
+
+    function labStart(level = lab.level) {
+      const world = labWorld(level);
+      Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "",
+        events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
+      renderLab();
+    }
+    const labName = (cell) => { const [r, c] = cell.split(",").map(Number); return `${"ABCDEFGHIJ"[c]}${r + 1}`; };
+    const labArrow = (action) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES_FOR_ICONS[action]} 12 12)"></use></svg>`;
+
+    function labMove(action) {
+      if (lab.over) return;
+      const world = labWorld(lab.level);
+      const outs = world.outcomes(lab.at, action);
+      let roll = Math.random();
+      let out = outs[outs.length - 1];
+      for (const each of outs) { if (roll < each.chance) { out = each; break; } roll -= each.chance; }
+      const events = [];
+      const here = lab.at;
+      lab.effect = "";
+      if (out.way === "stuck") { events.push({ text: "Stuck in the mud! Harty did not move.", tone: "warn" }); lab.effect = "is-stuck"; }
+      else if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
+      const kind = world.at(out.next);
+      if (out.way !== "stuck") {
+        if (out.next === here) events.push({ text: "Bump! Something blocks the way.", tone: "info" });
+        if (kind === "spikes") { events.push({ text: `Ouch, hidden spikes on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
+        if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
+        if (kind === "mud" && out.next !== here) events.push({ text: "Mud! Moves out of it work half the time.", tone: "warn" });
+        if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
+        if (kind === "coin") events.push({ text: `A coin bag: ${formatReward(LAB_RULES.coinReward)}, game over.`, tone: "good" });
+        if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
+        if (events.length === 0) events.push({ text: `${ARROWS[out.way]} to ${labName(out.next)}.`, tone: "plain" });
+      }
+      lab.total += lab.weight * out.reward;
+      lab.weight *= DISCOUNT;
+      lab.moves += 1;
+      lab.from = here;
+      lab.at = out.next;
+      if (world.terminal(out.next)) lab.over = kind;
+      else if (lab.moves >= LAB_RULES.moveLimit) lab.over = "time";
+      if (lab.over && lab.over !== "time" && lab.total >= world.values[world.start] - 1e-9) lab.stars[lab.level] = true;
+      lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
+      renderLab();
+    }
+
+    function renderLab() {
+      const world = labWorld(lab.level);
+      const average = world.values[world.start];
+      const harty = lab.view === "harty";
+      document.querySelector("#lab-where").textContent = `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
+      // The panel: levels, the next step, the score, what happened, the floors.
+      const outcome = {
+        treasure: lab.total > average + 1e-9 ? `★ Lucky you! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)}.`
+          : lab.total >= average - 1e-9 ? `★ You matched Harty: ${formatValue(lab.total)}. That is the best way.`
+          : `The treasure: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Try again?`,
+        coin: `The coin bag: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Was the treasure worth the walk?`,
+        hole: `A hole: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Look at How Harty sees it.`,
+        time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
+      }[lab.over];
+      const kindsHere = new Set(Object.values(world.kinds));
+      labPanel.innerHTML =
+        `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ' <span class="lab-stars">★</span>' : ""}</button>`).join("")}</div>` +
+        `<h2 class="lesson-title">Can you match Harty?</h2>` +
+        `<div class="lesson-todo"><span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Your next step</span>` +
+          `<span>${outcome ?? `${LAB_LEVELS[lab.level].about} Walk Harty to the treasure with the arrows.`}</span>` +
+          (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-again"></use></svg>Try again</button>${lab.level < LAB_LEVELS.length - 1 ? `<button type="button" class="lesson-tool" data-lab="next"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-run"></use></svg>Next level</button>` : ""}</div>` : "") +
+        `</div>` +
+        `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your return</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
+        `<ol class="lab-events" aria-live="polite">${lab.events.map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
+        Object.keys(LAB_FLOORS).filter((kind) => kindsHere.has(kind)).map((kind) =>
+          `<div class="lab-floor"><span class="lab-floor-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg></span><span><b>${{ spikes: "Spikes", mud: "Mud", ice: "Ice", coin: "Coin bag", rock: "Rock", hole: "Hole" }[kind]}:</b> ${LAB_FLOORS[kind]}</span></div>`).join("");
+      // The maze.
+      labBoard.style.gridTemplateColumns = `repeat(${world.n}, minmax(0, 1fr))`;
+      let cells = "";
+      for (let r = 0; r < world.n; r++) for (let c = 0; c < world.n; c++) {
+        const cell = `${r},${c}`;
+        const kind = world.at(cell);
+        const hidden = kind === "spikes" && !harty && !lab.revealed.has(cell);
+        const shown = kind === "floor" || hidden ? null : kind;
+        const value = world.values[cell];
+        const floor = (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
+        const background = harty && value !== undefined ? valueColor(value) : floor;
+        const sides = [];
+        const wall = (other) => world.walls.has([cell, other].sort().join("|"));
+        if (r > 0 && wall(`${r - 1},${c}`)) sides.push("inset 0 4px 0 #1d1a3b");
+        if (r < world.n - 1 && wall(`${r + 1},${c}`)) sides.push("inset 0 -4px 0 #1d1a3b");
+        if (c > 0 && wall(`${r},${c - 1}`)) sides.push("inset 4px 0 0 #1d1a3b");
+        if (c < world.n - 1 && wall(`${r},${c + 1}`)) sides.push("inset -4px 0 0 #1d1a3b");
+        if (harty && lab.picked === cell) sides.push("inset 0 0 0 5px var(--harty)");
+        const tag = harty && value !== undefined ? "button" : "div";
+        cells += `<${tag} ${tag === "button" ? `type="button" data-cell="${cell}"` : 'role="img"'} class="lab-cell" aria-label="${labName(cell)}${shown ? `, ${shown}` : ""}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
+          (shown ? `<svg viewBox="0 0 100 100" class="${shown === "ice" ? `is-fill${harty ? " is-faint" : ""}` : ""}" aria-hidden="true"><use href="#${LAB_ART[shown]}"></use></svg>` : "") +
+          (harty && value !== undefined && cell !== lab.at ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
+          `</${tag}>`;
+      }
+      const place = (cell) => { const [r, c] = cell.split(",").map(Number); return `left: ${c / world.n * 100}%; top: ${r / world.n * 100}%; width: ${100 / world.n}%; height: ${100 / world.n}%`; };
+      cells += `<span class="lab-harty ${lab.effect}" style="${place(lab.from ?? lab.at)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
+      // What Harty knows about the tapped square: his best move and its chances.
+      if (harty && lab.picked && world.values[lab.picked] !== undefined) {
+        const [r, c] = lab.picked.split(",").map(Number);
+        const action = world.best[lab.picked];
+        const outs = world.outcomes(lab.picked, action);
+        const left = c >= world.n / 2 ? `right: ${(world.n - c) / world.n * 100}%` : `left: ${(c + 1) / world.n * 100}%`;
+        const top = `top: ${Math.min(r, world.n - 3) / world.n * 100}%`;
+        cells += `<div class="lab-pop" role="note" style="${left}; ${top}"><b>${labName(lab.picked)}: Harty picks ${ARROWS[action]}</b>` +
+          outs.map((out) => `<span class="row"><span>${out.way === "stuck" ? "stuck" : labArrow(out.way)} <span class="chance" style="width: ${Math.round(out.chance * 60)}px"></span> ${Math.round(out.chance * 100)}%</span><span>${out.way === "stuck" ? "stays" : labName(out.next)}${out.reward !== 0 ? ` ${formatReward(out.reward)}` : ""}</span></span>`).join("") +
+          `<span class="row sum"><span>worth on average</span><span>${formatValue(world.score(world.values, lab.picked, action))}</span></span></div>`;
+      }
+      labBoard.innerHTML = cells;
+      // Harty walks to his new square (the move starts from where he was).
+      const runner = labBoard.querySelector(".lab-harty");
+      if (lab.from !== null && lab.from !== lab.at) requestAnimationFrame(() => requestAnimationFrame(() => { runner.style.cssText = place(lab.at); }));
+      lab.from = lab.at;
+      // Beside the maze: the two views, the arrow pad, start again, the legend.
+      labSide.innerHTML =
+        `<div class="lab-views" role="group" aria-label="What the maze shows">` +
+          `<button type="button" class="lesson-tool" data-view="ours" aria-pressed="${!harty}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>How we see it</button>` +
+          `<button type="button" class="lesson-tool" data-view="harty" aria-pressed="${harty}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="2.2"/></svg>How Harty sees it</button>` +
+        `</div>` +
+        `<div class="pad-box"><span class="pad-label">Move Harty</span><div id="lab-pad" class="pad" role="group" aria-label="Move Harty"></div></div>` +
+        `<button type="button" class="lesson-tool" data-lab="again"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-again"></use></svg>Start again</button>` +
+        (harty ? `<div class="value-legend"><span>What each square is worth to Harty</span><span>−1</span><span class="legend-bar"></span><span>+1</span></div><p class="idea-note" style="color: var(--chalk-dim)">Tap a square: his move and its chances.</p>` : "");
+      makePad(labSide.querySelector("#lab-pad"));
+      document.querySelector("#home-lab-stars").textContent = "★".repeat(lab.stars.filter(Boolean).length);
+    }
+
+    labPanel.addEventListener("click", (event) => {
+      const level = event.target.closest("[data-level]");
+      if (level) labStart(Number(level.dataset.level));
+      const act = event.target.closest("[data-lab]")?.dataset.lab;
+      if (act === "again") labStart();
+      if (act === "next") labStart(Math.min(LAB_LEVELS.length - 1, lab.level + 1));
+    });
+    labSide.addEventListener("click", (event) => {
+      const choice = event.target.closest("[data-view]");
+      if (choice) { lab.view = choice.dataset.view; lab.picked = null; renderLab(); }
+      if (event.target.closest("[data-lab]")?.dataset.lab === "again") labStart();
+    });
+    labBoard.addEventListener("click", (event) => {
+      const cell = event.target.closest("[data-cell]");
+      if (!cell) return;
+      lab.picked = lab.picked === cell.dataset.cell ? null : cell.dataset.cell;
+      renderLab();
+    });
+    document.querySelectorAll("[data-go-home]").forEach((button) => button.addEventListener("click", goHome));
+    document.querySelector("#home-lab").addEventListener("click", () => {
+      if (lab.at === null) labStart(0);
+      showView("lab");
+    });
+
     document.querySelector("#edit-maze").addEventListener("click", () => {
       if (run !== null) leaveRun();
       showView("build");
@@ -7653,6 +8003,11 @@
 
     // "held" is true for the repeats a keyboard sends while a key is held down.
     function moveHarty(action, held = false) {
+      if (view === "lab") {
+        flashPad(action);
+        labMove(action);
+        return;
+      }
       if (run !== null) {
         moveInLesson(action, held);
       } else {
@@ -7965,6 +8320,11 @@
       </symbol>
 
       <!-- Icons for the Run button: run, stop, and run again. -->
+      <symbol id="lab-rock" viewBox="0 0 100 100" overflow="visible"><ellipse cx="50" cy="86" rx="36" ry="6" fill="#1d1a3b" opacity="0.18"/><path d="M14 78 L20 48 L38 28 L62 24 L82 40 L88 70 L74 84 L28 86 Z" fill="#9aa3ad" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/><path d="M38 28 L46 50 L68 56 M46 50 L34 72" fill="none" stroke="#1d1a3b" stroke-width="3" stroke-linecap="round" opacity="0.35"/><path d="M28 46 L38 36" stroke="#e6eaee" stroke-width="5" stroke-linecap="round"/></symbol>
+      <symbol id="lab-spikes" viewBox="0 0 100 100" overflow="visible"><rect x="10" y="66" width="80" height="14" rx="4" fill="#7d8796" stroke="#1d1a3b" stroke-width="4"/><path d="M16 66 L27 28 L38 66 Z M39 66 L50 18 L61 66 Z M62 66 L73 28 L84 66 Z" fill="#e3e8ee" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/><path d="M27 36 L24 52 M50 28 L47 48 M73 36 L70 52" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="lab-mud" viewBox="0 0 100 100" overflow="visible"><path d="M10 58 C8 38 28 26 48 30 C68 20 94 34 90 56 C96 76 72 90 50 84 C28 92 6 80 10 58 Z" fill="#8a6a45" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/><path d="M22 54 C30 44 44 44 52 50" fill="none" stroke="#b08a5c" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="50" r="6" fill="#a7835a" stroke="#1d1a3b" stroke-width="3"/><circle cx="40" cy="68" r="4" fill="#a7835a" stroke="#1d1a3b" stroke-width="2.5"/></symbol>
+      <symbol id="lab-ice" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" fill="#bfe7f7"/><path d="M10 34 L34 10 M14 58 L58 14 M50 90 L90 50 M70 92 L92 70" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.9"/><path d="M24 78 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffffff"/></symbol>
+      <symbol id="lab-coin" viewBox="0 0 100 100" overflow="visible"><path d="M36 26 L64 26 L57 38 C78 44 86 62 82 74 C78 88 22 88 18 74 C14 62 22 44 43 38 Z" fill="#c8a165" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 38 H60" stroke="#1d1a3b" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="64" r="12" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3.5"/><path d="M50 58 V70" stroke="#1d1a3b" stroke-width="3" stroke-linecap="round"/></symbol>
       <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
