@@ -265,6 +265,52 @@
     .side #legend-high { grid-area: high; }
     .side .numbers-toggle { align-self: flex-start; margin: -6px 0 0; }
     .side .lesson-example { margin: 0; font-size: 0.86rem; }
+    /* ===== Chapter 7: learning in the dark ===== */
+    .dark-cloud rect { fill: #1d1a3b; opacity: 1; transition: opacity 600ms ease; }
+    .dark-cloud .dark-q { fill: #ffffff; opacity: 0.22; font: 800 34px var(--font-display); text-anchor: middle; dominant-baseline: central; transition: opacity 400ms ease; }
+    .dark-cloud.is-lit rect, .dark-cloud.is-lit .dark-q { opacity: 0; }
+    .dark-table { display: grid; gap: 4px; min-width: 0; }
+    .dark-table[hidden] { display: none; }
+    .dark-table-head { display: grid; gap: 1px; margin: 0; color: var(--chalk-dim); font: 700 0.74rem var(--font-display); }
+    .dark-table-head b { color: var(--chalk); font-size: 0.92rem; }
+    .dark-scroll { position: relative; max-height: 400px; overflow-y: auto; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); }
+    .dark-scroll table { width: 100%; border-collapse: collapse; table-layout: fixed; color: var(--ink); font: 700 0.68rem var(--font-display); font-variant-numeric: tabular-nums; }
+    .dark-scroll th, .dark-scroll td { height: 16px; padding: 0 2px; border: 1px solid rgba(29, 26, 59, 0.16); text-align: center; white-space: nowrap; }
+    .dark-scroll thead th { position: sticky; top: 0; z-index: 1; height: 20px; background: var(--paper); font-size: 0.86rem; }
+    .dark-scroll thead th:first-child { width: 42px; color: var(--muted); font-size: 0.62rem; }
+    .dark-scroll tbody th { color: var(--muted); }
+    .dark-scroll tbody tr { cursor: pointer; }
+    .dark-scroll td.is-zero { color: var(--muted); font-weight: 600; }
+    .dark-scroll td.is-best { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 900; }
+    .dark-scroll td.is-new { box-shadow: inset 0 0 0 3px var(--harty); animation: dark-new 800ms ease; }
+    @keyframes dark-new { from { filter: brightness(1.5) saturate(1.6); } }
+    .dark-scroll tr.is-here th { background: var(--harty); color: var(--ink); }
+    .dark-scroll tr.is-picked th { background: var(--sun); color: var(--ink); }
+    .dark-example { display: grid; gap: 6px; padding: 8px 6px; border-radius: 10px; background: var(--paper); color: var(--ink); }
+    .dark-example .ex-head { color: var(--ink); }
+    .dark-example .idea-row { flex-wrap: nowrap; gap: 3px 4px; }
+    .dark-example .idea-chip { min-width: 0; padding: 1px 5px; font-size: 0.7rem; }
+    .dark-example .idea-op { font-size: 0.9rem; }
+    .dark-example .idea-cap { max-width: 72px; font-size: 0.6rem; }
+    .dark-times { font: 800 0.66rem var(--font-display); white-space: nowrap; }
+    .dark-mult { display: inline-flex; align-items: center; gap: 2px; }
+    .idea-row.is-tight { gap: 4px; }
+    .idea-row.is-tight .idea-key { width: 22px; height: 22px; border-width: 1.5px; border-radius: 6px; }
+    .idea-row.is-tight .idea-key svg { width: 13px; height: 13px; }
+    .dark-bar { position: relative; height: 40px; margin: 8px 10px 0; }
+    .dark-bar-scale { position: absolute; left: 0; right: 0; top: 14px; height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--value-scale); }
+    .dark-mark { position: absolute; top: 9px; width: 12px; height: 20px; margin-left: -6px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
+    .dark-mark::after { content: attr(data-label); position: absolute; left: 50%; top: 20px; color: var(--muted); font: 800 0.58rem var(--font-display); white-space: nowrap; transform: translateX(-50%); }
+    .dark-mark.is-new { z-index: 1; background: var(--harty); animation: dark-slide 900ms ease 200ms backwards; }
+    .dark-mark.is-aim { top: 2px; width: 4px; height: 32px; margin-left: -2px; border: 0; border-radius: 2px; background: var(--ink); }
+    .dark-mark.is-aim::after { top: -11px; }
+    @keyframes dark-slide { from { left: var(--from); } }
+    .idea-table { border-collapse: collapse; font: 800 0.74rem var(--font-display); font-variant-numeric: tabular-nums; }
+    .idea-table th, .idea-table td { min-width: 40px; height: 22px; padding: 0 4px; border: 1.5px solid var(--ink); text-align: center; }
+    .idea-table thead th { border: 0; font-size: 0.95rem; }
+    .idea-table tbody th { min-width: 0; padding-right: 6px; border: 0; color: var(--muted); }
+    .idea-table td[colspan] { border-style: dashed; color: var(--muted); font-weight: 700; }
+    .idea-key.is-dice { width: auto; height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
 
     /* ===== The bar along the top ===== */
     .brand {
@@ -2305,6 +2351,16 @@
         </div>
         <!-- The colors say it all, so the numbers on the squares are off until someone wants them. -->
         <button id="numbers-toggle" class="numbers-toggle run-only" type="button" aria-pressed="false" hidden>Show numbers</button>
+        <!-- Chapter 7: Harty's table (the Q-table), one row for each square he has seen. -->
+        <section id="dark-table" class="dark-table run-only" aria-label="Harty's table" hidden>
+          <p class="dark-table-head"><b>Harty's table</b><span id="dark-count"></span></p>
+          <div class="dark-scroll">
+            <table>
+              <thead><tr><th scope="col">Square</th><th scope="col" aria-label="Up">↑</th><th scope="col" aria-label="Down">↓</th><th scope="col" aria-label="Left">←</th><th scope="col" aria-label="Right">→</th></tr></thead>
+              <tbody id="dark-rows"></tbody>
+            </table>
+          </div>
+        </section>
         <!-- A worked example, beside the maze: how a tapped square got its value. -->
         <p id="lesson-example" class="lesson-example run-only" aria-live="polite" hidden></p>
     </aside>
@@ -2524,6 +2580,10 @@
     // The discounts the class can try in the last chapter of the lesson.
     // ASSUMPTION: 0.5 and 0.99 as well as 0.9, the values the notebook's "What to try next" suggests.
     const LESSON_DISCOUNTS = [0.5, 0.9, 0.99];
+    // Chapter 7, learning in the dark (Q-learning). ASSUMPTION: these are teaching values, not the notebook's.
+    const DARK_LEARNING_RATE = 0.5;     // alpha: each update moves a box half way to what Harty saw
+    const DARK_EXPLORE = 0.1;           // epsilon: 1 move in 10 is random, so Harty tries new ways
+    const DARK_BATCH = 100;             // walks per press of "100 walks"
 
     // During the lesson the arrow keys move Harty, like W A S D and the arrow pad, and Enter,
     // Page Down and Page Up turn the slides. A teacher whose clicker sends ← and → can set this
@@ -4882,6 +4942,7 @@
     //   5. Value iteration: the Bellman optimality equation finds the same best policy in far
     //      fewer sweeps, because it improves in every sweep instead of evaluating whole policies
     //   6. Extra, the discount: try other discounts and see what changes
+    //   7. Learning in the dark: Harty has no map and learns a Q-table from his own tries (Q-learning)
     // The class can move Harty on every slide (see moveInLesson), and "Your turn" slides ask them to.
     // A slide says what Harty says, what to do, what the panel explains, what the maze shows
     // (values and arrows) and what moves (Harty walking, values changing sweep by sweep).
@@ -4893,7 +4954,8 @@
       { name: "Policy improvement", about: "Use the values to choose a better move in every square." },
       { name: "Policy iteration", about: "Evaluate, improve, repeat, until the policy is the best." },
       { name: "Value iteration", about: "A faster way: take the best move in every sweep." },
-      { name: "Extra: the discount", about: "Patient or short-sighted? Try other discounts." }
+      { name: "Extra: the discount", about: "Patient or short-sighted? Try other discounts." },
+      { name: "Learning in the dark", about: "No map! Harty learns a table from his own tries: Q-learning." }
     ];
 
     let run = null;          // the lesson on screen, or null while building
@@ -4996,7 +5058,9 @@
         handQueue: [],          // the class's presses waiting for that move to finish
         sweep: null,            // the sweeps on screen (see startSweeps), or null
         sweepMemory: new Map(), // the sweep the class last saw in each evaluation, so a slide can carry on from it
-        diceTally: { up: 0, down: 0, left: 0, right: 0 }   // how often the dice showed each arrow
+        diceTally: { up: 0, down: 0, left: 0, right: 0 },  // how often the dice showed each arrow
+        dark: null,             // chapter 7: what Harty has learned without the map (see darkFresh)
+        fog: null               // chapter 7: the dark over the squares he has not seen
       };
       run.slides = buildSlides(run);
       note("");
@@ -5013,6 +5077,7 @@
       if (run === null) return;
       const { runner, numbers, marks, play } = run;
       if (play !== null) play.cancelled = true;
+      run.fog?.remove();
       showDice(false);
       run = null;
       runner?.group.remove();
@@ -5050,6 +5115,8 @@
       padBox.hidden = !classMoves(slide);
       showLoop(slide.loop ?? null);
       rlReturnLine.hidden = slide.noReturn === true;
+      darkTable.hidden = slide.dark !== true;
+      if (run.fog) run.fog.style.display = slide.dark === true ? "" : "none";
       slide.show?.(play);
       if (slide.sweeps) startSweeps(slide.sweeps);
       drawLessonView();
@@ -5195,7 +5262,8 @@
     // play, step, replay, the dice.
     const TOOL_ICONS = {
       "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
-      "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again"
+      "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again",
+      "Try one walk": "#icon-run", "One step": "#icon-step", [`${DARK_BATCH} walks`]: "#chapter-5"
     };
     // These buttons carry a real little dice instead of an icon: the same arrow dice as the tray.
     const ANGLES_FOR_ICONS = { up: 0, right: 90, down: 180, left: 270 };
@@ -5848,9 +5916,82 @@
           })
         }))
       });
+      // 7. Learning in the dark: no map, so Harty learns a Q-table from his own tries
+      const darkWalkTool = { label: "Try one walk", action: () => replay((play) => darkWalk(play)) };
+      const darkStepTool = { label: "One step", action: () => replay((play) => darkWalk(play, true)) };
+      const darkManyTool = { label: `${DARK_BATCH} walks`, action: () => replay(async () => hartySays(darkBatch())) };
+      const addDark = (slide) => add(7, { dark: true, thought: "?", onSquare: darkTap, ...slide });
+      addDark({
+        title: "In the dark",
+        say: "Now I don't know the map! Where are the holes? Where is the treasure?",
+        todo: "Press <b>Try one walk</b>. Each square Harty steps on lights up.",
+        text: "In chapters 2 to 6 Harty knew the whole maze: every wall, hole and reward. Now he doesn't. He can only try a move and see what happens. Each square he steps on lights up. Learning from your own tries, without a map, is how most learning machines work.",
+        show: () => darkShow(true),
+        tools: [darkWalkTool],
+        idea: () => IDEAS.inTheDark(c)
+      });
+      addDark({
+        title: "Harty's table",
+        say: "This table is my memory: a row for each square, a box for each move.",
+        todo: "Press <b>Try one walk</b>. Watch the boxes in Harty's table.",
+        text: "Each row is a square Harty has seen. Each box is a move from that square, with how good Harty thinks it is: his guess of its score. Every box starts at 0. After each move, he fixes the box he just used. This is a <b>Q-table</b>, and it is all Harty knows. Tap a square or a row to find the other.",
+        show: () => darkShow(),
+        tools: [darkWalkTool],
+        idea: () => IDEAS.qTable(c)
+      });
+      addDark({
+        title: "Learn from each step",
+        say: "After each move, I move my guess half way to what I just saw.",
+        todo: "Press <b>One step</b>. Read the bar beside the maze.",
+        text: `After a move Harty knows 2 things: the reward, and the best box in the row of his new square. Together they make his <b>aim</b>: the reward + ${DISCOUNT} × that best box. Then he moves the old guess half way to the aim. This is the <b>Q-learning</b> rule. It needs no map: only the move, the reward and the table.`,
+        show: () => darkShow(),
+        tools: [darkStepTool, darkWalkTool],
+        idea: () => IDEAS.qRule(c)
+      });
+      addDark({
+        title: "Try, then trust",
+        say: "Mostly I trust my table. 1 move in 10, I roll the dice to explore.",
+        todo: `Press <b>${DARK_BATCH} walks</b>. Watch the colors and the arrows.`,
+        text: `If Harty always took his best box, he might never find a better way that he has not tried. So 1 move in ${Math.round(1 / DARK_EXPLORE)} is random: he <b>explores</b>. The other moves take the best box: he <b>exploits</b> what he knows. This is called <b>ε-greedy</b> (epsilon-greedy). An arrow shows where he has found a way to the treasure.`,
+        show: () => darkShow(),
+        tools: [darkManyTool, darkWalkTool],
+        idea: () => IDEAS.explore(c)
+      });
+      const walkTable = (play) => walkPolicy(play, darkPlan(play.run), "My table");
+      addDark({
+        title: "Same answer, no map",
+        say: "Let's see where my table takes me.",
+        todo: `Watch Harty follow his best boxes. More walks? Press <b>${DARK_BATCH} walks</b>.`,
+        text: "",
+        show: () => {
+          darkShow();
+          darkVerdict();
+        },
+        play: walkTable,
+        tools: [
+          { label: "Watch again", action: () => replay(walkTable) },
+          { label: `${DARK_BATCH} walks`, action: () => replay(async (play) => {
+            darkBatch();
+            darkVerdict();
+            await walkTable(play);
+          }) }
+        ],
+        idea: () => IDEAS.noMap(c)
+      });
+      addDark({
+        title: "Chapter 7 done",
+        say: "I learned the maze in the dark, from my own tries!",
+        todo: "Press <b>Finish</b> to go back Home.",
+        text: `<ul class="lesson-list"><li>Without a map, Harty learns from his own tries: <b>Q-learning</b>.</li><li>All he knows is a table: a row for each square, a box for each move (the <b>Q-table</b>).</li><li>After each move: new guess = old guess + ${DARK_LEARNING_RATE} × (aim − old guess), where aim = reward + ${DISCOUNT} × the best box of the next square.</li><li>He mostly takes his best box, and sometimes explores (<b>ε-greedy</b>).</li></ul>`,
+        show: () => darkShow(),
+        tools: [creditsTool],
+        idea: () => IDEAS.recap(c, [["chapter-7", "no map"], ["icon-table", "Q-table"], ["icon-step", "learn each step"], ["icon-run", "explore 1 in 10"]])
+      });
+
       // The picture of each slide's idea (stage 13). Slides that already show a picture of their
       // own (the dice tray, the Evaluate → Improve loop, a quiz on the maze) get none.
-      const c = { maze, walker, round2, walkerTrace, walkerSweeps, totalSweeps, shortcutCount, discounts, holes };
+      const c = { maze, walker, round2, walkerTrace, walkerSweeps, totalSweeps, shortcutCount, discounts, holes,
+        shortcutValues: shortcutTrace.values[shortcutCount], shortcutPlan: shortcut.plan };
       const IDEA_OF = {
         "Agent and environment": () => IDEAS.agentEnv(c),
         "Actions": () => IDEAS.actions(c),
@@ -6082,6 +6223,7 @@
       document.documentElement.dataset.palette = palette;
       document.querySelectorAll(".theme-switch").forEach((button) => button.setAttribute("aria-checked", String(palette === "chalk")));
       if (run !== null) drawLessonView();
+      if (run?.dark && !darkTable.hidden) drawDark();
       if (view === "lab") renderLab();
     }
     // The colors are darkest at the biggest reward (1, with the usual rewards).
@@ -6111,13 +6253,15 @@
         square.tint.style.fill = value === null ? "" : valueColor(value);
         square.value.textContent = value === null || cell === comparing ? "" : formatValue(value);
         square.value.classList.toggle("is-light", value !== null && Math.abs(value) / VALUE_SCALE > 0.6);
-        if (arrows !== null) {
+        // Chapter 7 only has arrows where Harty has found a way; every other plan has one everywhere.
+        const action = arrows === null ? undefined : arrows[cell];
+        if (action !== undefined) {
           // Turn the short way round (a quarter turn, not three quarters).
-          const turn = ((ANGLES[arrows[cell]] - square.angle) % 360 + 540) % 360 - 180;
+          const turn = ((ANGLES[action] - square.angle) % 360 + 540) % 360 - 180;
           square.angle += turn;
           square.arrow.style.transform = `rotate(${square.angle}deg)`;
         }
-        square.arrow.classList.toggle("is-shown", arrows !== null && cell !== comparing);
+        square.arrow.classList.toggle("is-shown", action !== undefined && cell !== comparing);
         square.arrow.classList.toggle("is-changed", changed.includes(cell));
         square.group.classList.toggle("is-picked", cell === picked);
       }
@@ -6149,6 +6293,270 @@
     }
 
     // =====================================================================
+    // CHAPTER 7: LEARNING IN THE DARK (stage 18)
+    // Harty does not know the map. He learns a Q-table from his own tries (Q-learning): a row
+    // for each square, a box for each move, every box at 0 to start. After each move:
+    //   aim     = the reward + DISCOUNT × the best box in the row of the square he lands on
+    //             (just the reward, if the move ends the try)
+    //   new box = old box + DARK_LEARNING_RATE × (aim − old box)
+    // He takes his best box, but 1 move in 10 (DARK_EXPLORE) is random, to explore: ε-greedy.
+    // The maze stays dark where he has not been.
+    // =====================================================================
+
+    const darkTable = document.querySelector("#dark-table");
+    const darkRows = document.querySelector("#dark-rows");
+    const darkCount = document.querySelector("#dark-count");
+    const darkScroll = darkTable.querySelector(".dark-scroll");
+
+    function darkFresh(current) {
+      const { maze } = current;
+      return {
+        q: Object.fromEntries(lessonStates(maze).map((cell) => [cell, { up: 0, down: 0, left: 0, right: 0 }])),
+        seen: new Set([maze.start]),
+        at: maze.start,      // where the walk on screen has got to ("One step" goes on from here)
+        moves: 0,            // moves in that walk
+        walks: 0,
+        recent: [],          // how the last walks ended: "treasure", "hole" or "out"
+        last: null,          // the box fixed last: { cell, action, step, old, nextBest, aim, now }
+        random: makeRandom(current.seed(3))
+      };
+    }
+
+    // Harty's move: his best box (a tie is a coin toss), or 1 time in 10 any move.
+    // "guess" is true when he did not know which move was best.
+    function darkChoose(dark, cell) {
+      if (dark.random() < DARK_EXPLORE) return { action: ACTIONS[Math.floor(dark.random() * ACTIONS.length)], guess: true };
+      const row = dark.q[cell];
+      const best = Math.max(...ACTIONS.map((action) => row[action]));
+      const ties = ACTIONS.filter((action) => row[action] === best);
+      return { action: ties[Math.floor(dark.random() * ties.length)], guess: ties.length > 1 };
+    }
+
+    // The Q-learning rule: fix the box Harty just used.
+    function darkLearn(maze, dark, cell, action) {
+      const step = maze.steps[cell][action];
+      const old = dark.q[cell][action];
+      const nextBest = step.done ? 0 : Math.max(...ACTIONS.map((other) => dark.q[step.next][other]));
+      const aim = step.done ? step.reward : step.reward + DISCOUNT * nextBest;
+      const now = old + DARK_LEARNING_RATE * (aim - old);
+      dark.q[cell][action] = now;
+      dark.seen.add(step.next);
+      if (step.portalFrom !== null) dark.seen.add(step.portalFrom);
+      dark.last = { cell, action, step, old, nextBest, aim, now };
+      return step;
+    }
+
+    function darkWalkOver(maze, dark, outcome) {
+      dark.walks += 1;
+      dark.recent = [...dark.recent, outcome].slice(-DARK_BATCH);
+      dark.at = maze.start;
+      dark.moves = 0;
+    }
+
+    // "100 walks": many walks at once, with no animation. Gives back what Harty says about them.
+    function darkBatch() {
+      const { maze, dark } = run;
+      for (let walk = 0; walk < DARK_BATCH; walk += 1) {
+        let cell = maze.start;
+        let outcome = "out";
+        for (let move = 0; move < MAX_MOVES_PER_ATTEMPT; move += 1) {
+          const step = darkLearn(maze, dark, cell, darkChoose(dark, cell).action);
+          cell = step.next;
+          if (step.done) {
+            outcome = cell === maze.treasure ? "treasure" : "hole";
+            break;
+          }
+        }
+        darkWalkOver(maze, dark, outcome);
+      }
+      drawDark();
+      const found = dark.recent.filter((outcome) => outcome === "treasure").length;
+      return `${plural(dark.walks, "walk")} so far. The treasure in ${found} of the last ${dark.recent.length}.`;
+    }
+
+    // One walk on the maze, or just its next move ("One step"). Each fixed box lights up in the table.
+    async function darkWalk(play, oneStep = false) {
+      const { maze, runner } = play.run;
+      const dark = play.run.dark;
+      if (!oneStep) {
+        dark.at = maze.start;
+        dark.moves = 0;
+      }
+      await asDemo(play, async () => {
+        if (dark.moves === 0) await restart(play, maze.start);
+        else {
+          standAt(runner, dark.at);
+          play.run.at = dark.at;
+        }
+        const moves = [];
+        for (;;) {
+          const cell = dark.at;
+          const choice = darkChoose(dark, cell);
+          think(runner, choice.guess ? "?" : ARROWS[choice.action]);
+          const step = { from: cell, action: choice.action, ...maze.steps[cell][choice.action] };
+          const hurried = !oneStep && moves.length >= RANDOM_MOVES_AT_FULL_TIME;
+          await playMove(play, step, (choice.guess ? RANDOM_MOVE_TIME_MS : MOVE_TIME_MS) / (hurried ? 3 : 1), true);
+          darkLearn(maze, dark, cell, choice.action);
+          moves.push(step);
+          dark.at = step.next;
+          dark.moves += 1;
+          if (!hurried || step.reward !== 0) rewardPop(step.next, step.reward);
+          drawDark(true);
+          if (step.done || dark.moves >= MAX_MOVES_PER_ATTEMPT) {
+            const outcome = step.done ? (step.next === maze.treasure ? "treasure" : "hole") : "out";
+            darkWalkOver(maze, dark, outcome);
+            drawDark(true);
+            stopThinking(runner);
+            hartySays({
+              treasure: "The treasure! The box that led me here just got better.",
+              hole: "A hole! That box just got worse. I'll remember.",
+              out: `${MAX_MOVES_PER_ATTEMPT} moves and no treasure. Still in the dark.`
+            }[outcome]);
+            await playOutcome(play, { moves, outcome }, maze.start);
+            return;
+          }
+          if (oneStep) {
+            stopThinking(runner);
+            hartySays(step.reward === 0 && dark.last.aim === dark.last.old ? "Nothing new here: the box stays the same." : "I fixed one box. See the bar?");
+            return;
+          }
+        }
+      });
+    }
+
+    // What the maze shows: each square's best box as its color, and an arrow where that box
+    // is better than 0 (Harty has found a way to the treasure from there).
+    function darkView(current) {
+      const values = {};
+      const arrows = {};
+      for (const cell of lessonStates(current.maze)) {
+        if (!current.dark.seen.has(cell)) continue;
+        const row = current.dark.q[cell];
+        const best = Math.max(...ACTIONS.map((action) => row[action]));
+        values[cell] = best;
+        if (best > 0) arrows[cell] = ACTIONS.find((action) => row[action] === best);
+      }
+      return { values, arrows };
+    }
+
+    // Harty's best box in every square, for following his table (squares he knows nothing about
+    // get "up", so a walk through them ends somewhere odd: that is what he knows).
+    function darkPlan(current) {
+      return Object.fromEntries(lessonStates(current.maze).map((cell) => {
+        const row = current.dark.q[cell];
+        return [cell, ACTIONS.reduce((a, b) => (row[b] > row[a] ? b : a))];
+      }));
+    }
+
+    // Set up a slide of the chapter. "fresh" starts again with nothing learned.
+    function darkShow(fresh = false) {
+      if (fresh || run.dark === null) run.dark = darkFresh(run);
+      run.dark.at = run.maze.start;
+      run.dark.moves = 0;
+      if (run.fog === null) {
+        run.fog = addSvg("g", { class: "dark-fog" }, effects);
+        effects.insertBefore(run.fog, run.runner.trail);
+        for (const cell of run.maze.cells) {
+          const { row, column } = readKey(cell);
+          const cloud = addSvg("g", { class: "dark-cloud", "data-cell": cell }, run.fog);
+          addSvg("rect", { x: MARGIN + column * CELL - 0.5, y: MARGIN + row * CELL - 0.5, width: CELL + 1, height: CELL + 1 }, cloud);
+          addSvg("text", { x: MARGIN + (column + 0.5) * CELL, y: MARGIN + (row + 0.5) * CELL, class: "dark-q" }, cloud).textContent = "?";
+        }
+      }
+      run.fog.style.display = "";
+      drawDark();
+    }
+
+    function drawDark(fresh = false) {
+      const { maze, dark, view } = run;
+      const shown = darkView(run);
+      view.values = shown.values;
+      view.arrows = shown.arrows;
+      view.legend = "Harty's best box";
+      run.fog?.querySelectorAll(".dark-cloud").forEach((cloud) => cloud.classList.toggle("is-lit", dark.seen.has(cloud.dataset.cell)));
+      // The table: a row for each square he has seen, in reading order.
+      const all = lessonStates(maze);
+      const rows = all.filter((cell) => dark.seen.has(cell));
+      darkCount.textContent = `${rows.length} of ${all.length} squares seen · ${plural(dark.walks, "walk")}`;
+      darkRows.innerHTML = rows.map((cell) => {
+        const row = dark.q[cell];
+        const best = Math.max(...ACTIONS.map((action) => row[action]));
+        return `<tr data-cell="${cell}" class="${cell === run.at ? "is-here" : ""}${cell === view.picked ? " is-picked" : ""}"><th scope="row">${squareName(cell)}</th>` +
+          ACTIONS.map((action) => {
+            const q = row[action];
+            const isNew = fresh && dark.last?.cell === cell && dark.last.action === action;
+            const classes = [q === 0 ? "is-zero" : "", best > 0 && q === best ? "is-best" : "", isNew ? "is-new" : ""].filter(Boolean).join(" ");
+            const color = q === 0 ? "" : `background: ${valueColor(q * 0.7)}`;   // 0.7: light enough for ink numbers
+            return `<td class="${classes}" style="${color}">${q === 0 ? "0" : formatValue(q)}</td>`;
+          }).join("") + "</tr>";
+      }).join("");
+      // Keep the row just fixed (or the row picked) in view inside the table's own box.
+      const target = darkRows.querySelector(".is-new")?.parentElement ?? darkRows.querySelector(".is-picked");
+      if (target) darkScroll.scrollTop = Math.max(0, target.offsetTop - darkScroll.clientHeight / 2);
+      // The box fixed last, as a picture beside the maze.
+      if (dark.last === null) showExample(null);
+      else showExample(darkUpdateText(dark.last), darkUpdatePicture(dark.last));
+      drawLessonView();
+    }
+
+    function darkUpdateText({ cell, action, step, old, nextBest, aim, now }) {
+      return `${squareName(cell)}, move ${action}: aim = reward ${formatReward(step.reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × best box of ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: half way to the aim.`;
+    }
+
+    function darkUpdatePicture({ cell, action, step, old, nextBest, aim, now }) {
+      const place = (value) => `${((Math.max(-1, Math.min(1, value / VALUE_SCALE)) + 1) * 50).toFixed(1)}%`;
+      const same = Math.abs(aim - old) < 0.005;
+      const formula = step.done
+        ? ideaRow(ideaGroup(ideaChip(step.reward), "reward"), ideaOp("="), ideaGroup(ideaChip(aim), "aim: the try ends"))
+        : ideaRow(ideaGroup(ideaChip(step.reward), "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, `best box of ${squareName(step.next)}`), ideaOp("="), ideaGroup(ideaChip(aim), "aim"));
+      const bar = `<div class="dark-bar" aria-hidden="true"><span class="dark-bar-scale"></span>` +
+        `<span class="dark-mark is-aim" data-label="aim" style="left: ${place(aim)}"></span>` +
+        (same ? "" : `<span class="dark-mark is-old" data-label="old" style="left: ${place(old)}"></span>`) +
+        `<span class="dark-mark is-new" data-label="${same ? "old = new" : "new"}" style="left: ${place(now)}; --from: ${place(old)}"></span></div>`;
+      return `<div class="dark-example"><span class="ex-head"><span>${squareName(cell)} ${ARROWS[action]}: the box he fixed</span></span>${formula}${bar}` +
+        ideaRow(ideaGroup(ideaChip(old), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), same ? "new: the same" : "new: half way")) + "</div>";
+    }
+
+    // Tap a square he has seen (or its row in the table) to find it in the other.
+    function darkTap(cell) {
+      if (!run.dark.seen.has(cell)) {
+        note("Harty hasn't been there yet: it's still dark.", true);
+        return;
+      }
+      if (!run.dark.q[cell]) return;
+      note("");
+      run.view.picked = run.view.picked === cell ? null : cell;
+      drawDark();
+    }
+    darkRows.addEventListener("click", (event) => {
+      const row = event.target.closest("tr[data-cell]");
+      if (row && run?.dark) darkTap(row.dataset.cell);
+    });
+
+    // The last slide's verdict: does his table walk him the best way?
+    function darkVerdict() {
+      const { maze, shortcut } = run;
+      const plan = darkPlan(run);
+      const mine = simulateAttempt(maze, (cell) => plan[cell]);
+      const best = simulateAttempt(maze, (cell) => shortcut.plan[cell]);
+      let say;
+      let text;
+      if (mine.outcome !== "treasure") {
+        say = "My table can't find the way yet. More walks!";
+        text = `Following his best boxes, Harty doesn't reach the treasure yet. Press <b>${DARK_BATCH} walks</b> a few times.`;
+      } else if (mine.moves.length <= best.moves.length) {
+        say = "I found the best way, and I never saw the map!";
+        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}: as short as value iteration's best way in chapter 5.`;
+      } else {
+        say = `${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}. More walks!`;
+        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}: more walks will find it.`;
+      }
+      hartySays(say);
+      lessonText.innerHTML = `${text} Value iteration needed the whole map. Q-learning needed only tries. Squares he hardly ever visits can still be wrong, and more walks fix them.`;
+      showIdea(run.slides[run.slide]);
+    }
+
+    // =====================================================================
     // PICTURES OF THE IDEAS (stage 13: "less writing, more visual")
     // Each slide shows its idea as a small picture made from the game's own art and, where it can,
     // from this maze's real numbers. The words are still there, folded under "Why? Read it in words".
@@ -6162,12 +6570,12 @@
     const ideaArt = (symbol, small = false) => `<span class="idea-art${small ? " is-small" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${symbol}"></use></svg></span>`;
     const ideaKey = (action) => `<span class="idea-key"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES[action]} 12 12)"></use></svg></span>`;
     const ideaChip = (value, text = formatValue(value)) =>
-      `<span class="idea-chip" style="background: ${valueColor(value)}; color: ${Math.abs(value) / VALUE_SCALE > 0.6 ? "#fff" : "var(--ink)"}">${text}</span>`;
+      `<span class="idea-chip" style="background: ${valueColor(value)}; color: ${textOn(valueColor(value))}">${text}</span>`;
     const ideaWord = (symbol, word, box = "0 0 24 24") => `<span class="idea-word"><svg viewBox="${box}" aria-hidden="true"><use href="#${symbol}"></use></svg>${word}</span>`;
     const ideaWall = `<span class="idea-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use><rect x="86" y="8" width="9" height="84" rx="4" fill="#1d1a3b"/></svg></span>`;
 
     // A small picture of the maze: colors for values, arrows for a policy, the treasure and holes.
-    function ideaMap(maze, { values = null, arrows = null, size = 92 } = {}) {
+    function ideaMap(maze, { values = null, arrows = null, size = 92, dark = null } = {}) {
       const n = Math.round(Math.sqrt(maze.cells.length));
       const u = 10;
       let svg = `<svg class="idea-map" viewBox="-1 -1 ${n * u + 2} ${n * u + 2}" width="${size}" height="${size}" aria-hidden="true">`;
@@ -6178,6 +6586,10 @@
         const value = values?.[cell];
         const fill = value !== undefined && value !== null ? valueColor(value) : (row + column) % 2 ? "var(--floor-alt)" : "var(--floor)";
         svg += `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="${fill}"/>`;
+        if (dark !== null && !dark.has(cell)) {
+          svg += `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="#1d1a3b"/>`;
+          continue;
+        }
         if (cell === maze.treasure) svg += `<rect x="${x + 2}" y="${y + 2.5}" width="6" height="5" rx="1.2" fill="#dd8b3c" stroke="#1d1a3b" stroke-width="0.9"/>`;
         else if (maze.holes.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3.2" fill="#1d1a3b"/>`;
         else if (maze.portals.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3" fill="#2f7cf6" stroke="#1d1a3b" stroke-width="0.8"/>`;
@@ -6334,6 +6746,47 @@
         html: `<div class="idea-bars">${c.discounts.map((discount) => `<div class="idea-bar"><span>${discount}</span><span class="coin-trail">${ideaCoins(discount, 6)}</span></div>`).join("")}</div>` +
           ideaNote("the coins: the treasure, 1, 2, 3... moves away")
       }),
+      inTheDark: (c) => ({
+        label: "Before: Harty sees the whole maze. Now: everything is dark except his own square.",
+        html: ideaRow(ideaGroup(ideaMap(c.maze, { size: 96 }), "chapters 2 to 6: he sees the map"), ideaOp("→"),
+          ideaGroup(ideaMap(c.maze, { size: 96, dark: new Set([c.maze.start]) }), "now: all dark")) +
+          ideaNote("each square he steps on lights up")
+      }),
+      qTable: (c) => {
+        const rows = [["A1", [0, 0, 0, 0]], ["A2", [0, -0.5, 0, 0.23]], ["…", null]];
+        const cell = (v) => `<td style="${v !== 0 ? `background: ${valueColor(v)}` : ""}">${v === 0 ? "0" : formatValue(v)}</td>`;
+        return {
+          label: "A table: a row for each square, a box for each of the 4 moves. Every box starts at 0.",
+          html: `<table class="idea-table"><thead><tr><th></th>${ACTIONS.map((action) => `<th>${ARROWS[action]}</th>`).join("")}</tr></thead><tbody>` +
+            rows.map(([name, values]) => `<tr><th>${name}</th>${values ? values.map(cell).join("") : '<td colspan="4">a row for each square</td>'}</tr>`).join("") +
+            "</tbody></table>" + ideaNote("row = a square · box = a move · every box starts at 0")
+        };
+      },
+      qRule: (c) => {
+        const nextBest = 0.5;
+        const aim = REWARD_STEP + DISCOUNT * nextBest;
+        const now = DARK_LEARNING_RATE * aim;
+        return {
+          label: `The aim is the reward plus ${DISCOUNT} times the best box of the next square. The new guess goes half way from the old guess to the aim.`,
+          html: ideaRow(ideaGroup(ideaChip(REWARD_STEP), "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, "best box of the next square"), ideaOp("="), ideaGroup(ideaChip(aim), "aim")) +
+            ideaRow(ideaGroup(ideaChip(0), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), "new guess"), ideaOp("←"), ideaGroup(ideaChip(aim), "aim")) +
+            ideaNote("half way from the old guess to the aim")
+        };
+      },
+      explore: (c) => ({
+        label: `${Math.round(1 / DARK_EXPLORE) - 1} moves in ${Math.round(1 / DARK_EXPLORE)}: the best box. 1 move in ${Math.round(1 / DARK_EXPLORE)}: a random move.`,
+        html: `<span class="idea-row is-tight">${ideaKey("right").repeat(Math.round(1 / DARK_EXPLORE) - 1)}<span class="idea-key is-dice">${MINI_DIE}</span></span>` +
+          ideaNote(`the best box ${Math.round(1 / DARK_EXPLORE) - 1} times · the dice 1 time`)
+      }),
+      noMap: (c) => {
+        if (run.dark === null) run.dark = darkFresh(run);
+        const learned = darkView(run);
+        return {
+          label: "Left: what Harty learned from his tries. Right: value iteration's answer, which needed the map.",
+          html: ideaRow(ideaGroup(ideaMap(c.maze, { values: learned.values, arrows: learned.arrows, dark: run.dark.seen, size: 104 }), "from his tries"),
+            ideaGroup(ideaMap(c.maze, { values: c.shortcutValues, arrows: c.shortcutPlan, size: 104 }), "from the map (chapter 5)"))
+        };
+      },
       recap: (c, words) => ({
         label: `In this chapter: ${words.map(([, word]) => word).join(", ")}.`,
         html: ideaRow(...words.map(([symbol, word]) => ideaWord(symbol, word)))
@@ -6365,6 +6818,14 @@
     }
 
     // Blend two colors written like "#2a78d6". amount 0 gives the first, 1 gives the second.
+    // White or ink text on a color from valueColor, whichever has more contrast.
+    function textOn(color) {
+      const [r, g, b] = color.match(/\d+/g).map((part) => Number(part) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+      const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return 1.05 / (light + 0.05) > (light + 0.05) / 0.062 ? "#fff" : "var(--ink)";
+    }
+
     function mixColors(first, second, amount) {
       const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       const a = channels(first);
@@ -7572,7 +8033,7 @@
     const HOME_PARTS = [
       { name: "Part 1 · The game", chapters: [1] },
       { name: "Part 2 · Find a good plan", chapters: [2, 3, 4] },
-      { name: "Part 3 · Faster and further", chapters: [5, 6] }
+      { name: "Part 3 · Faster and further", chapters: [5, 6, 7] }
     ];
     const homeParts = document.querySelector("#home-parts");
     const homeNextText = document.querySelector("#home-next-text");
@@ -7653,12 +8114,6 @@
         }
         homeParts.append(box);
       }
-      // Coming later: the chapters where Harty does not know the map.
-      const later = document.createElement("div");
-      later.className = "home-chapter is-later";
-      later.innerHTML = '<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-lock"></use></svg></span>' +
-        '<span class="home-chapter-text"><strong>Coming later: learning in the dark</strong><small>Harty does not know the map. Monte Carlo, TD and Q-learning.</small></span>';
-      homeParts.lastElementChild.append(later);
     }
 
     // Start a chapter on the maze as it is. A blank maze gets the example maze first, so Learn
@@ -8335,6 +8790,8 @@
       <symbol id="chapter-3" viewBox="0 0 24 24"><path d="M12 3v18 M5 6h11l3 3-3 3H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="chapter-4" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L3.5 8.5 M3.5 3.5v5h5 M4 13a8 8 0 0 0 14.3 4.9l2.2-2.4 M20.5 20.5v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="chapter-5" viewBox="0 0 24 24"><path d="M3.5 6v12l8-6zM12 6v12l8-6z" fill="currentColor"/></symbol>
+      <symbol id="chapter-7" viewBox="0 0 24 24"><path d="M10 2.5h4 M8 5h8 M8.6 5C7.4 9 7.4 14 8.6 18h6.8c1.2-4 1.2-9 0-13 M6.5 18h11v3h-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9c-1.6 1.9-1.6 3.8 0 5 1.6-1.2 1.6-3.1 0-5z" fill="currentColor"/></symbol>
+      <symbol id="icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.3h18M3 14.7h18M8.5 4v16M14.5 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="chapter-6" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12 M7 3c0 4 5 6 5 9s-5 5-5 9 M17 3c0 4-5 6-5 9s5 5 5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
       <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
