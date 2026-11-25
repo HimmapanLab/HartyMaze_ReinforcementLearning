@@ -96,28 +96,28 @@
 
     /* ===== Home: Learn (the chapters) and Make (build a maze) ===== */
     .home { display: none; }
-    .is-home .home { display: flex; flex-direction: column; gap: 26px; max-width: 1180px; margin: 0 auto; padding: 24px 28px 40px; }
+    .is-home .home { display: flex; flex-direction: column; gap: 15px; width: 1180px; margin: 0 auto; padding: 12px 28px 8px; }
     .is-home .app { display: none; }
     .home-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .home-top h1 { margin: 0; font: 800 2.15rem/1 var(--font-display); transform: rotate(-2deg); transform-origin: left center; }
     .home-links { margin: 0; color: var(--chalk-dim); font-size: 0.95rem; }
     .home-hero { display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px; }
     .home-hello { flex: 1 1 380px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-    .home-hello h2 { margin: 0; font: 800 2.3rem/1.12 var(--font-display); }
+    .home-hello h2 { margin: 0; font: 800 2.1rem/1.12 var(--font-display); }
     .home-hello p { margin: 0; color: var(--chalk-dim); font-size: 1.1rem; }
     .home-next { flex: 1 1 340px; max-width: 470px; margin: 0; align-content: start; }
-    .home-area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+    .home-area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
     .home-area-head h2 { margin: 0; font: 800 1.6rem var(--font-display); }
     .home-area-head p { margin: 0; color: var(--chalk-dim); }
     .home-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
-    .home-part { display: grid; gap: 8px; padding: 12px; border: 2px dashed var(--rule); border-radius: 18px; }
+    .home-part { display: grid; gap: 7px; padding: 10px; border: 2px dashed var(--rule); border-radius: 18px; }
     .home-part-head { margin: 0 0 2px; color: var(--chalk-dim); font: 800 0.74rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
     .home-chapter, .home-card {
       display: flex;
       align-items: center;
       gap: 12px;
       width: 100%;
-      padding: 12px;
+      padding: 9px 12px;
       border: 2.5px solid var(--ink);
       border-radius: 16px;
       background: var(--paper);
@@ -144,69 +144,111 @@
     .home-status.is-done { border-color: var(--go); background: var(--go); color: #fff; }
     .home-status.is-current { border-color: var(--ink); background: var(--ink); color: #fff; }
     .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-    .home-card { padding: 16px; }
+    .home-card { padding: 12px 16px; }
     .home-card .home-icon { width: 52px; height: 52px; }
     .home-chevron { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     .soon-tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--sun); color: var(--ink); font: 800 0.68rem var(--font-display); letter-spacing: 0.04em; vertical-align: middle; }
-    .home-foot { display: grid; justify-items: center; gap: 10px; color: var(--chalk-dim); font-size: 0.82rem; text-align: center; }
+    .home-foot { color: var(--chalk-dim); font-size: 0.8rem; text-align: center; }
     .home-foot p { margin: 0; }
-    .palette-switch { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border: 2px solid var(--rule); border-radius: 999px; }
-    .palette-switch span { margin-right: 6px; font-weight: 700; }
-    .palette-switch button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; }
-    .palette-switch button[aria-pressed="true"] { background: var(--chalk); color: var(--slate); }
-    .palette-switch button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     /* The title in the app is a button that goes Home. */
     .brand-home { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 
     /* ===== Page layout: the tools and the lesson on the left, the maze on the right =====
        Like Canva, Scratch or a course page (Jakob's Law): the panel you read and work with sits
        where the eye starts, and the maze is the canvas. */
+    /* On a wide screen the page is drawn at one design size, 1440 × 860, and the script zooms it to
+       fill the window (fitToScreen), so everything is on screen at once on any monitor, with no
+       scrolling (stage 14). The maze size below comes from that height. */
     .app {
       display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
-      grid-template-rows: var(--top-row) auto;
+      grid-template-columns: 330px minmax(0, 1fr) 236px;
+      grid-template-rows: auto minmax(0, 1fr);
       grid-template-areas:
-        "brand stage"
-        "tools stage";
-      column-gap: 40px;
-      row-gap: 14px;
+        "brand brand brand"
+        "tools stage side";
+      column-gap: 28px;
+      row-gap: 12px;
       align-items: start;
-      max-width: 1320px;
+      width: 1440px;
+      height: 860px;
       margin: 0 auto;
-      padding: 20px 28px;
+      padding: 14px 24px 18px;
     }
 
     .stage {
       grid-area: stage;
       justify-self: center;
-      /* The maze is as big as the screen height allows. */
-      width: min(100%, max(360px, calc(100vh - 148px)));
-      width: min(100%, max(360px, calc(100dvh - 148px)));
+      width: min(100%, 652px);     /* 860 - the top bar, Harty's bubble row and the gaps */
     }
 
-    /* ===== Title, written on the board ===== */
+    /* The column beside the maze. */
+    .side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .side .tool-section + .tool-section { margin-top: 0; }
+    .side .maze-row { flex-wrap: wrap; row-gap: 6px; }
+    .side .maze-row .text-btn { margin-left: 0; }
+    .side .walk-row { flex-direction: column; align-items: flex-start; }
+    body:not(.is-running) .run-only { display: none !important; }
+    .side .dice-tray { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+    .side .dice-felt { height: 120px; }
+    .pad-box { display: grid; justify-items: center; gap: 6px; padding: 10px; border: 2px dashed var(--rule); border-radius: 16px; }
+    .pad-box[hidden] { display: none; }
+    .pad-label { color: var(--chalk-dim); font: 800 0.8rem var(--font-display); }
+    .pad-box .pad { --key: 48px; }
+    .side .value-legend { grid-template-columns: auto 1fr auto; grid-template-areas: "label label label" "low bar high"; margin: 0; row-gap: 4px; }
+    .side #legend-label { grid-area: label; }
+    .side #legend-low { grid-area: low; }
+    .side .legend-bar { grid-area: bar; }
+    .side #legend-high { grid-area: high; }
+    .side .numbers-toggle { align-self: flex-start; margin: -6px 0 0; }
+    .side .lesson-example { margin: 0; font-size: 0.86rem; }
+
+    /* ===== The bar along the top ===== */
     .brand {
       grid-area: brand;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      height: var(--top-row);
+      gap: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--rule);
     }
+    .brand-gap { flex: 1 1 auto; }
+    .top-where { margin: 0; color: var(--chalk-dim); font: 800 1rem var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand .brand-links { margin: 0; color: var(--chalk-dim); font-size: 0.92rem; }
+    .home-top-right { display: flex; align-items: center; gap: 18px; }
+    /* Light or dark, as a switch at the top right, where most apps keep it. */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 6px 0 12px;
+      border: 2px solid var(--rule);
+      border-radius: 999px;
+      background: none;
+      color: var(--chalk);
+      font: 700 0.86rem var(--font-body);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .theme-switch svg { width: 18px; height: 18px; }
+    .theme-knob { position: relative; width: 40px; height: 24px; border-radius: 999px; background: var(--rule); transition: background-color 200ms ease; }
+    .theme-knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 200ms ease; }
+    .theme-switch[aria-checked="true"] .theme-knob { background: var(--chalk); }
+    .theme-switch[aria-checked="true"] .theme-knob::after { transform: translateX(16px); background: var(--slate); }
+    .theme-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     .brand-text { min-width: 0; }
 
-    /* The Run button: the big orange circle next to the title. */
+    /* The main button of the top bar: Done while building, Home in the lesson. */
     .run-btn {
-      flex: 0 0 80px;
-      display: grid;
-      place-items: center;
-      align-content: center;
-      width: 80px;
-      height: 80px;
-      padding: 0;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 20px 0 16px;
       border: 3px solid var(--ink);
-      border-radius: 50%;
+      border-radius: 999px;
       background: var(--harty);
       color: #fff;
       box-shadow: 0 5px 0 var(--slate-deep);
@@ -216,7 +258,7 @@
       animation: rise-in 500ms ease-out 300ms backwards;
     }
 
-    .run-btn svg { width: 30px; height: 30px; }
+    .run-btn svg { width: 22px; height: 22px; }
     .run-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--slate-deep); }
     .run-btn:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
     .run-btn[aria-disabled="true"] { background: #56656f; color: #c9d3d9; cursor: not-allowed; }
@@ -228,7 +270,7 @@
     .brand h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 2.15rem;
+      font-size: 1.75rem;
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.01em;
@@ -247,7 +289,7 @@
       animation: draw-line 600ms ease-out 450ms backwards;
     }
 
-    .brand p { margin: 4px 0 0; color: var(--chalk-dim); font-size: 0.92rem; }
+    .brand-text .swoosh { width: 160px; }
     .brand-links { white-space: nowrap; }
 
     /* ===== Harty and the speech bubble ===== */
@@ -1389,6 +1431,35 @@
     .lesson-tool[aria-disabled="true"] { opacity: 0.45; }
     .lesson-tool:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .lesson-tool svg { width: 18px; height: 18px; flex: none; }
+    /* A real little dice on the dice buttons: three sides showing, and it spins when pressed. */
+    .mini-die { display: inline-block; flex: none; width: 30px; height: 30px; margin: 0 4px 0 2px; perspective: 160px; }
+    .mini-cube { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(32deg); }
+    .mini-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      background: #fffef8;
+      color: var(--ink);
+      backface-visibility: hidden;
+    }
+    .mini-face svg { width: 17px; height: 17px; }
+    .mini-face[data-side="top"] svg, .mini-face[data-side="bottom"] svg { color: var(--muted); }
+    .mini-face[data-side="front"] { transform: translateZ(15px); }
+    .mini-face[data-side="back"] { transform: rotateY(180deg) translateZ(15px); }
+    .mini-face[data-side="right"] { transform: rotateY(90deg) translateZ(15px); }
+    .mini-face[data-side="left"] { transform: rotateY(-90deg) translateZ(15px); }
+    .mini-face[data-side="top"] { transform: rotateX(90deg) translateZ(15px); }
+    .mini-face[data-side="bottom"] { transform: rotateX(-90deg) translateZ(15px); }
+    .lesson-tool:hover .mini-cube { transform: rotateX(-30deg) rotateY(44deg); transition: transform 200ms ease; }
+    .mini-die.is-rolling .mini-cube { animation: mini-roll 700ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+    @keyframes mini-roll {
+      0% { transform: rotateX(-24deg) rotateY(32deg) translateY(0); }
+      35% { transform: rotateX(-204deg) rotateY(212deg) translateY(-8px); }
+      100% { transform: rotateX(-384deg) rotateY(392deg) translateY(0); }
+    }
 
     /* The value colors, from the worst (red) through 0 to the best (blue in Daylight, purple on the chalkboard). */
     .value-legend { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--chalk-dim); font-size: 0.8rem; font-weight: 600; }
@@ -1398,17 +1469,13 @@
     /* Next and Back, with the arrow pad on its own row above them when it is the class's turn,
        so the keys that move Harty are not mixed up with the ones that turn the page. */
     .lesson-nav {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      grid-template-areas: "pad pad pad" "back . next";
+      display: flex;
       align-items: center;
-      gap: 10px 16px;
+      justify-content: space-between;
+      gap: 16px;
       padding-top: 12px;
       border-top: 2px dashed var(--rule);
     }
-    .lesson-nav .pad { grid-area: pad; justify-self: center; }
-    #lesson-back { grid-area: back; }
-    #lesson-next { grid-area: next; }
     .lesson-nav .text-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--chalk); }
     .lesson-nav svg { width: 18px; height: 18px; flex: none; }
     /* Next is white, not orange: orange is kept for the card that says what to do now. */
@@ -1434,7 +1501,9 @@
     /* On a short screen the lesson panel can be taller than the window: Next and Back stay in view.
        (Tablets held upright and phones have their own bar at the bottom, further down.) */
     @media (min-width: 901px) {
-      .is-running .lesson-nav { position: sticky; bottom: 0; z-index: 4; padding-bottom: 10px; background-color: var(--slate); background-image: var(--chalk-dust); }
+      .tools { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+      .is-running .run-panel { flex: 1 1 auto; }
+      .is-running .lesson-nav { margin-top: auto; }
     }
 
     /* What the maze shows during the lesson: value colors, values and policy arrows. */
@@ -1668,15 +1737,23 @@
     @media (max-width: 900px) {
       .app {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
-        grid-template-areas: "brand" "stage" "tools";
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas: "brand" "stage" "side" "tools";
         row-gap: 12px;
+        width: auto;
+        height: auto;
         padding: 16px;
       }
 
-      .brand { height: auto; justify-content: center; gap: 18px; text-align: center; }
-      .brand h1 { font-size: 1.8rem; transform-origin: center; }
-      .swoosh { width: 170px; margin-inline: auto; }
+      .brand { flex-wrap: wrap; justify-content: center; gap: 10px 14px; text-align: center; }
+      .brand-gap, .top-where { display: none; }
+      .brand h1 { font-size: 1.6rem; transform-origin: center; }
+      .swoosh { width: 150px; margin-inline: auto; }
+      .side { justify-self: center; width: min(100%, 720px); }
+      /* The arrow pad sits in the bar at the bottom, between Back and Next. */
+      .is-running .pad-box { position: fixed; bottom: calc(6px + env(safe-area-inset-bottom)); left: 50%; z-index: 6; padding: 0; border: 0; transform: translateX(-50%); }
+      .is-running .pad-box .pad-label { display: none; }
+      .is-running .pad-box .pad { --key: 44px; }
 
       .stage {
         width: min(100%, max(300px, calc(100vh - 430px)));
@@ -1702,10 +1779,7 @@
         width: min(100%, max(300px, calc(100vh - 470px)));
         width: min(100%, max(300px, calc(100dvh - 470px)));
       }
-      .is-running .lesson-nav .pad { --key: 44px; }
-      .is-running .lesson-nav { display: flex; justify-content: space-between; }
-      .is-running .lesson-nav .pad { order: 2; margin-inline: auto; }
-      .is-running #lesson-next { order: 3; }
+
       .is-running .lesson-next { min-width: 96px; padding: 0 18px; }
 
       /* In the builder, "Walk around" is a bar at the bottom of the screen, under the thumbs. */
@@ -1759,8 +1833,8 @@
       /* On a phone, Undo shrinks to just its arrow to leave room for Harty's words. */
       .undo { flex-basis: 48px; width: 48px; height: 48px; font-size: 0; }
       .undo svg { width: 22px; height: 22px; }
-      .run-btn { flex-basis: 64px; width: 64px; height: 64px; font-size: 0.78rem; }
-      .run-btn svg { width: 24px; height: 24px; }
+      .run-btn { height: 44px; padding: 0 16px 0 12px; font-size: 0.86rem; }
+      .run-btn svg { width: 20px; height: 20px; }
     }
   </style>
 </head>
@@ -1774,7 +1848,10 @@
         <h1>Harty's Maze</h1>
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
       </div>
-      <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
+      <div class="home-top-right">
+        <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
+        <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+      </div>
     </header>
 
     <section class="home-hero">
@@ -1818,25 +1895,22 @@
       </div>
     </section>
 
-    <footer class="home-foot">
-      <!-- The advisor will pick the palette: this switch lets him compare. -->
-      <div class="palette-switch" role="group" aria-label="Colors">
-        <span>Colors</span>
-        <button type="button" data-palette="daylight" aria-pressed="true">Daylight</button>
-        <button type="button" data-palette="chalk" aria-pressed="false">Chalkboard</button>
-      </div>
-      <p>Made by Khant Phyo Wai · Advisor: Irving Gomez</p>
-    </footer>
+    <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez</p></footer>
   </main>
 
   <div class="app">
+    <!-- The bar along the top, as on most websites (Jakob's Law): the title goes Home, then where you
+         are, help, light or dark, and the main button. -->
     <header class="brand">
       <div class="brand-text">
         <h1><button id="brand-home" class="brand-home" type="button" aria-label="Harty's Maze: go to Home">Harty's Maze</button></h1>
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
-        <p>Build a maze. Harty learns it. <span class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></span></p>
       </div>
-      <!-- Run, Stop or Again, depending on what is happening. -->
+      <p id="top-where" class="top-where"></p>
+      <span class="brand-gap"></span>
+      <p class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+      <!-- Done while building, Home during the lesson. -->
       <button id="run" class="run-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use id="run-icon" href="#icon-run"></use></svg>
         <span id="run-label">Run</span>
@@ -1874,34 +1948,7 @@
     </main>
 
     <aside class="tools" aria-label="Tools">
-      <section class="tool-section builder-only">
-        <h2><span>Maze</span><span class="rule"></span></h2>
-        <div class="maze-row">
-          <span class="size-label">Size</span>
-          <div class="size-stepper" role="group" aria-label="Maze size">
-            <button id="smaller" class="step-btn" type="button" aria-label="Smaller maze">&minus;</button>
-            <output id="size-label" class="size-value" aria-live="polite">5 × 5</output>
-            <button id="bigger" class="step-btn" type="button" aria-label="Bigger maze">+</button>
-          </div>
-          <button id="example" class="text-btn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 5.6 5.7 2.3-5.7 2.3L12 18.3l-2.3-5.6-5.7-2.3 5.7-2.3z M19 16.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
-            Example maze
-          </button>
-        </div>
-      </section>
 
-      <!-- Walk Harty around the maze while building it, like the professor's HartyPlay notebook. -->
-      <section id="walk-section" class="tool-section builder-only walk-section" aria-label="Walk around">
-        <h2><span>Walk around</span><span class="rule"></span></h2>
-        <div class="walk-row">
-          <p class="walk-help">
-            <strong>Try your maze</strong>
-            <span class="walk-ready"><span class="keys-hint">Walk Harty with W A S D, the arrow keys or these buttons.</span><span class="touch-hint">Tap the arrows to walk Harty around.</span></span>
-            <span class="walk-waiting">Put Harty on the maze, then walk him around.</span>
-          </p>
-          <div id="build-pad" class="pad" role="group" aria-label="Move Harty"></div>
-        </div>
-      </section>
 
       <section class="tool-section builder-only">
         <h2><span>Pieces</span><span class="rule"></span></h2>
@@ -1997,8 +2044,87 @@
           <!-- The slide's main button goes here (see showTools). -->
           <div id="next-action" class="next-action" hidden></div>
         </div>
+        <!-- The idea of the slide as a picture (stage 13: less writing, more visual). -->
+        <div id="lesson-idea" class="lesson-idea" role="img" hidden></div>
+        <!-- The same idea in words, folded away until someone asks "why?". -->
+        <details id="lesson-why" class="lesson-why">
+          <summary>Why? Read it in words</summary>
+          <div id="lesson-text" class="lesson-text" aria-live="polite"></div>
+        </details>
+        <!-- Chapter 4: the loop of policy iteration, with the step Harty is doing lit up. -->
+        <div id="loop-panel" class="loop-panel" aria-hidden="true" hidden>
+          <span class="loop-step" data-phase="evaluate">Evaluate</span><span class="loop-arrow">→</span>
+          <span class="loop-step" data-phase="improve">Improve</span><span class="loop-arrow">↻</span>
+        </div>
+        <!-- While values are worked out: which sweep is on the maze, and how much it changed them. -->
+        <div id="sweep-panel" class="sweep-panel" hidden><strong id="sweep-name"></strong><span id="sweep-change"></span></div>
+        <!-- While Harty walks: the reinforcement learning loop, live. Where he is, what he does,
+             what he gets, and where he ends up. -->
+        <div id="walk-panel" class="attempt-now" hidden>
+          <div class="attempt-head"><strong id="attempt-name"></strong><span id="attempt-moves"></span></div>
+          <div id="moves-bar" class="moves-bar" aria-hidden="true"><span id="moves-fill"></span></div>
+          <div id="rl-loop" class="rl-loop is-idle" aria-hidden="true">
+            <div class="rl-slot"><span class="rl-label">State</span><strong id="rl-state">–</strong></div>
+            <span class="rl-arrow">→</span>
+            <div class="rl-slot"><span class="rl-label">Action</span><strong id="rl-action">–</strong></div>
+            <span class="rl-arrow">→</span>
+            <div class="rl-slot"><span class="rl-label">Reward</span><strong id="rl-reward">–</strong></div>
+            <span class="rl-arrow">→</span>
+            <div class="rl-slot"><span class="rl-label">Next state</span><strong id="rl-next">–</strong></div>
+          </div>
+          <p class="rl-return">Return: <strong id="rl-return">0</strong></p>
+        </div>
+        <div id="lesson-tools" class="lesson-tools" hidden></div>
+        <details class="more-controls">
+          <summary>More controls</summary>
+          <div class="run-controls">
+            <span id="speed-label" class="speed-label">Speed</span>
+            <div class="speeds" role="group" aria-labelledby="speed-label">
+              <button class="speed" type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button class="speed" type="button" data-speed="2" aria-pressed="false">2×</button>
+              <button class="speed" type="button" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+        </details>
+        <div class="lesson-nav">
+          <button id="lesson-back" class="text-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button id="lesson-next" class="lesson-next" type="button"><span id="lesson-next-label">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Beside the maze: the things that act on the maze or explain its colors (stage 14). While
+         building: the maze size and Walk around. In the lesson: the dice, the arrow pad, the legend. -->
+    <aside class="side" aria-label="Beside the maze">
+      <section class="tool-section builder-only">
+        <h2><span>Maze</span><span class="rule"></span></h2>
+        <div class="maze-row">
+          <span class="size-label">Size</span>
+          <div class="size-stepper" role="group" aria-label="Maze size">
+            <button id="smaller" class="step-btn" type="button" aria-label="Smaller maze">&minus;</button>
+            <output id="size-label" class="size-value" aria-live="polite">5 × 5</output>
+            <button id="bigger" class="step-btn" type="button" aria-label="Bigger maze">+</button>
+          </div>
+          <button id="example" class="text-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.3 5.6 5.7 2.3-5.7 2.3L12 18.3l-2.3-5.6-5.7-2.3 5.7-2.3z M19 16.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
+            Example maze
+          </button>
+        </div>
+      </section>
+      <!-- Walk Harty around the maze while building it, like the professor's HartyPlay notebook. -->
+      <section id="walk-section" class="tool-section builder-only walk-section" aria-label="Walk around">
+        <h2><span>Walk around</span><span class="rule"></span></h2>
+        <div class="walk-row">
+          <p class="walk-help">
+            <strong>Try your maze</strong>
+            <span class="walk-ready"><span class="keys-hint">Walk Harty with W A S D, the arrow keys or these buttons.</span><span class="touch-hint">Tap the arrows to walk Harty around.</span></span>
+            <span class="walk-waiting">Put Harty on the maze, then walk him around.</span>
+          </p>
+          <div id="build-pad" class="pad" role="group" aria-label="Move Harty"></div>
+        </div>
+      </section>
         <!-- Policy 0's dice: it picks each random move (see THE DICE in the script). -->
-        <div id="dice-tray" class="dice-tray" hidden>
+        <div id="dice-tray" class="dice-tray run-only" hidden>
           <div class="dice-felt" aria-hidden="true">
             <div class="dice-scene">
               <div id="dice-shadow" class="dice-shadow"></div>
@@ -2026,60 +2152,18 @@
             <p id="dice-total" class="dice-total" aria-hidden="true"></p>
           </div>
         </div>
-        <!-- The idea of the slide as a picture (stage 13: less writing, more visual). -->
-        <div id="lesson-idea" class="lesson-idea" role="img" hidden></div>
-        <!-- The same idea in words, folded away until someone asks "why?". -->
-        <details id="lesson-why" class="lesson-why">
-          <summary>Why? Read it in words</summary>
-          <div id="lesson-text" class="lesson-text" aria-live="polite"></div>
-        </details>
-        <!-- Chapter 4: the loop of policy iteration, with the step Harty is doing lit up. -->
-        <div id="loop-panel" class="loop-panel" aria-hidden="true" hidden>
-          <span class="loop-step" data-phase="evaluate">Evaluate</span><span class="loop-arrow">→</span>
-          <span class="loop-step" data-phase="improve">Improve</span><span class="loop-arrow">↻</span>
+        <!-- The arrow pad, on "your turn" slides only. -->
+        <div id="pad-box" class="pad-box run-only" hidden>
+          <span class="pad-label">Move Harty</span>
+          <div id="lesson-pad" class="pad" role="group" aria-label="Move Harty"></div>
         </div>
-        <!-- While values are worked out: which sweep is on the maze, and how much it changed them. -->
-        <div id="sweep-panel" class="sweep-panel" hidden><strong id="sweep-name"></strong><span id="sweep-change"></span></div>
-        <p id="lesson-example" class="lesson-example" aria-live="polite" hidden></p>
-        <!-- While Harty walks: the reinforcement learning loop, live. Where he is, what he does,
-             what he gets, and where he ends up. -->
-        <div id="walk-panel" class="attempt-now" hidden>
-          <div class="attempt-head"><strong id="attempt-name"></strong><span id="attempt-moves"></span></div>
-          <div id="moves-bar" class="moves-bar" aria-hidden="true"><span id="moves-fill"></span></div>
-          <div id="rl-loop" class="rl-loop is-idle" aria-hidden="true">
-            <div class="rl-slot"><span class="rl-label">State</span><strong id="rl-state">–</strong></div>
-            <span class="rl-arrow">→</span>
-            <div class="rl-slot"><span class="rl-label">Action</span><strong id="rl-action">–</strong></div>
-            <span class="rl-arrow">→</span>
-            <div class="rl-slot"><span class="rl-label">Reward</span><strong id="rl-reward">–</strong></div>
-            <span class="rl-arrow">→</span>
-            <div class="rl-slot"><span class="rl-label">Next state</span><strong id="rl-next">–</strong></div>
-          </div>
-          <p class="rl-return">Return: <strong id="rl-return">0</strong></p>
-        </div>
-        <div id="lesson-tools" class="lesson-tools" hidden></div>
-        <div id="value-legend" class="value-legend" aria-hidden="true" hidden>
+        <div id="value-legend" class="value-legend run-only" aria-hidden="true" hidden>
           <span id="legend-label">Value</span><span id="legend-low">−1</span><span class="legend-bar"></span><span id="legend-high">+1</span>
         </div>
         <!-- The colors say it all, so the numbers on the squares are off until someone wants them. -->
-        <button id="numbers-toggle" class="numbers-toggle" type="button" aria-pressed="false" hidden>Show numbers</button>
-        <div class="lesson-nav">
-          <div id="lesson-pad" class="pad" role="group" aria-label="Move Harty"></div>
-          <button id="lesson-back" class="text-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
-          <button id="lesson-next" class="lesson-next" type="button"><span id="lesson-next-label">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-        <details class="more-controls">
-          <summary>More controls</summary>
-          <div class="run-controls">
-            <span id="speed-label" class="speed-label">Speed</span>
-            <div class="speeds" role="group" aria-labelledby="speed-label">
-              <button class="speed" type="button" data-speed="1" aria-pressed="true">1×</button>
-              <button class="speed" type="button" data-speed="2" aria-pressed="false">2×</button>
-              <button class="speed" type="button" data-speed="4" aria-pressed="false">4×</button>
-            </div>
-          </div>
-        </details>
-      </section>
+        <button id="numbers-toggle" class="numbers-toggle run-only" type="button" aria-pressed="false" hidden>Show numbers</button>
+        <!-- A worked example, beside the maze: how a tapped square got its value. -->
+        <p id="lesson-example" class="lesson-example run-only" aria-live="polite" hidden></p>
     </aside>
   </div>
 
@@ -2244,7 +2328,11 @@
     // Show the "How to play" guide when the page opens. Students can always open it again
     // from "How to play" under the title.
     const SHOW_HOW_TO_AT_START = false;   // Home explains the app now; "How to play" is still a tap away
-    const PALETTE = "daylight";            // the colors when the page opens: "daylight" or "chalk" (the old chalkboard)
+    const PALETTE = "daylight";            // the colors when the page opens: "daylight" or "chalk" (the old chalkboard, "Dark")
+    // On a wide screen the page is drawn at one size and zoomed to fill the window, so it all fits
+    // with no scrolling on any monitor. false = the page keeps its normal size (and may scroll).
+    const FIT_TO_SCREEN = true;
+    const FIT_MAX_ZOOM = 1.8;              // on very big screens, stop growing at this
 
     // Open the page with the example maze already built (handy while testing).
     // Leave it false for students, so they start with an empty maze.
@@ -2582,6 +2670,8 @@
     const lessonTodo = document.querySelector("#lesson-todo");
     const lessonTodoText = document.querySelector("#lesson-todo-text");
     const nextAction = document.querySelector("#next-action");
+    const padBox = document.querySelector("#pad-box");
+    const topWhere = document.querySelector("#top-where");
     const diceTray = document.querySelector("#dice-tray");
     const diceThrow = document.querySelector("#dice-throw");
     const diceSquash = document.querySelector("#dice-squash");
@@ -4806,7 +4896,7 @@
       showLessonText(slide);
       showTools(slide);
       showDice(slide.dice === true || slide.diceTray === true);
-      lessonPad.hidden = !classMoves(slide);
+      padBox.hidden = !classMoves(slide);
       showLoop(slide.loop ?? null);
       rlReturnLine.hidden = slide.noReturn === true;
       slide.show?.(play);
@@ -4921,7 +5011,8 @@
         button.setAttribute("aria-current", chapter === slide.chapter ? "step" : "false");
       });
       const inChapter = run.slides.filter((other) => other.chapter === slide.chapter);
-      lessonCount.textContent = `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name} · ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
+      lessonCount.textContent = `Step ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
+      topWhere.textContent = `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name}`;
       lessonTitle.textContent = slide.title;
       lessonTodo.hidden = !slide.todo;
       lessonTodoText.innerHTML = slide.todo ?? "";   // written in this file, with <b> around buttons to press
@@ -4950,9 +5041,21 @@
     // play, step, replay, the dice.
     const TOOL_ICONS = {
       "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
-      "Another random try": "#icon-dice", "Roll the dice": "#icon-dice", "Start again": "#icon-again",
-      "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again"
+      "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again"
     };
+    // These buttons carry a real little dice instead of an icon: the same arrow dice as the tray.
+    const ANGLES_FOR_ICONS = { up: 0, right: 90, down: 180, left: 270 };
+    const DICE_TOOLS = new Set(["Another random try", "Roll the dice"]);
+    const MINI_DIE = '<span class="mini-die" aria-hidden="true"><span class="mini-cube">' +
+      [["front", "right"], ["back", "left"], ["right", "down"], ["left", "up"], ["top", null], ["bottom", null]].map(([side, action]) =>
+        `<span class="mini-face" data-side="${side}"><svg viewBox="0 0 24 24">${action ? `<use href="#plan-arrow" transform="rotate(${ANGLES_FOR_ICONS[action]} 12 12)"></use>` : '<use href="#icon-again"></use>'}</svg></span>`).join("") +
+      "</span></span>";
+
+    function toolFace(tool) {
+      if (DICE_TOOLS.has(tool.label)) return MINI_DIE;
+      const icon = TOOL_ICONS[tool.label];
+      return icon ? `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${icon}"></use></svg>` : "";
+    }
 
     // The slide's main button goes in the orange card: its first button, unless that is one of
     // a pair to choose between, or the class answers with the arrow pad.
@@ -4986,8 +5089,15 @@
           button.setAttribute("aria-pressed", String(tool.pressed));
           button.dataset.toggle = "";
         }
+        button.innerHTML = `${toolFace(tool)}<span class="tool-label"></span>`;
         button.addEventListener("click", () => {
           if (run === null) return;
+          const die = button.querySelector(".mini-die");
+          if (die) {
+            die.classList.remove("is-rolling");
+            void die.offsetWidth;                 // start the spin again on every press
+            die.classList.add("is-rolling");
+          }
           if (tool.pressed !== undefined) {
             lessonTools.querySelectorAll(".lesson-tool[data-toggle]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
           }
@@ -5003,9 +5113,7 @@
 
     function refreshTools() {
       for (const [tool, button] of toolButtons) {
-        const icon = TOOL_ICONS[tool.label];
-        button.innerHTML = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${icon}"></use></svg>` : "";
-        button.append(tool.label);
+        button.querySelector(".tool-label").textContent = tool.label;
         if (tool.inactive) button.setAttribute("aria-disabled", String(tool.inactive()));
       }
     }
@@ -5816,7 +5924,8 @@
     function setPalette(name) {
       palette = VALUE_PALETTES[name] ? name : "daylight";
       document.documentElement.dataset.palette = palette;
-      document.querySelectorAll(".palette-switch button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.palette === palette)));
+      document.querySelectorAll(".theme-switch").forEach((button) => button.setAttribute("aria-checked", String(palette === "chalk")));
+      if (run !== null) drawLessonView();
     }
     // The colors are darkest at the biggest reward (1, with the usual rewards).
     const VALUE_SCALE = Math.max(Math.abs(REWARD_TREASURE), Math.abs(REWARD_HOLE), Math.abs(REWARD_STEP)) || 1;
@@ -7230,8 +7339,25 @@
       view = next;
       document.body.classList.toggle("is-home", next === "home");
       if (next === "home") renderHome();
+      if (next === "build") topWhere.textContent = "Build a maze";
+      fitToScreen();
       window.scrollTo(0, 0);
     }
+
+    // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
+    // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
+    // Tablets held upright and phones keep their one-column page.
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 800] };
+    const appBox = document.querySelector(".app");
+    const homeBox = document.querySelector("#home");
+    function fitToScreen() {
+      const wide = !narrowScreen.matches;
+      for (const [box, [width, height]] of [[appBox, DESIGN_SIZES.app], [homeBox, DESIGN_SIZES.home]]) {
+        const zoom = FIT_TO_SCREEN && wide ? Math.min(window.innerWidth / width, window.innerHeight / height, FIT_MAX_ZOOM) : 1;
+        box.style.zoom = zoom === 1 ? "" : zoom.toFixed(4);
+      }
+    }
+    window.addEventListener("resize", fitToScreen);
 
     function goHome() {
       if (run !== null) leaveRun();
@@ -7313,7 +7439,7 @@
     document.querySelector("#home-how-to").addEventListener("click", openHowTo);
     document.querySelector("#home-credits").addEventListener("click", openCredits);
     document.querySelector("#brand-home").addEventListener("click", goHome);
-    document.querySelectorAll(".palette-switch button").forEach((button) => button.addEventListener("click", () => setPalette(button.dataset.palette)));
+    document.querySelectorAll(".theme-switch").forEach((button) => button.addEventListener("click", () => setPalette(palette === "chalk" ? "daylight" : "chalk")));
 
     for (const button of speedButtons) {
       button.addEventListener("click", () => {
@@ -7577,6 +7703,7 @@
     setPalette(PALETTE);
     refresh();
     showView("home");
+    narrowScreen.addEventListener("change", fitToScreen);
     if (SHOW_HOW_TO_AT_START) openHowTo();
   </script>
 
