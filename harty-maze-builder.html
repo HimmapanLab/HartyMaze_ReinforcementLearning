@@ -11,7 +11,7 @@
   Everything you might want to change is at the top of the <script> section, in the blocks
   of rules. Search for ASSUMPTION to find every rule that had to be guessed.
 -->
-<html lang="en">
+<html lang="en" data-palette="daylight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,12 +36,37 @@
       --wood-dark: #93592c;
       --rule: rgba(159, 179, 191, 0.45);   /* dashed lines and quiet borders */
       --focus: var(--sun);       /* the keyboard focus ring */
+      --accent-text: var(--sun); /* new words and links, written in color */
+      --bar: var(--slate-deep);  /* the bars at the bottom of a phone screen */
+      --good-fx: #8f7cc4;        /* a +1 that floats up */
+      --value-scale: linear-gradient(90deg, #c8463a, #f0a596, #f1efe9, #b9acdd, #5f45a7);   /* the value legend */
       --font-display: ui-rounded, "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
       --font-body: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
       --top-row: 96px;           /* height of the speech bubble row (fixed, so the maze never jumps when Harty talks) */
       --art: 86px;               /* size of a piece on the shelf */
       --board-inset: 7%;         /* set from the script so the bubble lines up with the maze */
-      --chalk-dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+      --chalk-dust-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+      --chalk-dust: var(--chalk-dust-image);
+    }
+
+    /* DAYLIGHT, the default (the advisor's review, 2026-11-25: a new palette). A light page like
+       most learning apps, dark text, orange kept for "what to do now", and values from red (bad)
+       to blue (good): two ends that differ in lightness too, so they stay apart for people with
+       red-green color blindness. The chalkboard above is still there: PALETTE in the script, or
+       the switch on Home. Every color on the page comes from these tokens. */
+    :root[data-palette="daylight"] {
+      --slate: #f6f4ef;          /* the page */
+      --slate-deep: #d9d3c7;     /* shadows under raised things */
+      --chalk: #1d2433;          /* text */
+      --chalk-dim: #555e6e;      /* quieter text */
+      --chalk-dust: none;
+      --rule: rgba(29, 36, 51, 0.22);
+      --focus: #1d4ed8;
+      --accent-text: #0f6b6b;
+      --bar: #ffffff;
+      --good-fx: #2f6bb5;
+      --panel-wash: rgba(29, 36, 51, 0.07);
+      --value-scale: linear-gradient(90deg, #c8463a, #f0a596, #f1efe9, #a9c5e8, #2f6bb5);
     }
 
     * { box-sizing: border-box; }
@@ -123,7 +148,13 @@
     .home-card .home-icon { width: 52px; height: 52px; }
     .home-chevron { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     .soon-tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--sun); color: var(--ink); font: 800 0.68rem var(--font-display); letter-spacing: 0.04em; vertical-align: middle; }
-    .home-foot { color: var(--chalk-dim); font-size: 0.82rem; text-align: center; }
+    .home-foot { display: grid; justify-items: center; gap: 10px; color: var(--chalk-dim); font-size: 0.82rem; text-align: center; }
+    .home-foot p { margin: 0; }
+    .palette-switch { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border: 2px solid var(--rule); border-radius: 999px; }
+    .palette-switch span { margin-right: 6px; font-weight: 700; }
+    .palette-switch button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; }
+    .palette-switch button[aria-pressed="true"] { background: var(--chalk); color: var(--slate); }
+    .palette-switch button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     /* The title in the app is a button that goes Home. */
     .brand-home { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 
@@ -187,7 +218,7 @@
 
     .run-btn svg { width: 30px; height: 30px; }
     .run-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--slate-deep); }
-    .run-btn:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+    .run-btn:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
     .run-btn[aria-disabled="true"] { background: #56656f; color: #c9d3d9; cursor: not-allowed; }
     .run-btn.is-stop { background: var(--paper); color: var(--ink); }
     /* Once the maze is ready, the button glows gently to say "press me". */
@@ -313,7 +344,7 @@
     .undo svg { width: 24px; height: 24px; }
     .undo:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--slate-deep); }
     .undo:disabled { opacity: 0.4; cursor: default; }
-    .undo:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+    .undo:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 
     /* Plain text buttons, used inside the bubble and under the tools. */
     .text-btn {
@@ -584,7 +615,7 @@
 
     /* Picked up by tapping: the piece floats above its shelf until you tap a square. */
     .token.is-held .token-art { animation: float 1.4s ease-in-out infinite; }
-    .token.is-held .token-name { color: var(--sun); }
+    .token.is-held .token-name { color: var(--accent-text); }
 
     /* Harty or the treasure is already in the maze: only a faded outline stays on the shelf. */
     .token.is-out .token-art svg { opacity: 0.3; filter: grayscale(1); }
@@ -646,10 +677,10 @@
       touch-action: manipulation;
     }
     .step-btn:active:not(:disabled) { background: var(--sun); border-color: var(--ink); color: var(--ink); }
-    .step-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .step-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .step-btn:disabled { opacity: 0.35; cursor: default; }
     .size-value { min-width: 3.4em; text-align: center; font: 800 1rem var(--font-display); font-variant-numeric: tabular-nums; }
-    .maze-row .text-btn { margin-left: auto; color: var(--sun); }
+    .maze-row .text-btn { margin-left: auto; color: var(--accent-text); }
 
     .tool-hint { margin: 14px 0 0; color: var(--chalk-dim); font-size: 0.86rem; line-height: 1.35; }
 
@@ -683,7 +714,7 @@
       border-radius: 2px;
       background: var(--harty);
     }
-    .builder-tab:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 4px; }
+    .builder-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
     /* The tabs are short to save room, so an invisible margin makes them big enough to tap. */
     .builder-tab::before { content: ""; position: absolute; inset: -6px -5px; }
     /* With LET_STUDENTS_SWITCH_BUILDER off, only the builder in use shows, as a plain heading. */
@@ -737,7 +768,7 @@
     }
     .turn-btn svg { width: 22px; height: 22px; transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1); }
     .turn-btn:active { background: var(--sun); border-color: var(--ink); color: var(--ink); }
-    .turn-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .turn-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     /* On the board: where a wall shape would land. Green fits, red sticks out of the maze. */
     .shape-preview line { stroke: var(--go); stroke-width: 12; stroke-linecap: round; opacity: 0.8; pointer-events: none; }
@@ -803,7 +834,7 @@
       padding: 12px 4px;
       border: 0;
       background: none;
-      color: var(--sun);
+      color: var(--accent-text);
       font: inherit;
       font-weight: 700;
       text-decoration: underline;
@@ -811,7 +842,7 @@
       text-underline-offset: 3px;
       cursor: pointer;
     }
-    .link-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 4px; }
+    .link-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
     /* ===== How to play: a small framed chalkboard in front of the page ===== */
     .how-to {
@@ -853,7 +884,7 @@
     .how-to-art .how-to-step-marks text { fill: var(--ink); }
     .how-to-page h2 { margin: 4px 0 10px; font: 800 1.75rem/1.15 var(--font-display); }
     .how-to-page p { margin: 0 0 10px; max-width: 62ch; }
-    .term { color: var(--sun); font-weight: 700; }
+    .term { color: var(--accent-text); font-weight: 700; }
     .how-to-list [data-walls] { display: block; }       /* one line for each wall builder */
     .how-to-list [data-walls][hidden] { display: none; }
     .builder-name { font-weight: 700; }
@@ -901,7 +932,7 @@
     }
     .how-to-page .how-to-tip { margin-top: 14px; color: var(--chalk-dim); font-size: 0.92rem; }
     .how-to-words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; margin: 0; }
-    .how-to-words dt { color: var(--sun); font: 800 1rem var(--font-display); }
+    .how-to-words dt { color: var(--accent-text); font: 800 1rem var(--font-display); }
     .how-to-words dd { margin: 0; color: var(--chalk-dim); font-size: 0.95rem; line-height: 1.35; }
     .how-to-nav {
       display: flex;
@@ -910,7 +941,7 @@
       gap: 12px;
       margin-top: 16px;
       padding-top: 12px;
-      border-top: 2px dashed rgba(159, 179, 191, 0.3);
+      border-top: 2px dashed var(--rule);
     }
     .how-to-nav .text-btn { color: var(--chalk); }
     .how-to-dots { display: flex; gap: 2px; }
@@ -923,7 +954,7 @@
       border: 3px solid var(--ink);
       border-radius: 999px;
       background: var(--harty);
-      color: #fff;
+      color: var(--ink);
       box-shadow: 0 4px 0 var(--slate-deep);
       font: 800 1.05rem var(--font-display);
       cursor: pointer;
@@ -947,12 +978,12 @@
     .how-to-close svg { width: 18px; height: 18px; }
     .credits-art { max-height: 110px; }
     .how-to-page .credits-role { margin: 14px 0 0; color: var(--chalk-dim); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .how-to-page .credits-name { margin: 0 0 8px; color: var(--sun); font: 800 1.6rem/1.2 var(--font-display); }
+    .how-to-page .credits-name { margin: 0 0 8px; color: var(--accent-text); font: 800 1.6rem/1.2 var(--font-display); }
     .credits-work { font-size: 0.95rem; }
     .credits-nav { justify-content: flex-end; }
     .how-to-next:focus-visible,
     .how-to-dot:focus-visible,
-    .how-to-close:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .how-to-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     /* ===== The lesson (after a chapter is picked on Home) ===== */
     .run-panel { display: none; }
@@ -990,22 +1021,22 @@
     }
     .lesson-step.is-now span { border: 2.5px solid var(--ink); background: var(--sun); color: var(--ink); }
     .lesson-step span { transition: transform 200ms, border-color 200ms, color 200ms; }
-    .lesson-step.is-hint span { border-color: var(--sun); color: var(--sun); transform: scale(1.2); }
-    .lesson-step.is-done span { border: 2.5px solid var(--ink); background: var(--go); color: #fff; }
-    .lesson-step:focus-visible { outline: 3px solid var(--sun); outline-offset: -2px; border-radius: 50%; }
+    .lesson-step.is-hint span { border-color: var(--accent-text); color: var(--accent-text); transform: scale(1.2); }
+    .lesson-step.is-done span { border: 2.5px solid var(--ink); background: var(--go); color: var(--ink); }
+    .lesson-step:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 50%; }
 
     .lesson-step svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
     .lesson-count { margin: 0; color: var(--chalk-dim); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
     .tools .lesson-title { display: block; margin: 2px 0 8px; font-size: 1.55rem; line-height: 1.15; animation: none; }
     .lesson-text { margin: 0 0 12px; font-size: 1rem; line-height: 1.45; }
-    .lesson-text b { color: var(--sun); }
+    .lesson-text b { color: var(--accent-text); }
     .lesson-list { display: grid; gap: 6px; margin: 0 0 10px; padding-left: 20px; }
-    .lesson-list li::marker { color: var(--sun); }
+    .lesson-list li::marker { color: var(--accent-text); }
     .lesson-example {
       margin: 0 0 12px;
       padding: 10px 12px;
-      border: 2px dashed rgba(159, 179, 191, 0.45);
+      border: 2px dashed var(--rule);
       border-radius: 12px;
       font-size: 0.92rem;
       line-height: 1.4;
@@ -1164,9 +1195,9 @@
       align-items: flex-end;
       width: 100%;
       height: 28px;
-      border-bottom: 2px solid rgba(242, 240, 230, 0.35);
+      border-bottom: 2px solid var(--rule);
       /* the dashed line halfway up is 1 in 4 */
-      background: repeating-linear-gradient(90deg, rgba(242, 240, 230, 0.55) 0 4px, transparent 4px 7px) 0 50% / 100% 1.5px no-repeat;
+      background: repeating-linear-gradient(90deg, var(--chalk-dim) 0 4px, transparent 4px 7px) 0 50% / 100% 1.5px no-repeat;
     }
     .dice-tally-bar { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--sun); transition: height 300ms ease; }
     .dice-tally-label { font: 700 0.72rem var(--font-display); color: var(--chalk-dim); white-space: nowrap; }
@@ -1181,7 +1212,7 @@
       width: 100%;
       min-height: 48px;
       padding: 6px 12px 6px 7px;
-      border: 2.5px solid rgba(159, 179, 191, 0.45);
+      border: 2.5px solid var(--rule);
       border-radius: 14px;
       background: none;
       color: var(--chalk);
@@ -1190,8 +1221,8 @@
       cursor: pointer;
       touch-action: manipulation;
     }
-    .chapter-link:hover { border-color: var(--sun); }
-    .chapter-link:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .chapter-link:hover { border-color: var(--accent-text); }
+    .chapter-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .chapter-num {
       flex: none;
       display: grid;
@@ -1230,7 +1261,7 @@
       margin: 0 0 8px;
       padding: 6px 12px;
       border-radius: 10px;
-      background: rgba(13, 22, 29, 0.35);
+      background: var(--panel-wash, rgba(13, 22, 29, 0.35));
       font-variant-numeric: tabular-nums;
     }
     .sweep-panel[hidden] { display: none; }
@@ -1255,13 +1286,13 @@
     }
     .lesson-tool[aria-pressed="true"] { border-color: var(--ink); background: var(--sun); color: var(--ink); }
     .lesson-tool[aria-disabled="true"] { opacity: 0.45; }
-    .lesson-tool:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .lesson-tool:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .lesson-tool svg { width: 18px; height: 18px; flex: none; }
 
-    /* The value colors, from the worst (red) through 0 to the best (purple), like the notebook. */
+    /* The value colors, from the worst (red) through 0 to the best (blue in Daylight, purple on the chalkboard). */
     .value-legend { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--chalk-dim); font-size: 0.8rem; font-weight: 600; }
     .value-legend[hidden] { display: none; }
-    .legend-bar { height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: linear-gradient(90deg, #c8463a, #f0a596, #f1efe9, #b9acdd, #5f45a7); }
+    .legend-bar { height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--value-scale); }
 
     /* Next and Back, with the arrow pad on its own row above them when it is the class's turn,
        so the keys that move Harty are not mixed up with the ones that turn the page. */
@@ -1272,7 +1303,7 @@
       align-items: center;
       gap: 10px 16px;
       padding-top: 12px;
-      border-top: 2px dashed rgba(159, 179, 191, 0.3);
+      border-top: 2px dashed var(--rule);
     }
     .lesson-nav .pad { grid-area: pad; justify-self: center; }
     #lesson-back { grid-area: back; }
@@ -1298,7 +1329,7 @@
       touch-action: manipulation;
     }
     .lesson-next:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--slate-deep); }
-    .lesson-next:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+    .lesson-next:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     /* On a short screen the lesson panel can be taller than the window: Next and Back stay in view.
        (Tablets held upright and phones have their own bar at the bottom, further down.) */
     @media (min-width: 901px) {
@@ -1351,7 +1382,7 @@
     /* The reinforcement learning loop: state, action, reward, next state. */
     .rl-loop { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: end; gap: 4px; margin-top: 10px; transition: opacity 200ms; }
     .rl-loop.is-idle { opacity: 0.35; }
-    .rl-slot { display: grid; justify-items: center; gap: 1px; padding: 2px 0 4px; border-bottom: 2px dashed rgba(159, 179, 191, 0.35); }
+    .rl-slot { display: grid; justify-items: center; gap: 1px; padding: 2px 0 4px; border-bottom: 2px dashed var(--rule); }
     .rl-label { color: var(--chalk-dim); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
     .rl-slot strong { min-height: 1.25em; color: var(--chalk); font: 800 1rem var(--font-display); white-space: nowrap; }
     .rl-arrow { padding-bottom: 6px; color: var(--chalk-dim); }
@@ -1365,7 +1396,7 @@
     .thought-mark { fill: var(--ink); font: 800 19px var(--font-display); text-anchor: middle; dominant-baseline: central; }
     .thought { transform-box: fill-box; transform-origin: 0% 100%; }
     .fx-reward { font: 800 28px var(--font-display); text-anchor: middle; paint-order: stroke; stroke: var(--ink); stroke-width: 5px; stroke-linejoin: round; }
-    .fx-reward.is-good { fill: #8f7cc4; }
+    .fx-reward.is-good { fill: var(--good-fx); }
     .fx-reward.is-bad { fill: #e34948; }
     .fx-reward.is-zero { fill: #fff; font-size: 19px; stroke-width: 4px; }
 
@@ -1376,7 +1407,7 @@
       gap: 8px;
       min-height: 40px;
       padding: 0 12px;
-      border: 2px dashed rgba(159, 179, 191, 0.45);
+      border: 2px dashed var(--rule);
       border-radius: 12px;
       color: var(--chalk-dim);
       font: 700 0.86rem var(--font-body);
@@ -1386,7 +1417,7 @@
     .more-controls summary::-webkit-details-marker { display: none; }
     .more-controls summary::after { content: "›"; margin-left: auto; font-size: 1.2rem; transition: transform 200ms ease; }
     .more-controls[open] summary::after { transform: rotate(90deg); }
-    .more-controls summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .more-controls summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .run-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
     .speed-label { color: var(--chalk-dim); font-size: 0.86rem; font-weight: 600; }
     .speeds { display: flex; gap: 6px; }
@@ -1402,7 +1433,7 @@
       touch-action: manipulation;
     }
     .speed[aria-pressed="true"] { border-color: var(--ink); background: var(--sun); color: var(--ink); }
-    .speed:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .speed:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     /* ===== The arrow pad: four keys laid out like a keyboard's arrow keys =====
        A finger, a mouse, WASD or the arrow keys all move Harty one square. */
@@ -1422,7 +1453,7 @@
       padding: 0;
       border: 2.5px solid var(--ink);
       border-radius: 11px;
-      background: var(--chalk);
+      background: var(--paper);
       color: var(--harty);
       box-shadow: 0 4px 0 var(--slate-deep);
       cursor: pointer;
@@ -1435,7 +1466,7 @@
     .pad-key svg { width: 22px; height: 22px; overflow: visible; }
     .pad-key kbd { position: absolute; top: 1px; left: 4px; color: var(--muted); font: 800 0.6rem var(--font-display); }
     .pad-key:active, .pad-key.is-pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--slate-deep); background: var(--sun); }
-    .pad-key:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+    .pad-key:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .pad-key[aria-disabled="true"] { opacity: 0.4; cursor: default; }
     .pad.is-waiting .pad-key { box-shadow: none; }
     /* Touch screens without a keyboard don't need the letters. */
@@ -1562,7 +1593,7 @@
         z-index: 5;
         padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
         border-top: 3px solid var(--ink);
-        background: var(--slate-deep);
+        background: var(--bar);
       }
       .is-running .app { padding-bottom: 140px; }
       /* The bar at the bottom is taller with the pad, so the maze leaves room for it. */
@@ -1585,7 +1616,7 @@
         z-index: 5;
         padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
         border-top: 3px solid var(--ink);
-        background: var(--slate-deep);
+        background: var(--bar);
       }
       .walk-section h2 { display: none; }
       .walk-row { max-width: 720px; margin-inline: auto; }
@@ -1686,7 +1717,15 @@
       </div>
     </section>
 
-    <footer class="home-foot">Made by Khant Phyo Wai · Advisor: Irving Gomez</footer>
+    <footer class="home-foot">
+      <!-- The advisor will pick the palette: this switch lets him compare. -->
+      <div class="palette-switch" role="group" aria-label="Colors">
+        <span>Colors</span>
+        <button type="button" data-palette="daylight" aria-pressed="true">Daylight</button>
+        <button type="button" data-palette="chalk" aria-pressed="false">Chalkboard</button>
+      </div>
+      <p>Made by Khant Phyo Wai · Advisor: Irving Gomez</p>
+    </footer>
   </main>
 
   <div class="app">
@@ -2096,6 +2135,7 @@
     // Show the "How to play" guide when the page opens. Students can always open it again
     // from "How to play" under the title.
     const SHOW_HOW_TO_AT_START = false;   // Home explains the app now; "How to play" is still a tap away
+    const PALETTE = "daylight";            // the colors when the page opens: "daylight" or "chalk" (the old chalkboard)
 
     // Open the page with the example maze already built (handy while testing).
     // Leave it false for students, so they start with an empty maze.
@@ -5032,7 +5072,7 @@
         thought: "?",
         say: "Each sweep, the numbers spread one move further.",
         todo: "Press <b>Next sweep</b> a few times. Tap any square to see how its new value comes from the old ones.",
-        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from the treasure${holes ? " and the holes" : ""}. Purple is good, red is bad.`,
+        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from the treasure${holes ? " and the holes" : ""}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
         sweeps: { ...walkerSweepsShown, from: "last" },
         tools: sweepTools(),
         onSquare: pickSweepSquare
@@ -5245,7 +5285,7 @@
           loop: "improve",
           say: "Same rule again. Which square will change? Tap it!",
           todo: "Tap the square you think will switch its arrow, or press <b>Show me</b>.",
-          text: "Harty improves policy 1 the same way: every square takes the move with the best score, now using policy 1's values. Which square will switch its arrow? Hint: look for a square that could step onto a purple one.",
+          text: `Harty improves policy 1 the same way: every square takes the move with the best score, now using policy 1's values. Which square will switch its arrow? Hint: look for a square that could step onto a ${goodColorWord()} one.`,
           show: showPolicy1,
           onSquare: (cell) => {
             if (!states.includes(cell)) return;
@@ -5447,7 +5487,7 @@
       const parts = [];
       if (maze.holes.size === 0) parts.push("No square is red: with no holes, random moves can't lose anything.");
       else if (red.length > 0) parts.push(`${red.length} of ${states.length} squares are red: from there, random moves end in a hole more often, or sooner, than at the treasure.`);
-      if (purple.length > 0) parts.push(`${named(purple, "is", "are")} purple: from there, random moves reach the treasure more often, or sooner, than a hole.`);
+      if (purple.length > 0) parts.push(`${named(purple, "is", "are")} ${goodColorWord()}: from there, random moves reach the treasure more often, or sooner, than a hole.`);
       if (white > 0) parts.push(`${plural(white, "square")} ${white === 1 ? "is" : "are"} about 0.`);
       return parts.join(" ");
     }
@@ -5498,7 +5538,7 @@
       if (zero > 0) {
         text += ` ${plural(zero, "square")} ${zero === 1 ? "is" : "are"} now 0: ${zero === 1 ? "its arrow ends" : "their arrows end"} in bumping a wall or going round in circles, so Harty never falls in a hole there, but never reaches the treasure either.`;
       }
-      if (states.some((cell) => after[cell] > 0.005)) text += " Only squares whose arrows lead to the treasure are purple.";
+      if (states.some((cell) => after[cell] > 0.005)) text += ` Only squares whose arrows lead to the treasure are ${goodColorWord()}.`;
       return text;
     }
 
@@ -5624,8 +5664,19 @@
     // Each state gets a color for its value (purple good, red bad, like the notebook's
     // pictures), its value in the corner, and an arrow for its action in the policy.
 
-    const VALUE_COLORS_GOOD = ["#f1efe9", "#ddd6ef", "#b9acdd", "#8f7cc4", "#5f45a7"];
-    const VALUE_COLORS_BAD = ["#f1efe9", "#f8d6cd", "#f0a596", "#e2705f", "#c8463a"];
+    // The value colors of each palette: from 0 (cream) to the best (good) and the worst (bad).
+    const VALUE_PALETTES = {
+      daylight: { good: ["#f1efe9", "#d4e2f3", "#a9c5e8", "#6f9ed6", "#2f6bb5"], bad: ["#f1efe9", "#f8d6cd", "#f0a596", "#e2705f", "#c8463a"], goodWord: "blue" },
+      chalk: { good: ["#f1efe9", "#ddd6ef", "#b9acdd", "#8f7cc4", "#5f45a7"], bad: ["#f1efe9", "#f8d6cd", "#f0a596", "#e2705f", "#c8463a"], goodWord: "purple" }
+    };
+    const goodColorWord = () => VALUE_PALETTES[palette].goodWord;
+    let palette = PALETTE;            // the colors on screen (the switch at the bottom of Home)
+
+    function setPalette(name) {
+      palette = VALUE_PALETTES[name] ? name : "daylight";
+      document.documentElement.dataset.palette = palette;
+      document.querySelectorAll(".palette-switch button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.palette === palette)));
+    }
     // The colors are darkest at the biggest reward (1, with the usual rewards).
     const VALUE_SCALE = Math.max(Math.abs(REWARD_TREASURE), Math.abs(REWARD_HOLE), Math.abs(REWARD_STEP)) || 1;
     const ANGLES = { up: 0, right: 90, down: 180, left: 270 };
@@ -5689,7 +5740,7 @@
     }
 
     function valueColor(value) {
-      const colors = value >= 0 ? VALUE_COLORS_GOOD : VALUE_COLORS_BAD;
+      const colors = value >= 0 ? VALUE_PALETTES[palette].good : VALUE_PALETTES[palette].bad;
       const position = Math.min(1, Math.abs(value) / VALUE_SCALE) * (colors.length - 1);
       const low = Math.floor(position);
       const high = Math.min(colors.length - 1, low + 1);
@@ -6945,6 +6996,7 @@
     document.querySelector("#home-how-to").addEventListener("click", openHowTo);
     document.querySelector("#home-credits").addEventListener("click", openCredits);
     document.querySelector("#brand-home").addEventListener("click", goHome);
+    document.querySelectorAll(".palette-switch button").forEach((button) => button.addEventListener("click", () => setPalette(button.dataset.palette)));
 
     for (const button of speedButtons) {
       button.addEventListener("click", () => {
@@ -7205,6 +7257,7 @@
     document.body.classList.toggle("no-switch", !LET_STUDENTS_SWITCH_BUILDER);
     document.body.classList.toggle("no-idle", !IDLE_ANIMATIONS);
     if (START_WITH_EXAMPLE) loadExample(true);
+    setPalette(PALETTE);
     refresh();
     showView("home");
     if (SHOW_HOW_TO_AT_START) openHowTo();
