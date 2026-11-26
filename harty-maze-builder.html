@@ -128,6 +128,7 @@
     .lab-stat span { color: var(--chalk-dim); font: 700 0.7rem var(--font-display); }
     .lab-stat b { font: 900 1.3rem var(--font-display); }
     .lab-stat.is-harty { border-color: var(--harty); }
+    .lab-explain { margin: 0; color: var(--chalk-dim); font-size: 0.82rem; line-height: 1.35; }
     .lab-events { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
     .lab-events li { padding: 5px 10px; border-radius: 10px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); font-size: 0.86rem; box-shadow: inset 4px 0 0 var(--tone, var(--rule)); }
     .lab-floor { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; }
@@ -143,9 +144,7 @@
     .lab-arrow svg { width: 16px; height: 16px; }
     .lab-harty { position: absolute; z-index: 3; pointer-events: none; transition: left 260ms ease, top 260ms ease; }
     .lab-harty svg { width: 100%; height: 100%; overflow: visible; }
-    .lab-harty.is-stuck svg { animation: lab-stuck 380ms ease; }
     .lab-harty.is-slip svg { animation: lab-slip 420ms ease; }
-    @keyframes lab-stuck { 25% { transform: translateX(-6%); } 50% { transform: translateX(6%); } 75% { transform: translateX(-4%); } }
     @keyframes lab-slip { 30% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
     .lab-pop { position: absolute; z-index: 6; width: 230px; display: grid; gap: 3px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); font-size: 0.82rem; }
     .lab-pop b { font: 900 0.95rem var(--font-display); }
@@ -173,6 +172,11 @@
     .home-area-head p { margin: 0; color: var(--chalk-dim); }
     .home-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
     .home-part { display: grid; gap: 7px; padding: 10px; border: 2px dashed var(--rule); border-radius: 18px; }
+    @media (min-width: 901px) {
+      .home-parts { grid-template-columns: minmax(0, 1.12fr) minmax(0, 2fr) minmax(0, 1.12fr); }
+      .home-part.is-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-part.is-wide .home-part-head { grid-column: 1 / -1; }
+    }
     .home-part-head { margin: 0 0 2px; color: var(--chalk-dim); font: 800 0.74rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
     .home-chapter, .home-card {
       display: flex;
@@ -203,7 +207,8 @@
     .home-chapter.is-later small, .home-card.is-later small { color: var(--chalk-dim); }
     .home-status { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 2px solid currentColor; border-radius: 999px; font: 800 0.76rem var(--font-display); color: var(--muted); }
     .home-status svg { width: 14px; height: 14px; }
-    .home-status.is-done { border-color: var(--go); background: var(--go); color: #fff; }
+    .home-status.is-done { justify-content: center; width: 28px; height: 28px; padding: 0; border-color: var(--go); background: var(--go); color: #fff; }
+    .home-status.is-done svg { width: 16px; height: 16px; }
     .home-status.is-current { border-color: var(--ink); background: var(--ink); color: #fff; }
     .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
     .home-card { padding: 12px 16px; }
@@ -250,6 +255,8 @@
     .side .tool-section + .tool-section { margin-top: 0; }
     .side .maze-row { flex-wrap: wrap; row-gap: 6px; }
     .side .maze-row .text-btn { margin-left: 0; }
+    .example-ice { color: var(--accent-text); white-space: normal; text-align: left; padding-left: 0; }
+    .example-ice svg { flex: none; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 5px; }
     .side .walk-row { flex-direction: column; align-items: flex-start; }
     body:not(.is-running) .run-only { display: none !important; }
     .side .dice-tray { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
@@ -715,7 +722,7 @@
     .shelf {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 0 6px;
     }
 
@@ -758,6 +765,7 @@
 
     .token-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .token[data-type="treasure"] .token-art svg { transform: translateY(7px); }
+    .token[data-type="ice"] .token-art svg { width: 76%; height: 76%; margin: 12% auto 0; border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
 
     .token-name { margin-top: 20px; font-weight: 700; font-size: 1rem; line-height: 1.2; }
     .token-info { color: var(--chalk-dim); font-size: 0.8rem; line-height: 1.25; }
@@ -1089,6 +1097,14 @@
       font: 800 0.85rem var(--font-display);
     }
     .how-to-page .how-to-tip { margin-top: 14px; color: var(--chalk-dim); font-size: 0.92rem; }
+    .words .how-to-board { width: min(880px, 94vw); }
+    .words-intro { margin: 0 0 10px; color: var(--chalk-dim); }
+    .words-list { max-height: min(60vh, 560px); overflow: auto; padding-right: 6px; }
+    .words-list h3 { margin: 14px 0 6px; color: var(--accent-text); font: 800 0.95rem var(--font-display); }
+    .words-list dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+    .words-list dt { font-weight: 800; }
+    .words-list dd { margin: 0; color: var(--chalk-dim); line-height: 1.35; }
+    .home-progress { color: var(--ink); font: 800 0.8rem var(--font-display); opacity: 0.8; }
     .how-to-words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 30px; margin: 0; }
     .how-to-words dt { color: var(--accent-text); font: 800 1rem var(--font-display); }
     .how-to-words dd { margin: 0; color: var(--chalk-dim); font-size: 0.95rem; line-height: 1.35; }
@@ -1159,7 +1175,7 @@
     .lesson-step {
       display: grid;
       place-items: center;
-      width: 37px;
+      width: 34px;
       height: 44px;
       padding: 0;
       border: 0;
@@ -1243,6 +1259,15 @@
     }
     .next-action .lesson-tool:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 26, 59, 0.45); }
     .next-action .lesson-tool svg { width: 22px; height: 22px; }
+    /* A quick check: the answers stack in the card, each with its letter. */
+    .next-action.is-check { display: grid; gap: 7px; }
+    .next-action .check-answer { justify-content: flex-start; gap: 10px; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; font: 700 0.95rem/1.25 var(--font-body); }
+    .check-letter { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; font: 800 0.78rem var(--font-display); }
+    .next-action .check-answer.is-right { background: color-mix(in srgb, var(--go) 28%, var(--paper)); }
+    .next-action .check-answer.is-right .check-letter { border-color: var(--go); background: var(--go); color: #fff; }
+    .next-action .check-answer.is-wrong { opacity: 0.6; text-decoration: line-through; }
+    .next-action .check-answer:disabled:not(.is-right) { opacity: 0.55; }
+    .next-action .check-more { justify-self: start; }
 
     /* ===== The dice for policy 0 =====
        A green felt tray with a wooden rim. The die is a real 3D cube (CSS 3D): the 4 arrows on its
@@ -1451,6 +1476,8 @@
     .plus-arrow { display: grid; justify-items: center; color: var(--muted); font: 800 0.62rem var(--font-display); animation: pop-in 360ms ease backwards; }
     .plus-arrow .idea-key { width: 19px; height: 19px; }
     .plus-arrow .idea-key svg { width: 12px; height: 12px; }
+    .idea-plus.is-unknown .plus-tile:not(.at-center) { background: #1d1a3b; color: #fff; }
+    .idea-plus.is-unknown .plus-tile.at-center { background: var(--floor); }
     .plus-up { grid-area: 2 / 3; animation-delay: 0.1s; } .plus-left { grid-area: 3 / 2; animation-delay: 0.3s; } .plus-right { grid-area: 3 / 4; animation-delay: 0.5s; } .plus-down { grid-area: 4 / 3; animation-delay: 0.7s; }
     .plus-arrow.is-best .idea-key { background: var(--sun); }
     /* The worked example as a picture, beside the maze. */
@@ -1465,6 +1492,8 @@
     .ex-tile { display: block; width: 22px; height: 22px; }
     .ex-tile svg { width: 100%; height: 100%; overflow: visible; }
     .ex-wall { display: block; width: 4px; height: 20px; border-radius: 2px; background: var(--ink); }
+    .ex-ice { padding: 1px 6px; border: 2px solid var(--ink); border-radius: 6px; background: #bfe7f7; color: #1d1a3b; font: 700 0.72rem var(--font-body); white-space: nowrap; }
+    .idea-ice-odds { font: 800 0.85rem var(--font-display); }
     .ex-times { color: var(--chalk-dim); font: 800 0.64rem var(--font-display); }
     .ex-arrow { color: var(--chalk-dim); font-weight: 800; }
     .ex-crown { color: var(--harty); }
@@ -1740,6 +1769,9 @@
     .fx-reward.is-good { fill: var(--good-fx); }
     .fx-reward.is-bad { fill: #e34948; }
     .fx-reward.is-zero { fill: #fff; font-size: 19px; stroke-width: 4px; }
+    .fx-reward.is-slip { fill: #bfe7f7; font-size: 24px; }
+    .board.is-running .type-ice { --ice-floor: 0.12; --ice-shine: 0.75; }
+    .board.is-running .type-spikes .piece-body { transform: translate(-25px, -27px) scale(0.42); }
 
     .more-controls { margin-top: 12px; }
     .more-controls summary {
@@ -2025,7 +2057,7 @@
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
       </div>
       <div class="home-top-right">
-        <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
+        <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
         <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       </div>
     </header>
@@ -2066,17 +2098,17 @@
         </button>
         <button id="home-lab" class="home-card" type="button">
           <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
-          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>3 levels with hidden spikes, slippery ice and mud. Can you match Harty?</small></span>
+          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>3 levels with hidden spikes and slippery ice. Can you match Harty?</small></span>
           <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </section>
 
-    <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez</p></footer>
+    <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez · <button id="home-start-over" class="link-btn" type="button">Start over</button></p></footer>
   </main>
 
   <!-- THE LAB: play yourself (stage 17). Its own mazes, so the class's maze is never touched.
-       New floors: rock, hidden spikes, mud and slippery ice, and a coin bag (see LAB RULES). -->
+       The floors: hidden spikes and slippery ice (see LAB_RULES). -->
   <main id="lab" class="lab" aria-label="Lab: play yourself">
     <header class="brand lab-top">
       <div class="brand-text">
@@ -2105,7 +2137,7 @@
       </div>
       <p id="top-where" class="top-where"></p>
       <span class="brand-gap"></span>
-      <p class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
+      <p class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
       <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <!-- In the lesson: go back to the builder, like Stop used to. -->
       <button id="edit-maze" class="edit-btn run-only" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Edit maze</button>
@@ -2171,19 +2203,31 @@
               <span class="token-name">Treasure</span>
               <span class="token-info">The goal</span>
             </button>
-          </div>
-          <div class="shelf">
             <button class="token" type="button" data-type="hole" style="--i: 2">
               <span class="token-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-hole"></use></svg></span>
               <span class="token-badge" hidden></span>
               <span class="token-name">Hole</span>
-              <span class="token-info">Ends the attempt</span>
+              <span class="token-info">Ends the try</span>
             </button>
+          </div>
+          <div class="shelf">
             <button class="token" type="button" data-type="portal" style="--i: 3">
               <span class="token-art"><svg viewBox="0 0 100 100" aria-hidden="true" style="color: #2f7cf6"><use href="#piece-portal"></use><use href="#portal-swirl"></use></svg></span>
               <span class="token-badge" hidden></span>
               <span class="token-name">Portal</span>
               <span class="token-info">Comes in pairs</span>
+            </button>
+            <button class="token" type="button" data-type="ice" style="--i: 4">
+              <span class="token-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg></span>
+              <span class="token-badge" hidden></span>
+              <span class="token-name">Ice</span>
+              <span class="token-info">Slippery</span>
+            </button>
+            <button class="token" type="button" data-type="spikes" style="--i: 5">
+              <span class="token-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-spikes"></use></svg></span>
+              <span class="token-badge" hidden></span>
+              <span class="token-name">Spikes</span>
+              <span class="token-info">−0.5, go on</span>
             </button>
           </div>
         </div>
@@ -2312,6 +2356,10 @@
             Example maze
           </button>
         </div>
+        <button id="example-ice" class="text-btn example-ice" type="button">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg>
+          Ice and spikes example
+        </button>
       </section>
       <!-- Walk Harty around the maze while building it, like the professor's HartyPlay notebook. -->
       <section id="walk-section" class="tool-section builder-only walk-section" aria-label="Walk around">
@@ -2417,6 +2465,7 @@
         <ul class="how-to-list">
           <li><strong>Drag</strong> Harty and the treasure onto the maze, or tap a piece and then tap a square.</li>
           <li><strong>Holes</strong> end Harty's try. <strong>Portals</strong> come in pairs: step into one, pop out of the other.</li>
+          <li><strong>Ice</strong> is slippery: a move from ice goes your way 7 times in 10, and each other way 1 time in 10. <strong>Spikes</strong> cost −0.5, and the try goes on.</li>
           <li>
             <strong>Walls</strong> go between the dots.
             <span data-walls="draw"><span class="builder-name">Draw walls:</span> Tap a dot, then the dot next to it.</span>
@@ -2425,7 +2474,7 @@
           </li>
           <li><strong>Mistakes</strong> are fine. Undo takes back a step. To remove something, drag a piece off the maze or tap a wall.</li>
           <li><strong>Try it:</strong> walk Harty around your maze with W A S D, the arrow keys or the arrow pad.</li>
-          <li><strong>No time?</strong> Press Example maze for a ready-made one.</li>
+          <li><strong>No time?</strong> Press Example maze for a ready-made one, or Ice and spikes example.</li>
         </ul>
       </section>
 
@@ -2480,6 +2529,24 @@
     </div>
   </dialog>
 
+  <!-- WORDS: every new word of the course in plain words, with the chapter it comes from (stage 20).
+       The script fills it from WORDS. Opens from "Words" in the top bar. -->
+  <dialog id="words" class="how-to words" aria-labelledby="words-title">
+    <div class="how-to-board">
+      <button id="words-close" class="how-to-close" type="button" aria-label="Close the words">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <section class="how-to-page">
+        <h2 id="words-title">Words</h2>
+        <p class="words-intro">Every new word of the course, in plain words, under the chapter it comes from.</p>
+        <div id="words-list" class="words-list"></div>
+      </section>
+      <nav class="how-to-nav credits-nav" aria-label="Words">
+        <button id="words-done" class="how-to-next" type="button">Close</button>
+      </nav>
+    </div>
+  </dialog>
+
   <!-- CREDITS: who made Harty's Maze. Opens from "Credits" under the title, and from the lesson. -->
   <dialog id="credits" class="how-to credits" aria-labelledby="credits-title">
     <div class="how-to-board">
@@ -2499,7 +2566,8 @@
           <li>Designed and programmed Harty's Maze, a web app that teaches reinforcement learning.</li>
           <li>The maze builder: pieces to drag and drop, walls to draw or drop in as shapes, portals, maze sizes, example mazes, and walking Harty around.</li>
           <li>The learning engine in JavaScript, checked against the project's Python code.</li>
-          <li>The lesson in chapters: policy evaluation, policy improvement, policy iteration and value iteration, with live values, sweeps, quizzes and "your turn" games.</li>
+          <li>The lesson in 8 chapters: policy evaluation, policy improvement, policy iteration, value iteration, the discount, learning from tries (Monte Carlo and TD) and Q-learning, with live values, sweeps, quick checks and "your turn" games.</li>
+          <li>Slippery ice and hidden spikes, from the advisor's review, in the builder, every chapter and the Lab.</li>
           <li>Harty's animations, the how-to guide, and the layouts for computers, tablets and phones.</li>
           <li>The Docker setup for hosting it on a server.</li>
         </ul>
@@ -2580,6 +2648,10 @@
     const REWARD_TREASURE = 1;          // reaching the treasure
     const REWARD_HOLE = -1;             // falling into a hole
     const REWARD_STEP = 0;              // any other move
+    // The two floors from the advisor's review (stage 19). The builder has them as pieces, and every
+    // chapter and the Lab use the same rules.
+    const ICE_KEEPS_COURSE = 0.7;       // on ice a move goes the chosen way 7 times in 10, and each other way 1 time in 10
+    const REWARD_SPIKES = -0.5;         // ASSUMPTION: landing on spikes hurts, but the try goes on
     const DISCOUNT = 0.9;               // the notebook's DISCOUNT_RATE (gamma): closer to 1 = more patient
     const MAX_MOVES_PER_ATTEMPT = 50;   // an episode is cut off after this many moves
     const HAND_MOVE_TIME_MS = 380;      // how long Harty takes for a move the class chose
@@ -2593,10 +2665,16 @@
     // The discounts the class can try in the last chapter of the lesson.
     // ASSUMPTION: 0.5 and 0.99 as well as 0.9, the values the notebook's "What to try next" suggests.
     const LESSON_DISCOUNTS = [0.5, 0.9, 0.99];
-    // Chapter 7, learning in the dark (Q-learning). ASSUMPTION: these are teaching values, not the notebook's.
+    // Chapter 7, learning from tries (Monte Carlo and TD learning). ASSUMPTION: teaching values.
+    // 0.1 was checked on the 5 × 5 example: after 300 tries the guesses are about 0.06 from the values
+    // worked out with the map (0.5 wobbles about twice as much).
+    const TRIES_LEARNING_RATE = 0.1;    // TD learning: each update moves a guess a tenth of the way to the aim
+    const TRIES_BATCH = 100;            // tries per press of "100 tries"
+    const TRIES_TO_COMPARE = 300;       // "Same values, no map" makes sure each method has had this many tries
+    // Chapter 8, Q-learning. ASSUMPTION: these are teaching values, not the notebook's.
     const DARK_LEARNING_RATE = 0.5;     // alpha: each update moves a box half way to what Harty saw
     const DARK_EXPLORE = 0.1;           // epsilon: 1 move in 10 is random, so Harty tries new ways
-    const DARK_BATCH = 100;             // walks per press of "100 walks"
+    const DARK_BATCH = 100;             // tries per press of "100 tries"
     const DARK_BUMP_REWARD = -0.1;      // a bump into a wall hurts a little, so Harty learns where the walls are
                                         // (with 0, a blank table makes every move look the same, and in a
                                         // narrow corridor more than half his moves were bumps)
@@ -2673,7 +2751,7 @@
     // EXAMPLE MAZES: one for each size, loaded by the "Example maze" button
     // They are drawn in plain text, so you can read them and draw your own:
     //   ---  a wall along the top or bottom of a square      |  a wall on its left or right
-    //   H  Harty     T  the treasure     O  a hole
+    //   H  Harty     T  the treasure     O  a hole     I  ice     X  spikes
     //   1 ... 1  the two ends of portal pair 1 (and 2 ... 2 for pair 2).
     //            For one-way portals, the end that comes first (reading left to right,
     //            top to bottom) is the one Harty steps into.
@@ -2681,6 +2759,26 @@
     // Each example was checked with the learning engine: the portal is a shortcut,
     // a hole sits right beside the best route, and random wandering usually fails.
     // =====================================================================
+
+    // The example with the advisor's two floors (stage 19), always 6 × 6. Checked with value
+    // iteration (2026-11-26): spikes on D5 and D6 block the bottom left, so Harty's best way crosses
+    // the middle of the ice and steps onto E4, next to a hole, rather than onto the spikes (start 0.20;
+    // moving at random -0.30). The middle of the ice (C3 0.28, D3 0.34) beats its edges (B3 0.11).
+    const ICE_EXAMPLE = [
+      "+---+---+---+---+---+---+",
+      "| H                     |",
+      "+   +---+   +   +---+   +",
+      "|                       |",
+      "+   +   +   +   +   +   +",
+      "| O   I   I   I   I   O |",
+      "+   +   +   +   +   +   +",
+      "| O   I   I   I   I   O |",
+      "+   +   +   +   +   +   +",
+      "|   |         X     |   |",
+      "+   +   +   +   +   +   +",
+      "|       |     X       T |",
+      "+---+---+---+---+---+---+"
+    ];
 
     const EXAMPLE_MAZES = {
       4: [
@@ -2778,7 +2876,9 @@
       harty: [{ picture: "piece-harty", className: "art-harty", origin: [50, 90] }],   // breathes from the feet
       treasure: [{ picture: "piece-treasure" }, { picture: "treasure-sparkle", className: "art-sparkle", origin: [79, 20] }],
       hole: [{ picture: "piece-hole" }],
-      portal: [{ picture: "piece-portal" }, { picture: "portal-swirl", className: "art-swirl", origin: [50, 50] }]
+      portal: [{ picture: "piece-portal" }, { picture: "portal-swirl", className: "art-swirl", origin: [50, 50] }],
+      ice: [{ picture: "lab-ice" }],
+      spikes: [{ picture: "lab-spikes" }]
     };
 
     // =====================================================================
@@ -3040,12 +3140,12 @@
 
     // Names used in messages to students.
     function titleOf(type) {
-      return { harty: "Harty", treasure: "Treasure", hole: "Hole", portal: "Portal" }[type];
+      return { harty: "Harty", treasure: "Treasure", hole: "Hole", portal: "Portal", ice: "Ice", spikes: "Spikes" }[type];
     }
 
     function describe(piece) {
       if (piece.type === "portal") return `portal ${piece.pair + 1}`;
-      return { harty: "Harty", treasure: "the treasure", hole: "a hole" }[piece.type];
+      return { harty: "Harty", treasure: "the treasure", hole: "a hole", ice: "ice", spikes: "spikes" }[piece.type];
     }
 
     function findCell(type) {
@@ -3212,11 +3312,12 @@
         note(PORTALS_WORK_BOTH_WAYS
           ? `Portal ${piece.pair + 1} linked! In one end, out the other.`
           : `Portal ${piece.pair + 1} linked! It only goes one way.`);
-      } else if (type === "hole" && byTapping && KEEP_HOLDING_HOLES) {
-        holding = { type: "hole", from: null };
-        note(`Hole dug on ${squareName(target)}. Tap more squares for more.`);
+      } else if ((type === "hole" || type === "ice" || type === "spikes") && byTapping && KEEP_HOLDING_HOLES) {
+        holding = { type, from: null };
+        note({ hole: `Hole dug on ${squareName(target)}.`, ice: `Ice on ${squareName(target)}.`, spikes: `Spikes on ${squareName(target)}.` }[type] + " Tap more squares for more.");
       } else {
-        note({ harty: "Here I am!", treasure: "Treasure hidden.", hole: `Hole dug on ${squareName(target)}.` }[type]);
+        note({ harty: "Here I am!", treasure: "Treasure hidden.", hole: `Hole dug on ${squareName(target)}.`,
+          ice: `Ice on ${squareName(target)}: moves from here slip 3 times in 10.`, spikes: `Spikes on ${squareName(target)}: ${formatReward(REWARD_SPIKES)}, and the try goes on.` }[type]);
       }
       refresh();
       celebrate(piece, target, isNew);
@@ -3310,6 +3411,8 @@
           if (mark === "H") found.pieces.push([key, { type: "harty" }]);
           if (mark === "T") found.pieces.push([key, { type: "treasure" }]);
           if (mark === "O") found.pieces.push([key, { type: "hole" }]);
+          if (mark === "I") found.pieces.push([key, { type: "ice" }]);
+          if (mark === "X") found.pieces.push([key, { type: "spikes" }]);
           if (mark === "1" || mark === "2") {
             const pair = Number(mark) - 1;
             const end = endsSeen[pair] ?? 0;        // the first one found is end 0, the second end 1
@@ -3326,8 +3429,8 @@
     }
 
     // Swap the maze for the example of the same size. "quietly" skips Undo and the message (used at start).
-    function loadExample(quietly = false) {
-      const drawing = EXAMPLE_MAZES[gridSize];
+    // "drawing" picks another example (the ice one), which brings its own size.
+    function loadExample(quietly = false, drawing = EXAMPLE_MAZES[gridSize]) {
       if (drawing === undefined) {
         note(`There's no example for ${gridSize} × ${gridSize} yet. Draw one in EXAMPLE_MAZES.`, true);
         return;
@@ -3335,12 +3438,15 @@
       const example = readDrawing(drawing);
       if (!quietly) saveForUndo();
       stopEverything();
+      setGridSize((drawing.length - 1) / 2);
       walls.clear();
       pieces.clear();
       // Everything lands at once, so the maze puts itself together in front of you.
       example.walls.forEach((key) => { walls.add(key); justBuilt.add(key); });
       example.pieces.forEach(([key, piece]) => { pieces.set(key, piece); justPlaced.add(key); });
-      if (!quietly) note("Example maze loaded. Undo brings yours back.");
+      if (!quietly) note(drawing === ICE_EXAMPLE
+        ? "Ice and spikes! Moves from ice slip 3 times in 10. Spikes cost −0.5. Undo brings yours back."
+        : "Example maze loaded. Undo brings yours back.");
       refresh();
     }
 
@@ -4140,7 +4246,8 @@
       if (piece.type === "harty" || piece.type === "treasure") dust({ x: center.x, y: center.y + 40 }, 230);
       if (piece.type === "harty" && isNew) hearts(center);
       if (piece.type === "treasure" && isNew) sparkles(center);
-      if (piece.type === "hole") dirt(center);
+      if (piece.type === "hole" || piece.type === "spikes") dirt(center);
+      if (piece.type === "ice") ripple(center, "#7cc8ec", 0);
       if (piece.type === "portal") ripple(center, portalColor(piece.pair), 250);
     }
 
@@ -4269,7 +4376,7 @@
         const type = token.dataset.type;
         const info = token.querySelector(".token-info");
         const badge = token.querySelector(".token-badge");
-        let infoText = { harty: "Starts here", treasure: "The goal", hole: "Ends the attempt", portal: "Comes in pairs" }[type];
+        let infoText = { harty: "Starts here", treasure: "The goal", hole: "Ends the try", portal: "Comes in pairs", ice: "Slippery", spikes: `${formatReward(REWARD_SPIKES)}, go on` }[type];
         let urgent = false;
         let badgeText = "";
         let badgeDone = false;
@@ -4283,9 +4390,9 @@
             badgeDone = true;
             isOut = true;
           }
-        } else if (type === "hole") {
-          const holes = countOf("hole");
-          if (holes > 0) badgeText = String(holes);
+        } else if (type === "hole" || type === "ice" || type === "spikes") {
+          const count = countOf(type);
+          if (count > 0) badgeText = String(count);
         } else if (type === "portal") {
           const pairsUsed = new Set([...pieces.values()].filter((p) => p.type === "portal").map((p) => p.pair)).size;
           if (pairsUsed > 0) badgeText = `${pairsUsed}/${MAX_PORTAL_PAIRS}`;
@@ -4350,7 +4457,9 @@
         return {
           harty: "Tap a square to put me there.",
           treasure: "Tap a square to hide the treasure.",
-          hole: "Tap a square to dig a hole."
+          hole: "Tap a square to dig a hole.",
+          ice: "Tap squares to make them icy.",
+          spikes: "Tap squares to hide spikes."
         }[type];
       }
       if (selectedDot !== null) return "Now tap a glowing dot beside it to build a wall.";
@@ -4401,6 +4510,7 @@
       drawBoard();
       updateShelf();
       updateCoach();
+      saveProgress();
     }
 
     // =====================================================================
@@ -4615,6 +4725,7 @@
     smallerButton.addEventListener("click", () => resizeMaze(-1));
     biggerButton.addEventListener("click", () => resizeMaze(+1));
     exampleButton.addEventListener("click", () => loadExample());
+    document.querySelector("#example-ice").addEventListener("click", () => loadExample(false, ICE_EXAMPLE));
 
     clearWallsButton.addEventListener("click", () => {
       saveForUndo();
@@ -4636,7 +4747,9 @@
 
     // =====================================================================
     // THE LEARNING ENGINE
-    // The same rules as src/environment.py and src/policy_iteration.py, written in JavaScript.
+    // The same rules as src/environment.py and src/policy_iteration.py, written in JavaScript,
+    // plus the advisor's two floors (stage 19): moves from ice can slip, and spikes cost REWARD_SPIKES.
+    // On a maze without ice every move has one outcome, so every number is the notebook's.
     // Words used in this code:
     //   plan   = what the notebook calls a policy: one move to make in every square
     //   scores = how good each move is in each square (the notebook's Q-table)
@@ -4669,17 +4782,61 @@
         start: findCell("harty"),
         treasure: findCell("treasure"),
         holes: new Set([...pieces].filter(([, piece]) => piece.type === "hole").map(([key]) => key)),
+        ice: new Set([...pieces].filter(([, piece]) => piece.type === "ice").map(([key]) => key)),
+        spikes: new Set([...pieces].filter(([, piece]) => piece.type === "spikes").map(([key]) => key)),
         walls: new Set(walls),
         portals,
         portalColors,
-        steps: {}
+        steps: {},
+        outcomes: {}
       };
-      // A move from a square always lands in the same place, so work out every move once.
+      // Where each move lands if it goes the way Harty chose. Work out every move once.
       for (const cell of cells) {
         maze.steps[cell] = {};
         for (const action of ACTIONS) maze.steps[cell][action] = takeStep(maze, cell, action);
       }
+      // Every way a move can turn out, with its chance. Off ice there is one way (chance 1). On ice
+      // the move goes the chosen way 7 times in 10, and each other way 1 time in 10.
+      for (const cell of cells) {
+        maze.outcomes[cell] = {};
+        for (const action of ACTIONS) {
+          maze.outcomes[cell][action] = maze.ice.has(cell)
+            ? ACTIONS.map((way) => ({ ...maze.steps[cell][way], way, chance: way === action ? ICE_KEEPS_COURSE : (1 - ICE_KEEPS_COURSE) / 3 }))
+            : [{ ...maze.steps[cell][action], way: action, chance: 1 }];
+        }
+      }
       return maze;
+    }
+
+    // Is this move random? (Only moves that start on ice are.)
+    function isSlippery(maze, cell) {
+      return maze.ice.has(cell);
+    }
+
+    // A move's score with some values: for every way it can turn out, the reward plus the
+    // discounted value of where it lands (only the reward, if it ends the try), times its chance.
+    // "valueOf" gives a square's value. Off ice there is one way, so this is just
+    // reward + discount × value, the same sum as the notebook.
+    function moveScore(maze, cell, action, valueOf, discount = DISCOUNT) {
+      let score = 0;
+      for (const out of maze.outcomes[cell][action]) score += out.chance * (out.done ? out.reward : out.reward + discount * valueOf(out.next));
+      return score;
+    }
+
+    // One real move: the environment picks how it turns out (only ice has more than one way).
+    // "random" makes the numbers; null means "nothing slips" (for counting, not for showing).
+    function sampleStep(maze, cell, action, random) {
+      const outs = maze.outcomes[cell][action];
+      let out = outs.find((each) => each.way === action);
+      if (outs.length > 1 && random !== null) {
+        let roll = random();
+        out = outs[outs.length - 1];
+        for (const each of outs) {
+          if (roll < each.chance) { out = each; break; }
+          roll -= each.chance;
+        }
+      }
+      return { from: cell, action, ...out, slipped: out.way !== action };
     }
 
     // The treasure and holes end an attempt (the notebook calls them terminal squares).
@@ -4707,20 +4864,20 @@
         portalFrom = next;
         next = maze.portals.get(next);
       }
-      const reward = next === maze.treasure ? REWARD_TREASURE : maze.holes.has(next) ? REWARD_HOLE : REWARD_STEP;
+      const reward = next === maze.treasure ? REWARD_TREASURE : maze.holes.has(next) ? REWARD_HOLE : maze.spikes.has(next) ? REWARD_SPIKES : REWARD_STEP;
       return { next, reward, done: isEnd(maze, next), blocked, portalFrom };
     }
 
     // Walk from a square (Harty's start square unless "from" says another) until the treasure,
     // a hole, or the move limit.
     // "chooseMove" decides each move: at random, or by reading a plan.
-    function simulateAttempt(maze, chooseMove, from = maze.start) {
+    // "random" decides how moves on ice turn out; null = nothing slips (for counting moves).
+    function simulateAttempt(maze, chooseMove, from = maze.start, random = null) {
       const moves = [];
       let cell = from;
       while (moves.length < MAX_MOVES_PER_ATTEMPT) {
-        const action = chooseMove(cell);
-        const step = maze.steps[cell][action];
-        moves.push({ from: cell, action, ...step });
+        const step = sampleStep(maze, cell, chooseMove(cell), random);
+        moves.push(step);
         cell = step.next;
         if (step.done) break;
       }
@@ -4781,11 +4938,8 @@
         for (const cell of maze.cells) {
           if (isEnd(maze, cell)) continue;
           for (const action of ACTIONS) {
-            const step = maze.steps[cell][action];
             // Landing on the treasure or a hole ends the attempt, so only that reward counts.
-            newScores[cell][action] = step.done
-              ? step.reward
-              : step.reward + discount * scores[step.next][plan[step.next]];
+            newScores[cell][action] = moveScore(maze, cell, action, (next) => scores[next][plan[next]], discount);
             biggestChange = Math.max(biggestChange, Math.abs(newScores[cell][action] - scores[cell][action]));
           }
         }
@@ -4877,10 +5031,7 @@
         for (const cell of maze.cells) {
           newValues[cell] = 0;
           if (isEnd(maze, cell)) continue;
-          for (const action of ACTIONS) {
-            const step = maze.steps[cell][action];
-            newValues[cell] += (step.done ? step.reward : step.reward + discount * values[step.next]) / ACTIONS.length;
-          }
+          for (const action of ACTIONS) newValues[cell] += moveScore(maze, cell, action, (next) => values[next], discount) / ACTIONS.length;
           biggestChange = Math.max(biggestChange, Math.abs(newValues[cell] - values[cell]));
         }
         values = newValues;
@@ -4920,10 +5071,7 @@
       const scores = blankScores(maze);
       for (const cell of maze.cells) {
         if (isEnd(maze, cell)) continue;
-        for (const action of ACTIONS) {
-          const step = maze.steps[cell][action];
-          scores[cell][action] = step.done ? step.reward : step.reward + discount * values[step.next];
-        }
+        for (const action of ACTIONS) scores[cell][action] = moveScore(maze, cell, action, (next) => values[next], discount);
       }
       return scores;
     }
@@ -4958,20 +5106,23 @@
     //   5. Value iteration: the Bellman optimality equation finds the same best policy in far
     //      fewer sweeps, because it improves in every sweep instead of evaluating whole policies
     //   6. Extra, the discount: try other discounts and see what changes
-    //   7. Learning in the dark: Harty has no map and learns a Q-table from his own tries (Q-learning)
+    //   7. Learning from tries: no map. Values from real tries: Monte Carlo, then TD learning
+    //   8. Q-learning: a table with a score for every move, learned from tries (no map)
+    // Every chapter ends with a quick check (2 questions with feedback), then a recap.
     // The class can move Harty on every slide (see moveInLesson), and "Your turn" slides ask them to.
     // A slide says what Harty says, what to do, what the panel explains, what the maze shows
     // (values and arrows) and what moves (Harty walking, values changing sweep by sweep).
     // =====================================================================
 
     const LESSON_CHAPTERS = [
-      { name: "The game", about: "States, actions, rewards and returns. Then play Harty yourself." },
-      { name: "Policy evaluation", about: "How good is a policy? Start every value at 0, then sweep." },
-      { name: "Policy improvement", about: "Use the values to choose a better move in every square." },
-      { name: "Policy iteration", about: "Evaluate, improve, repeat, until the policy is the best." },
-      { name: "Value iteration", about: "A faster way: take the best move in every sweep." },
-      { name: "Extra: the discount", about: "Patient or short-sighted? Try other discounts." },
-      { name: "Learning in the dark", about: "No map! Harty learns a table from his own tries: Q-learning." }
+      { name: "The game", about: "States, actions, rewards, returns." },
+      { name: "Policy evaluation", about: "How good is a policy? Sweep!" },
+      { name: "Policy improvement", about: "A better move in every square." },
+      { name: "Policy iteration", about: "Evaluate, improve, repeat." },
+      { name: "Value iteration", about: "The best move in every sweep." },
+      { name: "Extra: the discount", about: "Patient or short-sighted? Optional." },
+      { name: "Learning from tries", about: "No map: Monte Carlo and TD." },
+      { name: "Q-learning", about: "A score for every move, no map." }
     ];
 
     let run = null;          // the lesson on screen, or null while building
@@ -5055,6 +5206,7 @@
         learning,
         shortcut,
         walkRandom: makeRandom(seed(1)),
+        slipRandom: makeRandom(seed(5)),   // how moves on ice turn out in the walks the class watches
         discountLearning: new Map([[DISCOUNT, learning]]),   // chapter 6 learns again for each discount tried
         seed,
         walks: 0,               // how many random walks the class has watched
@@ -5075,8 +5227,9 @@
         sweep: null,            // the sweeps on screen (see startSweeps), or null
         sweepMemory: new Map(), // the sweep the class last saw in each evaluation, so a slide can carry on from it
         diceTally: { up: 0, down: 0, left: 0, right: 0 },  // how often the dice showed each arrow
-        dark: null,             // chapter 7: what Harty has learned without the map (see darkFresh)
-        fog: null               // chapter 7: the dark over the squares he has not seen
+        tries: null,            // chapter 7: values learned from tries, by Monte Carlo and by TD (see triesFresh)
+        dark: null,             // chapter 8: the Q-table Harty has learned without the map (see darkFresh)
+        fog: null               // chapters 7 and 8: the dark over the squares he has not seen
       };
       run.slides = buildSlides(run);
       note("");
@@ -5119,6 +5272,7 @@
       run.slide = index;
       lastChapter = slide.chapter;
       if (run.slides[index + 1]?.chapter !== slide.chapter) chaptersDone.add(slide.chapter);
+      saveProgress();
       const play = startPlay();
       run.view = blankView();
       run.sweep = null;
@@ -5127,11 +5281,12 @@
       note(slideNote(slide));
       showLessonText(slide);
       showTools(slide);
+      if (slide.check) showCheck(slide);
       showDice(slide.dice === true || slide.diceTray === true);
       padBox.hidden = !classMoves(slide);
       showLoop(slide.loop ?? null);
       rlReturnLine.hidden = slide.noReturn === true;
-      darkTable.hidden = slide.dark !== true;
+      darkTable.hidden = slide.qTable !== true;
       if (run.fog) run.fog.style.display = slide.dark === true ? "" : "none";
       slide.show?.(play);
       if (slide.sweeps) startSweeps(slide.sweeps);
@@ -5279,7 +5434,7 @@
     const TOOL_ICONS = {
       "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
       "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again",
-      "Try one walk": "#icon-run", "One step": "#icon-step", [`${DARK_BATCH} walks`]: "#chapter-5"
+      "One try": "#icon-run", "One step": "#icon-step", [`${DARK_BATCH} tries`]: "#chapter-5", [`${TRIES_BATCH} tries`]: "#chapter-5"
     };
     // These buttons carry a real little dice instead of an icon: the same arrow dice as the tray.
     const ANGLES_FOR_ICONS = { up: 0, right: 90, down: 180, left: 270 };
@@ -5307,6 +5462,7 @@
     function showTools(slide) {
       lessonTools.replaceChildren();
       nextAction.replaceChildren();
+      nextAction.classList.remove("is-check");
       toolButtons = [];
       const main = mainTool(slide);
       if (slide.toolsLabel) {
@@ -5418,7 +5574,6 @@
         run.view.arrows = bestPlan;
       };
       const walkerSweepsShown = { trace: walkerTrace, legend: "Value with random moves" };
-      const creditsTool = { label: "Credits", action: openCredits };
       // The buttons of a slide where the class steps through the sweeps.
       const sweepTools = (playToEnd = true) => [
         { label: "Next sweep", inactive: sweepsFinished, action: nextSweep },
@@ -5445,7 +5600,8 @@
         noReturn: true,
         todo: "Watch Harty try his 4 moves.",
         text: "The <b>actions</b> are up, down, left and right. A wall or the edge of the maze blocks a move: Harty bumps, stays where he is, and it still counts as a move." +
-          (maze.portals.size > 0 ? " A portal sends him straight to its partner square." : ""),
+          (maze.portals.size > 0 ? " A portal sends him straight to its partner square." : "") +
+          (maze.ice.size > 0 ? ` On <b>ice</b> a move can slip: it goes the way Harty chose ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10, and each other way 1 time in 10.` : ""),
         show: () => showExample(actionsText(maze, maze.start)),
         play: tryActions
       });
@@ -5453,10 +5609,8 @@
         title: "Rewards",
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
-        todo: holes
-          ? `Find the ${formatReward(REWARD_TREASURE)} and the ${formatReward(REWARD_HOLE)} on the maze.`
-          : `Find the ${formatReward(REWARD_TREASURE)} on the maze.`,
-        text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole, ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
+        todo: `Find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
+        text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for spikes (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
         show: () => markRewards(maze)
       });
       add(1, {
@@ -5493,7 +5647,7 @@
         title: "Chapter 1 done",
         thought: "?",
         say: "You can see the way. I have to work it out!",
-        todo: "Press <b>Next</b> for chapter 2.",
+        todo: "",                // the next-chapter button is added at the end of buildSlides
         text: "<ul class=\"lesson-list\"><li>Harty is the <b>agent</b>, the maze is his <b>environment</b>, and each square is a <b>state</b>.</li><li>Each <b>action</b> earns a <b>reward</b>. One try is an <b>episode</b>.</li><li>The <b>return</b> adds up an episode's rewards, and later ones count less.</li></ul>Harty knows the rules, but not which moves pay off later. He learns in three steps: find out how good his way of choosing moves is (chapter 2), improve it (chapter 3), and repeat (chapter 4).",
         play: lightRecipe
       });
@@ -5504,9 +5658,10 @@
         title: "Policy 0: random moves",
         thought: "?",
         diceTray: true,
-        say: "I have no favorite moves yet, so the dice picks every move.",
+        say: "A policy is how I pick my moves. I have no favorites yet, so mine is the dice!",
         todo: "Watch a random try, or tap a square to start one there.",
-        text: "A <b>policy</b> is how Harty chooses an action in every state. With no favorites yet, he starts with <b>policy 0</b>: before every move he rolls the dice, so each action comes up 1 time in 4. How good is it? One try is just luck. Harty wants each square's <b>value</b>: the return he can expect from there, on average.",
+        text: "A <b>policy</b> is how Harty chooses an action in every state. With no favorites yet, he starts with <b>policy 0</b>: before every move he rolls the dice, so each action comes up 1 time in 4. How good is it? One try is just luck. Harty wants each square's <b>value</b>: the return he can expect from there, on average." +
+          (maze.ice.size > 0 ? " Here there are two kinds of chance: the dice is Harty's (his policy), and the ice is the maze's (the environment). The values average over both." : ""),
         play: walkAtRandom,
         tools: [{ label: "Another random try", action: () => replay(walkAtRandom) }],
         onSquare: (cell) => {
@@ -5517,11 +5672,11 @@
       add(2, {
         title: "Start at 0, then sweep",
         thought: "?",
-        say: "My value depends on my neighbors' values. And theirs on theirs!",
+        say: "A square's value: the return I expect from there. It depends on my neighbors' values!",
         todo: "Sweep once. Then tap a square that changed.",
         text: `A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Moving at random, a square's value is the average of its 4 scores: the <b>Bellman equation</b>. But every value needs other values first! So Harty starts them all at 0 and updates every square at once. That is one <b>sweep</b>.`,
         sweeps: { ...walkerSweepsShown, from: 0 },
-        onSweep: (at) => hartySays(at === 0 ? "My value depends on my neighbors' values. And theirs on theirs!"
+        onSweep: (at) => hartySays(at === 0 ? "A square's value: the return I expect from there. It depends on my neighbors' values!"
           : at === 1 ? `Only squares one move from the treasure${holes ? " or a hole" : ""} changed. Why?`
           : `Sweep ${at}: the colors spread one move further.`),
         tools: sweepTools(false),
@@ -5588,7 +5743,7 @@
         title: "Chapter 2 done",
         thought: "?",
         say: "Now I know how good moving at random is. Can I do better?",
-        todo: "Press <b>Next</b> for chapter 3.",
+        todo: "",                // the next-chapter button is added at the end of buildSlides
         text: `<ul class="lesson-list"><li><b>Policy evaluation</b> works out the value of every square for one policy.</li><li>Every value starts at 0. Each <b>sweep</b> updates them all with the <b>Bellman equation</b>, using the values from the sweep before.</li><li>It stops when the values stop changing. For moving at random, that took ${walkerSweeps} sweeps.</li></ul>`,
         show: showWalker
       });
@@ -5669,7 +5824,7 @@
       add(3, {
         title: "Chapter 3 done",
         say: "Policy 1! But how good is it?",
-        todo: "Press <b>Next</b> for chapter 4.",
+        todo: "",                // the next-chapter button is added at the end of buildSlides
         text: "<ul class=\"lesson-list\"><li><b>Policy improvement</b>: in every square, switch to the move with the best score.</li><li>The scores come from the values that policy evaluation worked out.</li><li>The best score is never worse than the average, so the new policy is never worse than the old one.</li></ul>To know how good policy 1 really is, Harty has to evaluate it, sweep by sweep. Evaluate, improve, evaluate, improve: that is chapter 4.",
         show: () => {
           showWalker();
@@ -5758,45 +5913,83 @@
           tools: [{ label: "Show me", action: () => { hartySays(`${round2.changedCells.map(squareName).join(", ")} changed.`); reveal(); } }]
         });
       }
-      const skip = { label: "Skip to the best policy", action: () => goToSlide(slides.findIndex((slide) => slide.isOptimal)) };
-      const playAll = {
-        get label() { return run.autoRounds ? "Pause" : "Play all policies"; },
-        action: () => {
-          if (run.autoRounds) {
-            run.autoRounds = false;
-            refreshTools();
-          } else {
-            run.autoRounds = true;
-            goToSlide(run.slide, true);
+      // The policies after policy 1, on one slide (the student walkthrough: seven nearly identical
+      // slides were boring). Each press of "Next policy" improves, then evaluates. "Play all
+      // policies" runs them all.
+      const improving = rounds.map((round, index) => index).filter((index) => index > 0 && rounds[index].changedCells.length > 0);
+      const optimalSlide = () => run.slides.findIndex((slide) => slide.isOptimal);   // run.slides: the quick checks shift the places
+      if (improving.length > 0) {
+        let at = 0;                          // which of the improving rounds is on screen
+        const showRound = () => {
+          const index = improving[at];
+          const round = rounds[index];
+          run.view.values = round.values;
+          run.view.legend = `Value with policy ${index}`;
+          run.view.arrows = round.plan;
+          run.view.changed = round.changedCells;
+          lessonTitle.textContent = `Policy ${index + 1}`;
+          lessonTodoText.innerHTML = at < improving.length - 1
+            ? `Policy ${index + 1} of ${rounds.length}. Watch the arrows change, then the sweeps. Then press <b>Next policy</b>.`
+            : `Policy ${index + 1} of ${rounds.length}, the last one that changes. Press <b>Next</b>.`;
+          hartySays(`Improve: ${plural(round.changedCells.length, "square")} found a better move. That's policy ${index + 1}!`);
+          showExample(changedText(round));
+          drawLessonView();
+        };
+        const playOne = async (play) => {
+          const index = improving[at];
+          await playRound(play, rounds[index], traces[index + 1], index + 1, tally(index + 2));
+          while (play.run.autoRounds && at < improving.length - 1) {
+            await wait(play, 1800);
+            at += 1;
+            showRound();
+            await playRound(play, rounds[improving[at]], traces[improving[at] + 1], improving[at] + 1, tally(improving[at] + 2));
           }
-        }
-      };
-      // One slide for each new policy: improve (the arrows that change), then evaluate (the sweeps).
-      rounds.forEach((round, index) => {
-        if (index === 0 || round.changedCells.length === 0) return;   // policy 1 came from chapters 2 and 3
-        const before = index;                // this round improved policy `index`...
-        const after = index + 1;             // ...into policy `index + 1`,
-        const trace = traces[after];         // which the next round evaluates
+          if (play.run.autoRounds) {
+            await wait(play, 1800);
+            goToSlide(optimalSlide(), true);
+          }
+        };
         add(4, {
-          title: `Policy ${after}`,
+          title: "More policies",
           loop: "improve",
-          say: `Improve: ${plural(round.changedCells.length, "square")} found a better move. That's policy ${after}!`,
+          say: "Improve, then evaluate. Again and again!",
           todo: "Watch the arrows change, then the sweeps.",
-          text: `<b>Improve:</b> every square takes its best move, using policy ${before}'s values. The orange arrows changed. <b>Evaluate:</b> every value starts at 0 again, and Harty sweeps until they settle. The new values are never lower than the old ones.`,
+          text: "<b>Improve:</b> every square takes its best move, using the last policy's values. The orange arrows changed. <b>Evaluate:</b> every value starts at 0 again, and Harty sweeps until they settle. The new values are never lower than the old ones.",
           show: () => {
-            run.view.values = round.values;
-            run.view.legend = `Value with policy ${before}`;
-            run.view.arrows = round.plan;
-            run.view.changed = round.changedCells;
-            showExample(changedText(round));
+            at = 0;
+            showRound();
           },
-          play: (play) => playRound(play, round, trace, after, tally(after + 1)),
-          tools: [walkTool(round.plan, `Policy ${after}`), playAll, skip],
+          play: playOne,
+          tools: [
+            { label: "Next policy", action: () => {
+              if (at >= improving.length - 1) {
+                goToSlide(optimalSlide());
+                return;
+              }
+              at += 1;
+              replay((play) => {
+                showRound();
+                return playOne(play);
+              });
+            } },
+            {
+              get label() { return run.autoRounds ? "Pause" : "Play all policies"; },
+              action: () => {
+                run.autoRounds = !run.autoRounds;
+                refreshTools();
+                if (run.autoRounds) replay((play) => {
+                  showRound();
+                  return playOne(play);
+                });
+              }
+            },
+            { label: "Skip to the best policy", action: () => goToSlide(optimalSlide()) }
+          ],
           onSquare: (cell) => {
             if (run.sweep !== null) pickSweepSquare(cell);
           }
         });
-      });
+      }
       add(4, {
         isOptimal: true,
         title: "Optimal!",
@@ -5852,7 +6045,7 @@
       add(4, {
         title: "Chapter 4 done",
         say: "I found the best policy! It took a lot of sweeps, though.",
-        todo: "Press <b>Next</b> for chapter 5.",
+        todo: "",                // the next-chapter button is added at the end of buildSlides
         text: `<ul class="lesson-list"><li><b>Policy iteration</b>: evaluate, improve, repeat, until improving changes no arrow.</li><li>The policy it ends with is <b>optimal</b>: the best return from every square.</li><li>Every evaluation started at 0 and swept until the values settled: ${totalSweeps} sweeps in all.</li></ul>`,
         show: showBest
       });
@@ -5902,14 +6095,13 @@
       add(5, {
         title: "Chapter 5 done",
         say: "The same best policy, in far fewer sweeps!",
-        todo: "Press <b>Next</b> for the extra chapter.",
-        text: `<ul class="lesson-list"><li><b>Value iteration</b> improves in every sweep: a square's new value is the best of its 4 scores, the <b>Bellman optimality equation</b>.</li><li>It found the best policy in ${plural(shortcutCount, "sweep")}. Policy iteration needed ${totalSweeps}.</li><li>Both need to know the whole maze. Methods like <b>Q-learning</b> go further: Harty learns from his own tries instead.</li></ul>`,
+        todo: "",                // the next-chapter button is added at the end of buildSlides
+        text: `<ul class="lesson-list"><li><b>Value iteration</b> improves in every sweep: a square's new value is the best of its 4 scores, the <b>Bellman optimality equation</b>.</li><li>It found the best policy in ${plural(shortcutCount, "sweep")}. Policy iteration needed ${totalSweeps}.</li><li>Both need the whole map: where every move lands and what it pays. In part 3 Harty loses the map and learns from his own tries.</li></ul>`,
         show: () => {
           run.view.values = shortcutTrace.values[shortcutCount];
           run.view.legend = "Value iteration";
           run.view.arrows = shortcut.plan;
-        },
-        tools: [creditsTool]
+        }
       });
 
       // 6. Extra: the discount
@@ -5932,43 +6124,115 @@
           })
         }))
       });
-      // 7. Learning in the dark: no map, so Harty learns a Q-table from his own tries
-      const darkWalkTool = { label: "Try one walk", action: () => replay((play) => darkWalk(play)) };
-      const darkStepTool = { label: "One step", action: () => replay((play) => darkWalk(play, true)) };
-      const darkManyTool = { label: `${DARK_BATCH} walks`, action: () => replay(async () => hartySays(darkBatch())) };
-      const addDark = (slide) => add(7, { dark: true, thought: "?", onSquare: darkTap, ...slide });
-      addDark({
-        title: "In the dark",
-        say: "Now I don't know the map! Where are the holes? Where is the treasure?",
-        todo: "Press <b>Try one walk</b>. Each square Harty steps on lights up.",
-        text: `In chapters 2 to 6 Harty knew the whole maze: every wall, hole and reward. Now he doesn't. He can only try a move and see what happens. Each square he steps on lights up. He can't see the walls either: in the dark, bumping into one costs ${formatReward(DARK_BUMP_REWARD)}. Learning from your own tries, without a map, is how most learning machines work.`,
-        show: () => darkShow(true),
-        tools: [darkWalkTool],
+      add(6, {
+        title: "Chapter 6 done",
+        say: "Patient or short-sighted: the discount decides.",
+        todo: "",
+        text: `<ul class="lesson-list"><li>The <b>discount</b> says how much a reward one move later is worth.</li><li>Close to 1, Harty is patient: far rewards still count. Low, he is short-sighted: far rewards almost vanish.</li><li>The values change with the discount. The quickest safe way mostly doesn't, except where values get too small to notice.</li></ul>`,
+        show: (play) => showDiscount(play, DISCOUNT),
+        idea: () => IDEAS.recap(c, [["chapter-6", "discount"], ["icon-done", "patient or short-sighted"]])
+      });
+
+      // 7. Learning from tries: the map is gone. Harty still moves at random (policy 0) and learns
+      // each square's value from his own tries: Monte Carlo, then TD learning.
+      const mcTools = [
+        { label: "One try", action: () => replay((play) => mcWalk(play)) },
+        { label: `${TRIES_BATCH} tries`, action: () => replay(async () => hartySays(triesBatch("mc"))) }
+      ];
+      const tdTools = [
+        { label: "One try", action: () => replay((play) => tdWalk(play)) },
+        { label: "One step", action: () => replay((play) => tdWalk(play, true)) },
+        { label: `${TRIES_BATCH} tries`, action: () => replay(async () => hartySays(triesBatch("td"))) }
+      ];
+      const addTries = (kind, slide) => add(7, { dark: true, thought: "?", onSquare: (cell) => triesTap(cell, kind), ...slide });
+      addTries("mc", {
+        title: "No map",
+        say: "Where did the map go? I can't see the walls, the holes or the treasure!",
+        todo: "Press <b>One try</b>. Squares light up as Harty steps on them.",
+        text: "In chapters 2 to 6 Harty knew the whole map: where every move lands and what it pays (in reinforcement learning this is called the <b>model</b>). A robot or a game player doesn't get one. It can only try a move and see what happens. From now on Harty learns from his own tries. He still moves at random (policy 0), and each try starts on a random square, so every square gets tried. How good is each square?",
+        show: () => triesShow("mc", true),
+        tools: [mcTools[0]],
         idea: () => IDEAS.inTheDark(c)
       });
+      addTries("mc", {
+        title: "Average the returns",
+        say: "When a try ends, I know its return. Every square I stood on gets one!",
+        todo: `Press <b>One try</b>: the returns run back from the end. Then press <b>${TRIES_BATCH} tries</b>.`,
+        text: "When a try ends, Harty knows what came after each square he stood on: the return from there on. Each return is one sample of that square's value, and his guess is their <b>average</b>. More tries, better averages. This is the <b>Monte Carlo</b> method (named after a famous casino: it learns from chance).",
+        show: () => triesShow("mc"),
+        tools: mcTools,
+        idea: () => IDEAS.monteCarlo(c)
+      });
+      addTries("td", {
+        title: "Learn after every step",
+        say: "Why wait for the end? I can learn after every move.",
+        todo: "Press <b>One try</b> and watch the bar beside the maze. <b>One step</b> goes slower.",
+        text: `Monte Carlo waits for the end of a try. <b>TD learning</b> learns after every move: the <b>aim</b> is the reward + ${DISCOUNT} × his guess for the square he lands on. He moves his guess a tenth of the way to the aim: the <b>learning rate</b> is ${TRIES_LEARNING_RATE}. Improving a guess with another guess is called <b>bootstrapping</b>. News from the treasure and the holes spreads back one move at a time.`,
+        show: () => triesShow("td", false),
+        tools: tdTools,
+        idea: () => IDEAS.tdRule(c)
+      });
+      addTries("td", {
+        title: "Same values, no map",
+        say: "Do my guesses match chapter 2's values?",
+        todo: `Compare the pictures. <b>${TRIES_BATCH} tries</b> brings the guesses closer.`,
+        text: "",
+        show: () => {
+          triesShow("td");
+          triesVerdict();
+        },
+        tools: [{ label: `${TRIES_BATCH} tries`, action: () => replay(async () => {
+          triesBatch("mc");
+          triesBatch("td");
+          triesVerdict();
+        }) }],
+        idea: () => IDEAS.triesCompare(c)
+      });
+      addTries("td", {
+        title: "But which way?",
+        say: "I know how good each square is. But which way should I go?",
+        todo: "Look at the picture: why can't Harty choose? Then press <b>Next</b>.",
+        text: `In chapter 3 Harty chose moves with scores: the reward + ${DISCOUNT} × the value of the square a move lands on. That needs the map, to know where a move lands${maze.ice.size > 0 ? " (and from ice a move doesn't always land in the same place)" : ""}. Without a map, values alone can't choose a move. So Harty needs a score for every move in every square, learned straight from his tries. That is chapter 8.`,
+        show: () => triesShow("td"),
+        idea: () => IDEAS.valuesCantSteer(c)
+      });
+      addTries("td", {
+        title: "Chapter 7 done",
+        say: "I learned the values from my tries, without the map!",
+        todo: "",
+        text: `<ul class="lesson-list"><li>Without the map (the <b>model</b>), Harty learns from his own tries.</li><li><b>Monte Carlo</b>: when a try ends, each square's guess becomes the average of its returns.</li><li><b>TD learning</b>: after every move, guess = guess + ${TRIES_LEARNING_RATE} × (aim − guess), where aim = reward + ${DISCOUNT} × the guess for the next square (<b>bootstrapping</b>).</li><li>Values can't choose a move without the map. Next: a score for every move.</li></ul>`,
+        show: () => triesShow("td"),
+        idea: () => IDEAS.recap(c, [["chapter-7", "no map"], ["icon-done", "average returns"], ["icon-step", "learn each step"]])
+      });
+
+      // 8. Q-learning: a table with a score for every move, learned from tries, with no map
+      const darkWalkTool = { label: "One try", action: () => replay((play) => darkWalk(play)) };
+      const darkStepTool = { label: "One step", action: () => replay((play) => darkWalk(play, true)) };
+      const darkManyTool = { label: `${DARK_BATCH} tries`, action: () => replay(async () => hartySays(darkBatch())) };
+      const addDark = (slide) => add(8, { dark: true, qTable: true, thought: "?", onSquare: darkTap, ...slide });
       addDark({
-        title: "Harty's table",
+        title: "A score for every move",
         say: "This table is my memory: a row for each square, a box for each move.",
-        todo: "Press <b>Try one walk</b>. Watch the boxes in Harty's table.",
-        text: "Each row is a square Harty has seen. Each box is a move from that square, with how good Harty thinks it is: his guess of its score. Every box starts at 0. After each move, he fixes the box he just used. This is a <b>Q-table</b>, and it is all Harty knows. Tap a square or a row to find the other.",
-        show: () => darkShow(),
+        todo: "Press <b>One try</b>. Watch the boxes in Harty's table fill in.",
+        text: `Remember chapter 3: every move in every square had a <b>score</b>. With no map Harty can't work them out, so he learns them. Each row is a square he has seen, each box one of its 4 moves. A box holds his guess of the return after that move: not just its reward, but everything that comes after. Every box starts at 0. This is a <b>Q-table</b>, and each box is a <b>Q-value</b>. In the dark, bumping into a wall costs ${formatReward(DARK_BUMP_REWARD)}, so he learns where the walls are. Tap a square or a row to find the other.`,
+        show: () => darkShow(true),
         tools: [darkWalkTool],
         idea: () => IDEAS.qTable(c)
       });
       addDark({
         title: "Learn from each step",
         say: "After each move, I move my guess half way to what I just saw.",
-        todo: "Press <b>One step</b>. Read the bar beside the maze.",
-        text: `After a move Harty knows 2 things: the reward, and the best box in the row of his new square. Together they make his <b>aim</b>: the reward + ${DISCOUNT} × that best box. Then he moves the old guess half way to the aim. This is the <b>Q-learning</b> rule. It needs no map: only the move, the reward and the table.`,
+        todo: "Press <b>One try</b> and watch the bar. <b>One step</b> goes slower.",
+        text: `Like TD learning in chapter 7, with one change: after a move, the <b>aim</b> = the reward + ${DISCOUNT} × the <b>best</b> box in the row of his new square. Then he moves the old guess half way to the aim (the learning rate is ${DARK_LEARNING_RATE} here: faster than chapter 7's ${TRIES_LEARNING_RATE}, but more wobbly). This is the <b>Q-learning</b> rule. It needs no map: only the move, the reward and the table.`,
         show: () => darkShow(),
-        tools: [darkStepTool, darkWalkTool],
+        tools: [darkWalkTool, darkStepTool],
         idea: () => IDEAS.qRule(c)
       });
       addDark({
         title: "Try, then trust",
         say: "Mostly I trust my table. 1 move in 10, I roll the dice to explore.",
-        todo: `Press <b>${DARK_BATCH} walks</b>. Watch the colors and the arrows.`,
-        text: `If Harty always took his best box, he might never find a better way that he has not tried. So 1 move in ${Math.round(1 / DARK_EXPLORE)} is random: he <b>explores</b>. The other moves take the best box: he <b>exploits</b> what he knows. This is called <b>ε-greedy</b> (epsilon-greedy). An arrow shows where he has found a way to the treasure.`,
+        todo: `Press <b>${DARK_BATCH} tries</b>. Watch the colors and the arrows.`,
+        text: `If Harty always took his best box, he might never find a better way that he has not tried. So 1 move in ${Math.round(1 / DARK_EXPLORE)} is random: he <b>explores</b>. The other moves take the best box: he <b>exploits</b> what he knows. This is called <b>ε-greedy</b> (epsilon-greedy). Even after a random move, his aim uses the best box, so he learns the best way while he explores. An arrow shows where he has found a way to the treasure.`,
         show: () => darkShow(),
         tools: [darkManyTool, darkWalkTool],
         idea: () => IDEAS.explore(c)
@@ -5977,7 +6241,7 @@
       addDark({
         title: "Same answer, no map",
         say: "Let's see where my table takes me.",
-        todo: `Watch Harty follow his best boxes. More walks? Press <b>${DARK_BATCH} walks</b>.`,
+        todo: `Watch Harty follow his best boxes. More tries? Press <b>${DARK_BATCH} tries</b>.`,
         text: "",
         show: () => {
           darkShow();
@@ -5986,7 +6250,7 @@
         play: walkTable,
         tools: [
           { label: "Watch again", action: () => replay(walkTable) },
-          { label: `${DARK_BATCH} walks`, action: () => replay(async (play) => {
+          { label: `${DARK_BATCH} tries`, action: () => replay(async (play) => {
             darkBatch();
             darkVerdict();
             await walkTable(play);
@@ -5995,13 +6259,12 @@
         idea: () => IDEAS.noMap(c)
       });
       addDark({
-        title: "Chapter 7 done",
+        title: "Chapter 8 done",
         say: "I learned the maze in the dark, from my own tries!",
-        todo: "Press <b>Finish</b> to go back Home.",
-        text: `<ul class="lesson-list"><li>Without a map, Harty learns from his own tries: <b>Q-learning</b>.</li><li>All he knows is a table: a row for each square, a box for each move (the <b>Q-table</b>).</li><li>After each move: new guess = old guess + ${DARK_LEARNING_RATE} × (aim − old guess), where aim = reward + ${DISCOUNT} × the best box of the next square.</li><li>He mostly takes his best box, and sometimes explores (<b>ε-greedy</b>).</li><li>In the dark a bump into a wall costs ${formatReward(DARK_BUMP_REWARD)}, so he learns where the walls are.</li></ul>`,
+        todo: "",
+        text: `<ul class="lesson-list"><li>Without a map, Harty learns a score for every move: <b>Q-learning</b>.</li><li>All he knows is a table: a row for each square, a box for each move (the <b>Q-table</b>). A box is a guess of the whole return after the move, not just its reward.</li><li>After each move: new guess = old guess + ${DARK_LEARNING_RATE} × (aim − old guess), where aim = reward + ${DISCOUNT} × the best box of the next square.</li><li>He mostly takes his best box, and sometimes explores (<b>ε-greedy</b>).</li></ul>`,
         show: () => darkShow(),
-        tools: [creditsTool],
-        idea: () => IDEAS.recap(c, [["chapter-7", "no map"], ["icon-table", "Q-table"], ["icon-step", "learn each step"], ["icon-run", "explore 1 in 10"]])
+        idea: () => IDEAS.recap(c, [["chapter-8", "Q-table"], ["icon-step", "learn each step"], ["icon-run", "explore 1 in 10"]])
       });
 
       // The picture of each slide's idea (stage 13). Slides that already show a picture of their
@@ -6038,8 +6301,12 @@
       const returnText = `The return adds up the rewards of one try. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
       const EXPLAIN = {
         "Agent and environment": "Harty (the agent) picks a move. The maze (the environment) gives back a reward and his new square.",
-        "Actions": "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
-        "Rewards": `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Every other move gives ${formatReward(REWARD_STEP)}.`,
+        "Actions": maze.ice.size > 0
+          ? `Every square has the same 4 moves. Into a wall, Harty stays put. From ice, a move goes his way ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10.`
+          : "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
+        "Rewards": maze.spikes.size > 0
+          ? `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Spikes give ${formatReward(REWARD_SPIKES)}, and the try goes on.`
+          : `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Every other move gives ${formatReward(REWARD_STEP)}.`,
         "The return": returnText,
         "Your try": returnText,
         "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
@@ -6060,15 +6327,138 @@
         "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
         "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
         "The discount": `Each coin is the treasure one more move away. With ${low} it shrinks fast: Harty wants it now. With ${high} he is patient.`,
-        "In the dark": "Before, Harty knew the whole map. Now he knows nothing: a square lights up only when he steps on it.",
-        "Harty's table": `Each box is Harty's guess of how good one move is from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
+        "No map": "Before, Harty knew the whole map. Now a square lights up only when he steps on it.",
+        "Average the returns": `Each square on a try gets the return from there on: the end's reward, × ${DISCOUNT} for each move back. Its guess is the average.`,
+        "Learn after every step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the guess for the next square. The old guess moves a tenth of the way to the aim.`,
+        "Same values, no map": "Left: two ways of learning from tries. Right: chapter 2's values, worked out with the map. Close?",
+        "But which way?": "To score a move you need to know where it lands. Without the map, Harty doesn't know: so he learns move scores instead.",
+        "Chapter 7 done": "With no map, Harty learns values from his tries: Monte Carlo averages whole tries, TD learns after every move.",
+        "A score for every move": `Each box is Harty's guess of the return after one move from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
         "Learn from each step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the best box of his new square. He moves his old guess half way to the aim.`,
         "Try, then trust": `Most moves take the best box: he trusts his table. 1 move in ${Math.round(1 / DARK_EXPLORE)} is random, so he still finds new ways.`,
         "Same answer, no map": "Left: learned only by trying. Right: value iteration, which needed the whole map. Do the arrows lead the same way?",
-        "Chapter 7 done": "With no map, Harty learns a table of move scores from his own tries, one step at a time: Q-learning."
+        "Chapter 8 done": "With no map, Harty learns a table of move scores from his own tries, one step at a time: Q-learning."
       };
       for (const slide of slides) slide.explain ??= EXPLAIN[slide.title];
-      return slides;
+
+      // A quick check before each chapter's recap: questions answered from memory first, with
+      // feedback (retrieval practice). Several aim at known confusions: a value or a Q-value is
+      // not the reward, and values spread back from the treasure one move at a time.
+      const d = DISCOUNT;
+      const CHECKS = {
+        1: [
+          { q: `Harty reaches the treasure (${formatReward(REWARD_TREASURE)}) on his 3rd move. What is the return?`, a: ["1", formatValue(d ** 2), formatValue(d)], right: 1,
+            why: `Move 1 counts 1, move 2 counts ${d}, move 3 counts ${d} × ${d} = ${formatValue(d ** 2)}.`, hint: `Each extra move multiplies the reward by ${d}.` },
+          { q: "Which one is a state?", a: ["A move, like up or down", "The square Harty is on", `The ${formatReward(REWARD_TREASURE)} at the treasure`], right: 1,
+            why: "A state is where the agent is. A move is an action, and the +1 is a reward.", hint: "Think: where is Harty?" }
+        ],
+        2: [
+          { q: "What does a square's value tell Harty?", a: ["The reward for stepping on it", "The return he can expect from there, on average", "How many moves it is to the treasure"], right: 1,
+            why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move." },
+          { q: "After sweep 1, only squares next to the treasure or a hole have a number. Why?", a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
+            why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?" }
+        ],
+        3: [
+          { q: "A square's 4 moves score −0.2, 0.5, 0.1 and 0.3. Which move does the better policy pick?", a: ["The one that scores 0.5", "The average, 0.18", "Any of them, at random"], right: 0,
+            why: "Improving means taking the best score in every square.", hint: "Which one would you pick?" },
+          { q: "A move's score is…", a: ["its reward only", "the value of the square Harty is on", `its reward + ${d} × the value where it lands`], right: 2,
+            why: "Now plus later: the reward, then the discounted value of where the move takes him.", hint: "A score counts what happens after the move too." }
+        ],
+        4: [
+          { q: "When does policy iteration stop?", a: ["After 100 sweeps", "When improving changes no arrow", "When Harty first reaches the treasure"], right: 1,
+            why: "If no arrow changes, the policy is already the best: it is optimal.", hint: "It repeats evaluate and improve until…" },
+          { q: "Why did policy iteration need so many sweeps?", a: ["Each new policy is evaluated from 0 again", "The maze has walls", "Harty walks on every square"], right: 0,
+            why: "Every evaluation starts all values at 0 and sweeps until they settle.", hint: "Think about the evaluate step." }
+        ],
+        5: [
+          { q: "What does value iteration do in every sweep?", a: ["Average the 4 scores", "Take the best of the 4 scores", "Roll the dice for each square"], right: 1,
+            why: "Taking the best right away improves while it evaluates: far fewer sweeps.", hint: "Remember the crown ★." },
+          { q: "What do value iteration and policy iteration both need?", a: ["The whole map: where moves land, what they pay", "Many tries in the maze", "A dice"], right: 0,
+            why: "Both work everything out from the map. Part 3 takes the map away.", hint: "Did Harty walk around to find the values?" }
+        ],
+        6: [
+          { q: "With a discount of 0.5, Harty is…", a: ["patient: far rewards count almost fully", "short-sighted: far rewards count very little", "moving at random"], right: 1,
+            why: "Each move halves a reward's worth, so far rewards almost vanish.", hint: "0.5 × 0.5 × 0.5… shrinks fast." }
+        ],
+        7: [
+          { q: "Monte Carlo learns a square's value by…", a: ["sweeping with the map", "averaging the returns of real tries from that square", "copying its best neighbor"], right: 1,
+            why: "No map needed: just real tries and an average.", hint: "Monte Carlo waits until each try ends." },
+          { q: "TD learning learns after every move. Its aim is…", a: [`the reward + ${d} × the guess for the next square`, "the return at the end of the try", "chapter 2's value"], right: 0,
+            why: "It uses its own guess for the next square: bootstrapping.", hint: "TD doesn't wait for the end of the try." }
+        ],
+        8: [
+          { q: "A box in the Q-table holds…", a: ["the reward for that move", "Harty's guess of the return after that move", "how often he took that move"], right: 1,
+            why: "A Q-value guesses everything that comes after the move, not just its reward.", hint: "Does the treasure's +1 stay only in the box right next to it?" },
+          { q: "Why does Harty take a random move 1 time in 10?", a: ["The ice makes him slip", "To try moves he doesn't know, and find better ways", "To make the game fair"], right: 1,
+            why: "Exploring finds ways his table doesn't know yet. That is ε-greedy.", hint: "What if his best box is only best because he never tried the others?" }
+        ]
+      };
+      const course = [];
+      for (const [index, slide] of slides.entries()) {
+        const last = slides[index + 1]?.chapter !== slide.chapter;
+        if (last && CHECKS[slide.chapter]) {
+          course.push({
+            chapter: slide.chapter, title: "Quick check", check: CHECKS[slide.chapter],
+            say: "Quick check! Answer from memory first.",
+            todo: "",
+            text: "Answering from memory, before looking back, helps you remember. A wrong answer is fine: Harty gives a hint, and you can try again."
+          });
+        }
+        if (last && /^Chapter \d+ done$/.test(slide.title)) {
+          const next = slide.chapter + 1;
+          if (next > LESSON_CHAPTERS.length) {
+            slide.todo = "You finished the course! Try the Lab next.";
+            slide.tools = [{ label: "Back to Home", action: goHome }];
+          } else {
+            slide.todo = `Next: chapter ${next}, ${LESSON_CHAPTERS[next - 1].name}.` + (isExtra(next) ? ` It is an extra: you can skip to chapter ${next + 1}.` : "");
+            slide.tools = [{ label: `Go to chapter ${next}`, action: () => goToChapter(next) },
+              ...(isExtra(next) ? [{ label: `Skip to chapter ${next + 1}`, action: () => goToChapter(next + 1) }] : [])];
+          }
+        }
+        course.push(slide);
+      }
+      return course;
+    }
+
+    // A quick check: one question at a time in the orange card, with an answer button for each
+    // choice. A right answer says why; a wrong one gives a hint and stays crossed out.
+    function showCheck(slide, number = 0) {
+      const question = slide.check[number];
+      lessonTodo.hidden = false;
+      lessonTodoText.innerHTML = `<b>Question ${number + 1} of ${slide.check.length}.</b> ${question.q}`;
+      nextAction.replaceChildren();
+      nextAction.classList.add("is-check");
+      nextAction.hidden = false;
+      for (const [index, answer] of question.a.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "lesson-tool check-answer";
+        button.innerHTML = `<span class="check-letter">${"ABC"[index]}</span><span>${answer}</span>`;
+        button.addEventListener("click", () => {
+          if (button.disabled || button.getAttribute("aria-disabled") === "true") return;
+          if (index !== question.right) {
+            button.classList.add("is-wrong");
+            button.setAttribute("aria-disabled", "true");
+            hartySays(`Not quite. Hint: ${question.hint}`);
+            return;
+          }
+          button.classList.add("is-right");
+          nextAction.querySelectorAll(".check-answer").forEach((other) => { other.disabled = true; });
+          hartySays(`Yes! ${question.why}`);
+          if (number < slide.check.length - 1) {
+            const more = document.createElement("button");
+            more.type = "button";
+            more.className = "lesson-tool check-more";
+            more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-step"></use></svg><span>Next question</span>';
+            more.addEventListener("click", () => showCheck(slide, number + 1));
+            nextAction.append(more);
+            more.focus();
+          } else {
+            note("All done. Press Next for the recap.");
+          }
+        });
+        nextAction.append(button);
+      }
     }
 
     // What moving at random looks like on this maze: how many squares are red, purple or white.
@@ -6209,7 +6599,7 @@
     // next to the treasure, so the class can work it out by looking. Never a portal, so nothing
     // hides the numbers, and not Harty's own square.
     function quizSquare(maze, round) {
-      const candidates = lessonStates(maze).filter((cell) => cell !== maze.start && !maze.portalColors.has(cell) && visibleBest(round, cell) !== null);
+      const candidates = lessonStates(maze).filter((cell) => cell !== maze.start && !maze.portalColors.has(cell) && !isSlippery(maze, cell) && visibleBest(round, cell) !== null);
       const nextToTreasure = candidates.filter((cell) => {
         const step = maze.steps[cell][visibleBest(round, cell)];
         return step.done && step.reward > 0;
@@ -6240,7 +6630,7 @@
         const stay = Math.max(...ACTIONS.map((action) => round.scores[cell][action]));
         return Math.round(stay * 100) - Math.round((stay - gap) * 100) >= 2;
       };
-      const candidates = lessonStates(maze).filter((cell) => !maze.portalColors.has(cell) && visible(cell));
+      const candidates = lessonStates(maze).filter((cell) => !maze.portalColors.has(cell) && !isSlippery(maze, cell) && visible(cell));
       if (candidates.includes(maze.start)) return maze.start;
       return [...candidates].sort((a, b) => stayGap(maze, round, b) - stayGap(maze, round, a))[0] ?? null;
     }
@@ -6275,6 +6665,7 @@
       if (run !== null) drawLessonView();
       if (run?.dark && !darkTable.hidden) drawDark();
       if (view === "lab") renderLab();
+      saveProgress();
     }
     // The colors are darkest at the biggest reward (1, with the usual rewards).
     const VALUE_SCALE = Math.max(Math.abs(REWARD_TREASURE), Math.abs(REWARD_HOLE), Math.abs(REWARD_STEP)) || 1;
@@ -6343,7 +6734,264 @@
     }
 
     // =====================================================================
-    // CHAPTER 7: LEARNING IN THE DARK (stage 18)
+    // CHAPTER 7: LEARNING FROM TRIES (stage 20)
+    // Harty loses the map (the "model": where each move lands and what it pays). He still moves at
+    // random (policy 0) and learns each square's value from his own tries, two ways:
+    //   Monte Carlo: when a try ends, each square he stood on gets the return from there on (the
+    //     first time he stood there), and its value is the average of all those returns.
+    //   TD learning: after every move, aim = the reward + DISCOUNT × his guess for the square he
+    //     lands on (just the reward, if the try ends); guess = guess + TRIES_LEARNING_RATE × (aim − guess).
+    // Both end near chapter 2's values, which needed the map. Values alone can't choose a move
+    // without the map, so chapter 8 learns a score for every move instead: Q-learning.
+    // =====================================================================
+
+    const tries = (count) => `${count} ${count === 1 ? "try" : "tries"}`;
+
+    function triesFresh(current) {
+      const zeros = () => Object.fromEntries(lessonStates(current.maze).map((cell) => [cell, 0]));
+      return {
+        mc: zeros(),          // Monte Carlo: the average return from each square
+        visits: zeros(),      // how many returns each average is made of
+        td: zeros(),          // TD learning: the guess for each square
+        mcTries: 0,
+        tdTries: 0,
+        seen: new Set([current.maze.start]),
+        at: current.maze.start,   // where the TD try on screen has got to ("One step" goes on from here)
+        moves: 0,
+        last: null,           // the guess TD fixed last: { cell, action, step, reward, old, nextBest, aim, now }
+        returns: null,        // the last Monte Carlo try: square -> its return from there on
+        random: makeRandom(current.seed(6))
+      };
+    }
+
+    // Monte Carlo: walk back from the end of the try, adding up the return, and fold each square's
+    // return into its average. Gives back square -> return, from the end of the try to its start.
+    function mcLearn(memory, moves) {
+      let total = 0;
+      const returns = new Map();
+      for (let index = moves.length - 1; index >= 0; index -= 1) {
+        total = moves[index].reward + DISCOUNT * total;
+        returns.set(moves[index].from, total);     // walking back, the last one set is the first visit
+      }
+      for (const [cell, value] of returns) {
+        memory.visits[cell] += 1;
+        memory.mc[cell] += (value - memory.mc[cell]) / memory.visits[cell];
+      }
+      memory.mcTries += 1;
+      memory.returns = returns;
+      return returns;
+    }
+
+    // TD learning: fix one guess after one move.
+    function tdLearn(memory, step) {
+      const old = memory.td[step.from];
+      const nextBest = step.done ? 0 : memory.td[step.next];
+      const aim = step.done ? step.reward : step.reward + DISCOUNT * nextBest;
+      const now = old + TRIES_LEARNING_RATE * (aim - old);
+      memory.td[step.from] = now;
+      memory.last = { cell: step.from, action: step.action, step, reward: step.reward, old, nextBest, aim, now };
+    }
+
+    // Where a try starts: a random square that isn't the treasure or a hole ("exploring starts").
+    // Moving at random, a square's value doesn't depend on where the try began.
+    function triesStart(memory) {
+      const states = lessonStates(run.maze);
+      return states[Math.floor(memory.random() * states.length)];
+    }
+
+    function triesSee(memory, step) {
+      memory.seen.add(step.from);
+      memory.seen.add(step.next);
+      if (step.portalFrom !== null) memory.seen.add(step.portalFrom);
+    }
+
+    // Many tries at once, with no animation ("100 tries").
+    function triesBatch(kind, count = TRIES_BATCH) {
+      const { maze } = run;
+      const memory = run.tries;
+      for (let index = 0; index < count; index += 1) {
+        const from = triesStart(memory);
+        memory.seen.add(from);
+        const attempt = simulateAttempt(maze, () => randomMove(memory.random), from, memory.random);
+        attempt.moves.forEach((step) => triesSee(memory, step));
+        if (kind === "mc") mcLearn(memory, attempt.moves);
+        else {
+          attempt.moves.forEach((step) => tdLearn(memory, step));
+          memory.tdTries += 1;
+        }
+      }
+      memory.last = null;
+      memory.returns = null;
+      drawTries(kind);
+      const done = kind === "mc" ? memory.mcTries : memory.tdTries;
+      const gap = triesGap(kind);
+      return `${tries(done)} so far. My guesses are ${formatValue(gap)} away from chapter 2's values, on average.`;
+    }
+
+    // How far the guesses are from chapter 2's values (worked out with the map), on average over
+    // the squares Harty has seen.
+    function triesGap(kind) {
+      const memory = run.tries;
+      const truth = run.learning.rounds[0].values;
+      const cells = lessonStates(run.maze).filter((cell) => memory.seen.has(cell));
+      return cells.reduce((sum, cell) => sum + Math.abs(memory[kind][cell] - truth[cell]), 0) / Math.max(1, cells.length);
+    }
+
+    // Set up a slide of the chapter. "fresh" starts again with nothing learned.
+    function triesShow(kind, fresh = false) {
+      if (fresh || run.tries === null) run.tries = triesFresh(run);
+      run.tries.at = run.maze.start;
+      run.tries.moves = 0;
+      run.tries.last = null;
+      run.tries.returns = null;
+      makeFog();
+      drawTries(kind);
+    }
+
+    function drawTries(kind) {
+      const memory = run.tries;
+      const values = {};
+      for (const cell of lessonStates(run.maze)) if (memory.seen.has(cell)) values[cell] = memory[kind][cell];
+      run.view.values = values;
+      run.view.arrows = null;
+      run.view.legend = kind === "mc" ? "Harty's guess: average return" : "Harty's guess: TD learning";
+      lightFog(memory.seen);
+      if (kind === "td" && memory.last !== null) {
+        showExample(tdUpdateText(memory.last), darkUpdatePicture(memory.last, "td"));
+      } else if (kind === "mc" && memory.returns !== null) {
+        const path = [...memory.returns].reverse().map(([cell, value]) => `${squareName(cell)} ${formatValue(value)}`);
+        showExample(`Returns from this try, from the start to the end: ${path.join(", ")}.`, mcPicture(memory.returns));
+      } else {
+        showExample(null);
+      }
+      drawLessonView();
+    }
+
+    function tdUpdateText({ cell, step, reward, old, nextBest, aim, now }) {
+      return `${squareName(cell)}: aim = reward ${formatReward(reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × guess for ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: a tenth of the way to the aim.`;
+    }
+
+    // The last Monte Carlo try as a picture: its squares from the start to the end, each with its
+    // return from there on (the end's reward, shrinking by the discount on the way back).
+    function mcPicture(returns) {
+      const path = [...returns].reverse();
+      const shown = path.length > 6 ? [...path.slice(0, 2), null, ...path.slice(-3)] : path;
+      return `<div class="dark-example"><span class="ex-head"><span>This try: the return from each square</span></span>` +
+        ideaRow(...shown.map((item) => item === null ? ideaOp("…") : ideaGroup(ideaChip(item[1]), squareName(item[0])))) +
+        ideaNote("from the end back to the start, × " + DISCOUNT + " each move") + "</div>";
+    }
+
+    // One Monte Carlo try on the maze: Harty walks at random; when the try is over, the returns run
+    // back from the end to the start, and every square he stood on updates its average.
+    async function mcWalk(play) {
+      const { maze } = play.run;
+      const memory = play.run.tries;
+      const from = triesStart(memory);
+      const attempt = simulateAttempt(maze, () => randomMove(memory.random), from, memory.random);
+      memory.seen.add(from);
+      lightFog(memory.seen);
+      await wait(play, 300);
+      // Each square lights up as Harty steps on it. The returns picture stays instead of the live panel.
+      play.noPanel = true;
+      play.afterMove = (step) => {
+        triesSee(memory, step);
+        lightFog(memory.seen);
+      };
+      const total = await playAttempt(play, attempt, `Try ${memory.mcTries + 1}`, false, true, from);
+      const returns = mcLearn(memory, attempt.moves);
+      lightFog(memory.seen);
+      // The news runs backwards: the last square first.
+      for (const [cell, value] of returns) {
+        const { x, y } = cellCenter(cell);
+        markLabel({ x, y: y + 30 }, formatValue(value), value > 0.005 ? "is-good" : value < -0.005 ? "is-bad" : "is-plain", true);
+        await wait(play, 160);
+      }
+      drawTries("mc");
+      hartySays(`Return ${formatReturn(total)}. ${plural(returns.size, "square")} got one more return for ${returns.size === 1 ? "its" : "their"} average.`);
+    }
+
+    // One TD try on the maze, or just its next move ("One step"). Each move fixes one guess.
+    async function tdWalk(play, oneStep = false) {
+      const { maze, runner } = play.run;
+      const memory = play.run.tries;
+      if (!oneStep || memory.moves === 0) {
+        memory.at = triesStart(memory);
+        memory.moves = 0;
+        memory.seen.add(memory.at);
+        lightFog(memory.seen);
+      }
+      await asDemo(play, async () => {
+        if (memory.moves === 0) await restart(play, memory.at);
+        else {
+          standAt(runner, memory.at);
+          play.run.at = memory.at;
+        }
+        const moves = [];
+        for (;;) {
+          think(runner, "?");
+          const step = sampleStep(maze, memory.at, randomMove(memory.random), memory.random);
+          const hurried = !oneStep && moves.length >= RANDOM_MOVES_AT_FULL_TIME;
+          await playMove(play, step, RANDOM_MOVE_TIME_MS / (hurried ? 3 : 1), true);
+          tdLearn(memory, step);
+          triesSee(memory, step);
+          moves.push(step);
+          memory.at = step.next;
+          memory.moves += 1;
+          if (!hurried || step.reward !== 0) rewardPop(step.next, step.reward);
+          drawTries("td");
+          if (step.done || memory.moves >= MAX_MOVES_PER_ATTEMPT) {
+            memory.tdTries += 1;
+            const from = moves[0].from;
+            memory.moves = 0;
+            stopThinking(runner);
+            const outcome = step.done ? (step.next === maze.treasure ? "treasure" : "hole") : "out";
+            hartySays({
+              treasure: "The treasure! The square before it just got a better guess.",
+              hole: "A hole! The square before it just got a worse guess.",
+              out: `${MAX_MOVES_PER_ATTEMPT} moves and no ending.`
+            }[outcome]);
+            await playOutcome(play, { moves, outcome }, from);
+            return;
+          }
+          if (oneStep) {
+            stopThinking(runner);
+            hartySays(Math.abs(memory.last.aim - memory.last.old) < 0.005
+              ? "Nothing new: no news has reached here yet. It starts at the treasure and the holes."
+              : "I fixed one guess. See the bar?");
+            return;
+          }
+        }
+      });
+    }
+
+    // Tap a square he has seen: what he knows about it.
+    function triesTap(cell, kind) {
+      const memory = run.tries;
+      if (!memory.seen.has(cell)) {
+        note("Harty hasn't been there yet: it's still dark.", true);
+        return;
+      }
+      if (memory.mc[cell] === undefined) return;
+      note(kind === "mc"
+        ? `${squareName(cell)}: the average of ${plural(memory.visits[cell], "return")} = ${formatValue(memory.mc[cell])}. With the map (chapter 2): ${formatValue(run.learning.rounds[0].values[cell])}.`
+        : `${squareName(cell)}: guess ${formatValue(memory.td[cell])}. With the map (chapter 2): ${formatValue(run.learning.rounds[0].values[cell])}.`);
+    }
+
+    // "Same values, no map": each method gets at least TRIES_TO_COMPARE tries, then the verdict.
+    function triesVerdict() {
+      const memory = run.tries;
+      if (memory.mcTries < TRIES_TO_COMPARE) triesBatch("mc", TRIES_TO_COMPARE - memory.mcTries);
+      if (memory.tdTries < TRIES_TO_COMPARE) triesBatch("td", TRIES_TO_COMPARE - memory.tdTries);
+      drawTries("td");
+      const mc = triesGap("mc");
+      const td = triesGap("td");
+      hartySays(mc < 0.1 && td < 0.1 ? "Close to the map's values, and I never saw the map!" : "Getting close. More tries, closer guesses.");
+      lessonText.innerHTML = `After ${tries(memory.mcTries)} with Monte Carlo and ${tries(memory.tdTries)} with TD learning, Harty's guesses are on average ${formatValue(mc)} and ${formatValue(td)} away from chapter 2's values, which needed the map. More tries bring them closer. Squares he rarely visits stay rough.`;
+      showIdea(run.slides[run.slide]);
+    }
+
+    // =====================================================================
+    // CHAPTER 8: Q-LEARNING (stage 18, chapter 7 until stage 20)
     // Harty does not know the map. He learns a Q-table from his own tries (Q-learning): a row
     // for each square, a box for each move, every box at 0 to start. After each move:
     //   aim     = the reward + DISCOUNT × the best box in the row of the square he lands on
@@ -6382,9 +7030,10 @@
       return { action: ties[Math.floor(dark.random() * ties.length)], guess: ties.length > 1 };
     }
 
-    // The Q-learning rule: fix the box Harty just used.
-    function darkLearn(maze, dark, cell, action) {
-      const step = maze.steps[cell][action];
+    // The Q-learning rule: fix the box Harty just used. "step" is the move as it really turned out
+    // (on ice it can go another way than he chose; he still fixes the box of the move he chose).
+    function darkLearn(maze, dark, step) {
+      const { from: cell, action } = step;
       const reward = step.reward + (step.blocked ? DARK_BUMP_REWARD : 0);
       const old = dark.q[cell][action];
       const nextBest = step.done ? 0 : Math.max(...ACTIONS.map((other) => dark.q[step.next][other]));
@@ -6411,7 +7060,7 @@
         let cell = maze.start;
         let outcome = "out";
         for (let move = 0; move < MAX_MOVES_PER_ATTEMPT; move += 1) {
-          const step = darkLearn(maze, dark, cell, darkChoose(dark, cell).action);
+          const step = darkLearn(maze, dark, sampleStep(maze, cell, darkChoose(dark, cell).action, dark.random));
           cell = step.next;
           if (step.done) {
             outcome = cell === maze.treasure ? "treasure" : "hole";
@@ -6422,7 +7071,7 @@
       }
       drawDark();
       const found = dark.recent.filter((outcome) => outcome === "treasure").length;
-      return `${plural(dark.walks, "walk")} so far. The treasure in ${found} of the last ${dark.recent.length}.`;
+      return `${tries(dark.walks)} so far. The treasure in ${found} of the last ${dark.recent.length}.`;
     }
 
     // One walk on the maze, or just its next move ("One step"). Each fixed box lights up in the table.
@@ -6444,10 +7093,10 @@
           const cell = dark.at;
           const choice = darkChoose(dark, cell);
           think(runner, choice.guess ? "?" : ARROWS[choice.action]);
-          const step = { from: cell, action: choice.action, ...maze.steps[cell][choice.action] };
+          const step = sampleStep(maze, cell, choice.action, dark.random);
           const hurried = !oneStep && moves.length >= RANDOM_MOVES_AT_FULL_TIME;
           await playMove(play, step, (choice.guess ? RANDOM_MOVE_TIME_MS : MOVE_TIME_MS) / (hurried ? 3 : 1), true);
-          darkLearn(maze, dark, cell, choice.action);
+          darkLearn(maze, dark, step);
           moves.push(step);
           dark.at = step.next;
           dark.moves += 1;
@@ -6468,7 +7117,9 @@
           }
           if (oneStep) {
             stopThinking(runner);
-            hartySays(step.blocked ? "Ouch, a wall! That box just got worse." : dark.last.aim === dark.last.old ? "Nothing new here: the box stays the same." : "I fixed one box. See the bar?");
+            hartySays(step.blocked ? "Ouch, a wall! That box just got worse."
+              : Math.abs(dark.last.aim - dark.last.old) < 0.005 ? "Nothing new: no news has reached this box yet. It starts at the treasure, the holes and the walls."
+              : "I fixed one box. See the bar?");
             return;
           }
         }
@@ -6504,6 +7155,12 @@
       if (fresh || run.dark === null) run.dark = darkFresh(run);
       run.dark.at = run.maze.start;
       run.dark.moves = 0;
+      makeFog();
+      drawDark();
+    }
+
+    // The fog over the squares Harty has not seen (chapters 7 and 8). Made once per lesson.
+    function makeFog() {
       if (run.fog === null) {
         run.fog = addSvg("g", { class: "dark-fog" }, effects);
         effects.insertBefore(run.fog, run.runner.trail);
@@ -6515,7 +7172,10 @@
         }
       }
       run.fog.style.display = "";
-      drawDark();
+    }
+
+    function lightFog(seen) {
+      run.fog?.querySelectorAll(".dark-cloud").forEach((cloud) => cloud.classList.toggle("is-lit", seen.has(cloud.dataset.cell)));
     }
 
     function drawDark(fresh = false) {
@@ -6524,11 +7184,11 @@
       view.values = shown.values;
       view.arrows = shown.arrows;
       view.legend = "Harty's best box";
-      run.fog?.querySelectorAll(".dark-cloud").forEach((cloud) => cloud.classList.toggle("is-lit", dark.seen.has(cloud.dataset.cell)));
+      lightFog(dark.seen);
       // The table: a row for each square he has seen, in reading order.
       const all = lessonStates(maze);
       const rows = all.filter((cell) => dark.seen.has(cell));
-      darkCount.textContent = `${rows.length} of ${all.length} squares seen · ${plural(dark.walks, "walk")}`;
+      darkCount.textContent = `${rows.length} of ${all.length} squares seen · ${tries(dark.walks)}`;
       darkRows.innerHTML = rows.map((cell) => {
         const row = dark.q[cell];
         const best = Math.max(...ACTIONS.map((action) => row[action]));
@@ -6551,21 +7211,23 @@
     }
 
     function darkUpdateText({ cell, action, step, reward, old, nextBest, aim, now }) {
-      return `${squareName(cell)}, move ${action}${step.blocked ? " (a bump into a wall)" : ""}: aim = reward ${formatReward(reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × best box of ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: half way to the aim.`;
+      return `${squareName(cell)}, move ${action}${step.slipped ? ` (it slipped ${step.way} on the ice)` : ""}${step.blocked ? " (a bump into a wall)" : ""}: aim = reward ${formatReward(reward)}${step.done ? " (the try ends)" : ` + ${DISCOUNT} × best box of ${squareName(step.next)} (${formatValue(nextBest)})`} = ${formatValue(aim)}. Old guess ${formatValue(old)}, new guess ${formatValue(now)}: half way to the aim.`;
     }
 
-    function darkUpdatePicture({ cell, action, step, reward, old, nextBest, aim, now }) {
+    // "kind" is "q" (a box of the Q-table, chapter 8) or "td" (a square's guess, chapter 7).
+    function darkUpdatePicture({ cell, action, step, reward, old, nextBest, aim, now }, kind = "q") {
+      const td = kind === "td";
       const place = (value) => `${((Math.max(-1, Math.min(1, value / VALUE_SCALE)) + 1) * 50).toFixed(1)}%`;
       const same = Math.abs(aim - old) < 0.005;
       const formula = step.done
         ? ideaRow(ideaGroup(ideaChip(reward), "reward"), ideaOp("="), ideaGroup(ideaChip(aim), "aim: the try ends"))
-        : ideaRow(ideaGroup(ideaChip(reward), step.blocked ? "a bump!" : "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, `best box of ${squareName(step.next)}`), ideaOp("="), ideaGroup(ideaChip(aim), "aim"));
+        : ideaRow(ideaGroup(ideaChip(reward), step.blocked && !td ? "a bump!" : "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, `${td ? "guess for" : "best box of"} ${squareName(step.next)}`), ideaOp("="), ideaGroup(ideaChip(aim), "aim"));
       const bar = `<div class="dark-bar" aria-hidden="true"><span class="dark-bar-scale"></span>` +
         `<span class="dark-mark is-aim" data-label="aim" style="left: ${place(aim)}"></span>` +
         (same ? "" : `<span class="dark-mark is-old" data-label="old" style="left: ${place(old)}"></span>`) +
         `<span class="dark-mark is-new" data-label="${same ? "old = new" : "new"}" style="left: ${place(now)}; --from: ${place(old)}"></span></div>`;
-      return `<div class="dark-example"><span class="ex-head"><span>${squareName(cell)} ${ARROWS[action]}: the box he fixed</span></span>${formula}${bar}` +
-        ideaRow(ideaGroup(ideaChip(old), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), same ? "new: the same" : "new: half way")) + "</div>";
+      return `<div class="dark-example"><span class="ex-head"><span>${td ? `${squareName(cell)}: the guess he fixed` : `${squareName(cell)} ${ARROWS[action]}: the box he fixed`}</span></span>${formula}${bar}` +
+        ideaRow(ideaGroup(ideaChip(old), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), same ? "new: the same" : td ? "new: a tenth of the way" : "new: half way")) + "</div>";
     }
 
     // Tap a square he has seen (or its row in the table) to find it in the other.
@@ -6593,17 +7255,17 @@
       let say;
       let text;
       if (mine.outcome !== "treasure") {
-        say = "My table can't find the way yet. More walks!";
-        text = `Following his best boxes, Harty doesn't reach the treasure yet. Press <b>${DARK_BATCH} walks</b> a few times.`;
+        say = "My table can't find the way yet. More tries!";
+        text = `Following his best boxes, Harty doesn't reach the treasure yet. Press <b>${DARK_BATCH} tries</b> a few times.`;
       } else if (mine.moves.length <= best.moves.length) {
         say = "I found the best way, and I never saw the map!";
         text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}: as short as value iteration's best way in chapter 5.`;
       } else {
-        say = `${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}. More walks!`;
-        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}: more walks will find it.`;
+        say = `${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}. More tries!`;
+        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}: more tries will find it.`;
       }
       hartySays(say);
-      lessonText.innerHTML = `${text} Value iteration needed the whole map. Q-learning needed only tries. Squares he hardly ever visits can still be wrong, and more walks fix them.`;
+      lessonText.innerHTML = `${text} Value iteration needed the whole map. Q-learning needed only tries. Squares he hardly ever visits can still be wrong, and more tries fix them.`;
       showIdea(run.slides[run.slide]);
     }
 
@@ -6644,7 +7306,11 @@
         if (cell === maze.treasure) svg += `<rect x="${x + 2}" y="${y + 2.5}" width="6" height="5" rx="1.2" fill="#dd8b3c" stroke="#1d1a3b" stroke-width="0.9"/>`;
         else if (maze.holes.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3.2" fill="#1d1a3b"/>`;
         else if (maze.portals.has(cell)) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="3" fill="#2f7cf6" stroke="#1d1a3b" stroke-width="0.8"/>`;
-        else if (arrows?.[cell]) svg += `<path transform="translate(${x + 5} ${y + 5}) rotate(${ANGLES[arrows[cell]]})" d="M0 -3.6 L3.2 0 H1.3 V3.6 H-1.3 V0 H-3.2 Z" fill="#1d1a3b"/>`;
+        if (maze.ice?.has(cell)) svg += value === undefined || value === null
+          ? `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="#bfe7f7"/><path d="M${x + 2} ${y + 6} L${x + 6} ${y + 2}" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`
+          : `<path d="M${x + 1.5} ${y + 4} L${x + 4} ${y + 1.5}" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`;
+        if (maze.spikes?.has(cell)) svg += `<path d="M${x + 1.5} ${y + 8.5} L${x + 3} ${y + 5} L${x + 4.5} ${y + 8.5} L${x + 6} ${y + 5} L${x + 7.5} ${y + 8.5} Z" fill="#e3e8ee" stroke="#1d1a3b" stroke-width="0.7" stroke-linejoin="round"/>`;
+        if (arrows?.[cell] && !maze.portals.has(cell) && !maze.spikes?.has(cell)) svg += `<path transform="translate(${x + 5} ${y + 5}) rotate(${ANGLES[arrows[cell]]})" d="M0 -3.6 L3.2 0 H1.3 V3.6 H-1.3 V0 H-3.2 Z" fill="#1d1a3b"/>`;
         if (cell === maze.start && !arrows) svg += `<circle cx="${x + 5}" cy="${y + 5}" r="2.4" fill="#f2661c" stroke="#1d1a3b" stroke-width="0.8"/>`;
       }
       for (const wall of maze.walls) {
@@ -6707,15 +7373,17 @@
           '<span class="idea-loop"><span class="is-right">action</span><span class="is-left">reward + new state</span></span>',
           ideaGroup(ideaMap(c.maze, { size: 64 }), "environment"))
       }),
-      actions: () => ({
-        label: "Four actions: up, down, left and right. Into a wall, Harty stays put.",
-        html: ideaRow(ideaGroup(ideaRow(...ACTIONS.map(ideaKey)), "4 actions"), ideaOp("·"), ideaGroup(ideaWall, "a wall: he stays"))
+      actions: (c) => ({
+        label: "Four actions: up, down, left and right. Into a wall, Harty stays put." + (c.maze.ice.size > 0 ? " On ice a move can slip." : ""),
+        html: ideaRow(ideaGroup(ideaRow(...ACTIONS.map(ideaKey)), "4 actions"), ideaOp("·"), ideaGroup(ideaWall, "a wall: he stays"),
+          ...(c.maze.ice.size > 0 ? [ideaOp("·"), ideaGroup(ideaArt("lab-ice", true) + `<span class="idea-ice-odds">${Math.round(ICE_KEEPS_COURSE * 100)}%</span>`, "ice: may slip")] : []))
       }),
       rewards: (c) => ({
-        label: `Rewards: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(REWARD_STEP)} for any other move.`,
+        label: `Rewards: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole,${c.maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for spikes,` : ""} ${formatReward(REWARD_STEP)} for any other move.`,
         html: ideaRow(
           ideaGroup(ideaArt("piece-treasure") + ideaChip(REWARD_TREASURE, formatReward(REWARD_TREASURE)), "ends the try"),
           ...(c.holes ? [ideaGroup(ideaArt("piece-hole") + ideaChip(REWARD_HOLE, formatReward(REWARD_HOLE)), "ends the try")] : []),
+          ...(c.maze.spikes.size > 0 ? [ideaGroup(ideaArt("lab-spikes") + ideaChip(REWARD_SPIKES, formatReward(REWARD_SPIKES)), "goes on")] : []),
           ideaGroup(`<span class="idea-art"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="10" fill="var(--floor)" stroke="#1d1a3b" stroke-width="5"/></svg></span>` + ideaChip(REWARD_STEP, formatReward(REWARD_STEP)), "any other move"))
       }),
       giveReturn: () => {
@@ -6733,7 +7401,7 @@
       },
       bellman: () => ({
         label: `A square's new value comes from its 4 neighbors: each one times ${DISCOUNT}, then the average of the 4.`,
-        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average")) + ideaNote(`each neighbor × ${DISCOUNT}, then the average`)
+        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average")) + ideaNote(`example: each neighbor × ${DISCOUNT}, then the average`)
       }),
       sweeps: (c) => {
         const last = Math.min(8, c.walkerSweeps);
@@ -6799,8 +7467,8 @@
       }),
       inTheDark: (c) => ({
         label: "Before: Harty sees the whole maze. Now: everything is dark except his own square.",
-        html: ideaRow(ideaGroup(ideaMap(c.maze, { size: 96 }), "chapters 2 to 6: he sees the map"), ideaOp("→"),
-          ideaGroup(ideaMap(c.maze, { size: 96, dark: new Set([c.maze.start]) }), "now: all dark")) +
+        html: ideaRow(ideaGroup(ideaMap(c.maze, { size: 90 }), "chapters 2 to 6: the map"), ideaOp("→"),
+          ideaGroup(ideaMap(c.maze, { size: 90, dark: new Set([c.maze.start]) }), "now: all dark")) +
           ideaNote("each square he steps on lights up")
       }),
       qTable: (c) => {
@@ -6821,7 +7489,7 @@
           label: `The aim is the reward plus ${DISCOUNT} times the best box of the next square. The new guess goes half way from the old guess to the aim.`,
           html: ideaRow(ideaGroup(ideaChip(REWARD_STEP), "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(nextBest)}</span>`, "best box of the next square"), ideaOp("="), ideaGroup(ideaChip(aim), "aim")) +
             ideaRow(ideaGroup(ideaChip(0), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), "new guess"), ideaOp("←"), ideaGroup(ideaChip(aim), "aim")) +
-            ideaNote("half way from the old guess to the aim")
+            ideaNote("example: half way from the old guess to the aim")
         };
       },
       explore: (c) => ({
@@ -6838,6 +7506,42 @@
             ideaGroup(ideaMap(c.maze, { values: c.shortcutValues, arrows: c.shortcutPlan, size: 104 }), "from the map (chapter 5)"))
         };
       },
+      // Chapter 7: a try's returns, from the end back to the start (example numbers).
+      monteCarlo: () => {
+        const back = [3, 2, 1, 0].map((moves) => DISCOUNT ** moves * REWARD_TREASURE);
+        return {
+          label: `One try that reached the treasure in 4 moves: the returns from its squares are ${back.map(formatValue).join(", ")}. A square's guess is the average of its returns.`,
+          html: ideaRow(...back.map((value, index) => ideaGroup(ideaChip(value), ["A1", "A2", "B2", "B3"][index])), ideaOp("→"), ideaGroup(ideaArt("piece-treasure", true), formatReward(REWARD_TREASURE))) +
+            ideaNote(`example: the return runs back from the end, × ${DISCOUNT} each move`)
+        };
+      },
+      tdRule: () => {
+        const next = 0.5;
+        const aim = REWARD_STEP + DISCOUNT * next;
+        const now = TRIES_LEARNING_RATE * aim;
+        return {
+          label: `TD learning: the aim is the reward plus ${DISCOUNT} times the guess for the next square. The guess moves a tenth of the way to the aim.`,
+          html: ideaRow(ideaGroup(ideaChip(REWARD_STEP), "reward"), ideaOp("+"), ideaGroup(`<span class="dark-mult"><span class="dark-times">${DISCOUNT} ×</span>${ideaChip(next)}</span>`, "guess for the next square"), ideaOp("="), ideaGroup(ideaChip(aim), "aim")) +
+            ideaRow(ideaGroup(ideaChip(0), "old guess"), ideaOp("→"), ideaGroup(ideaChip(now), "new guess"), ideaOp("←"), ideaGroup(ideaChip(aim), "aim")) +
+            ideaNote(`example: a tenth of the way (learning rate ${TRIES_LEARNING_RATE})`)
+        };
+      },
+      triesCompare: (c) => {
+        if (run.tries === null) run.tries = triesFresh(run);
+        const seen = run.tries.seen;
+        const only = (values) => Object.fromEntries(Object.entries(values).filter(([cell]) => seen.has(cell)));
+        return {
+          label: "Three pictures of the same maze: Monte Carlo's guesses, TD learning's guesses, and chapter 2's values worked out with the map.",
+          html: ideaRow(ideaGroup(ideaMap(c.maze, { values: only(run.tries.mc), dark: seen, size: 76 }), `Monte Carlo ±${formatValue(triesGap("mc"))}`),
+            ideaGroup(ideaMap(c.maze, { values: only(run.tries.td), dark: seen, size: 76 }), `TD ±${formatValue(triesGap("td"))}`),
+            ideaGroup(ideaMap(c.maze, { values: c.walker.values, size: 76 }), "the map (ch. 2)"))
+        };
+      },
+      valuesCantSteer: () => ({
+        label: "Harty knows his square's value, but not where each move lands: every move leads to a question mark.",
+        html: `<span class="idea-plus is-unknown">${ACTIONS.map((action) => `<span class="plus-tile at-${action}">?</span><span class="plus-arrow plus-${action}">${ideaKey(action)}</span>`).join("")}` +
+          `<span class="plus-tile at-center is-result">B2</span></span>` + ideaNote("no map: where does each move land?")
+      }),
       recap: (c, words) => ({
         label: `In this chapter: ${words.map(([, word]) => word).join(", ")}.`,
         html: ideaRow(...words.map(([symbol, word]) => ideaWord(symbol, word)))
@@ -6943,6 +7647,7 @@
       const above = (cell) => ({ x: cellCenter(cell).x, y: cellCenter(cell).y - 34 });
       markLabel(above(maze.treasure), formatReward(REWARD_TREASURE), "is-good");
       for (const hole of maze.holes) markLabel(above(hole), formatReward(REWARD_HOLE), "is-bad");
+      for (const spike of maze.spikes) markLabel(above(spike), formatReward(REWARD_SPIKES), "is-bad");
     }
 
     function actionsText(maze, cell) {
@@ -7030,10 +7735,7 @@
     // The 4 scores of a square with some values: each move's reward plus the discounted value of
     // where it lands (only the reward, if the move ends the episode).
     function sweepScores(maze, values, cell) {
-      return Object.fromEntries(ACTIONS.map((action) => {
-        const step = maze.steps[cell][action];
-        return [action, step.done ? step.reward : step.reward + DISCOUNT * values[step.next]];
-      }));
+      return Object.fromEntries(ACTIONS.map((action) => [action, moveScore(maze, cell, action, (next) => values[next])]));
     }
 
     // The actions with the best score (more than one when they tie).
@@ -7061,7 +7763,7 @@
     function startSweeps({ trace, legend, from = 0, quiet = false }) {
       const at = from === "end" ? sweepCount(trace) : from === "last" ? Math.max(1, run.sweepMemory.get(trace) ?? 0) : from;
       run.sweep = { trace, legend, at, quiet, chosen: null };
-      sweepPanel.hidden = false;
+      sweepPanel.hidden = quiet;
       showSweep(at);
     }
 
@@ -7119,7 +7821,7 @@
       if (at === 0) return null;
       const before = trace.values[at - 1];
       const after = trace.values[at];
-      const candidates = lessonStates(maze).filter((cell) => cell !== maze.start && !maze.portalColors.has(cell));
+      const candidates = lessonStates(maze).filter((cell) => cell !== maze.start && !maze.portalColors.has(cell) && !isSlippery(maze, cell));
       const changed = candidates.filter((cell) => formatValue(after[cell]) !== formatValue(before[cell]));
       const reached = changed.filter((cell) => formatValue(before[cell]) === "0");
       const highest = (cells) => [...cells].sort((a, b) => after[b] - after[a])[0];
@@ -7167,9 +7869,12 @@
       const best = bestActions(scores);
       const counted = trace.rule === "average" ? ACTIONS : trace.rule === "arrow" ? [trace.plan[cell]] : [best[0]];
       const tile = (symbol) => `<span class="ex-tile"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${symbol}"></use></svg></span>`;
+      const slippery = isSlippery(maze, cell);
       const rows = ACTIONS.map((action, index) => {
         const step = maze.steps[cell][action];
-        const landing = step.done
+        const landing = slippery
+          ? `<span class="ex-ice" title="on ice: ${Math.round(ICE_KEEPS_COURSE * 100)}% this way, ${Math.round((1 - ICE_KEEPS_COURSE) / 3 * 100)}% each other way">ice ${Math.round(ICE_KEEPS_COURSE * 100)}%</span>`
+          : step.done
           ? tile(step.reward > 0 ? "piece-treasure" : "piece-hole") + ideaChip(step.reward, formatReward(step.reward))
           : (step.next === cell ? '<span class="ex-wall" title="a wall: stays"></span>' : "") + ideaChip(before[step.next], `${squareName(step.next)} ${formatValue(before[step.next])}`) + '<span class="ex-times">×0.9</span>';
         const used = counted.includes(action);
@@ -7185,6 +7890,10 @@
     function moveWorkedOut(maze, cell, action, before, at) {
       const step = maze.steps[cell][action];
       const name = `${ARROWS[action]} ${action[0].toUpperCase()}${action.slice(1)}`;
+      if (isSlippery(maze, cell)) {
+        const parts = maze.outcomes[cell][action].map((out) => `${Math.round(out.chance * 100)}% ${out.done ? formatReward(out.reward) : `${formatReward(out.reward)} + ${DISCOUNT} × ${formatValue(before[out.next])}`}`);
+        return `${name} from ice goes ${action} ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10 and slips each other way 1 time in 10. Score = ${parts.join(" + ")} = ${formatValue(moveScore(maze, cell, action, (next) => before[next]))}.`;
+      }
       if (step.done) return `${name} lands on ${step.reward > 0 ? "the treasure" : "a hole"}: ${formatReward(step.reward)}.`;
       const where = step.next === cell
         ? `bumps the wall and stays on ${squareName(cell)}`
@@ -7253,10 +7962,6 @@
         hartySays(`Evaluating policy ${after} took ${plural(sweepCount(trace), "sweep")}.`);
         showExample(`${changedText(round)}\n${tally}`);
       }
-      if (play.run.autoRounds) {
-        await wait(play, 1800);
-        goToSlide(play.run.slide + 1, true);
-      }
     }
 
     // "Sweeps to evaluate each policy: policy 0 (random moves) 83, policy 1: 6, ... Total: 159."
@@ -7302,7 +8007,7 @@
     // Chapter 2: one episode of random moves.
     async function walkAtRandom(play, from = play.run.maze.start) {
       play.run.walks += 1;
-      const attempt = simulateAttempt(play.run.maze, () => randomMove(play.run.walkRandom), from);
+      const attempt = simulateAttempt(play.run.maze, () => randomMove(play.run.walkRandom), from, play.run.slipRandom);
       await wait(play, 500);
       const total = await playAttempt(play, attempt, `Random try ${play.run.walks}`, false, false, from);
       hartySays({
@@ -7397,7 +8102,7 @@
           showAttempt(name, 0);
         }
         const mine = current.mine;
-        const move = { from: current.at, action, ...maze.steps[current.at][action] };
+        const move = sampleStep(maze, current.at, action, current.slipRandom);
         mine.moves.push(move);
         if (slide.dice) {
           think(runner, "?");
@@ -7517,7 +8222,7 @@
     // Harty follows a policy, from his start square unless "from" says another one.
     async function walkPolicy(play, plan, name, from = play.run.maze.start, discount = DISCOUNT) {
       const { maze } = play.run;
-      const attempt = simulateAttempt(maze, (cell) => plan[cell], from);
+      const attempt = simulateAttempt(maze, (cell) => plan[cell], from, play.run.slipRandom);
       await wait(play, 400);
       const total = await playAttempt(play, attempt, name, true, true, from, discount);
       if (attempt.outcome === "treasure") confetti(cellCenter(maze.treasure), 30);
@@ -7759,9 +8464,12 @@
 
     async function playAttemptMoves(play, attempt, name, followsPlan, leaveTrail, from, discount) {
       checkpoint(play);
-      showWalkPanel(true);
-      showAttempt(name, 0);
-      clearLoop(false);
+      // "noPanel": the slide shows its own picture instead of the live panel (chapter 7's tries).
+      if (!play.noPanel) {
+        showWalkPanel(true);
+        showAttempt(name, 0);
+        clearLoop(false);
+      }
       await restart(play, from);
       const visited = new Set([from]);
       let goingInCircles = false;
@@ -7785,12 +8493,13 @@
           think(play.run.runner, followsPlan ? ARROWS[step.action] : "?");
         }
         await playMove(play, step, time, leaveTrail);
+        play.afterMove?.(step);
         total += weight * step.reward;
         weight *= discount;
-        showStep(step, total);
+        if (!play.noPanel) showStep(step, total);
         if (!hurried || step.reward !== 0) rewardPop(step.next, step.reward);
         visited.add(step.next);
-        showAttempt(name, index + 1);
+        if (!play.noPanel) showAttempt(name, index + 1);
       }
       stopThinking(play.run.runner);
       await playOutcome(play, attempt, from);
@@ -7801,11 +8510,13 @@
       checkpoint(play);
       const { runner } = play.run;
       play.run.at = step.next;
-      face(runner, step.action);
+      const way = step.way ?? step.action;     // on ice, the way it really went
+      face(runner, way);
+      if (step.slipped) slipPop(step.from);
       if (step.blocked) {
-        await bump(play, step.from, step.action, time);
+        await bump(play, step.from, way, time);
       } else {
-        if (leaveTrail) pawPrint(runner.trail, step.from, step.action);
+        if (leaveTrail) pawPrint(runner.trail, step.from, way);
         await hop(play, step.from, step.portalFrom ?? step.next, time);
       }
       if (step.portalFrom !== null) await teleport(play, step.portalFrom, step.next, time);
@@ -7936,6 +8647,17 @@
       if (label !== null) label.textContent = formatReward(reward);
     }
 
+    // "Slip!" over a square of ice when a move goes another way than Harty chose.
+    function slipPop(cell) {
+      const center = cellCenter(cell);
+      const label = playOnce("text", { x: center.x, y: center.y - 30, class: "fx fx-reward is-slip" }, [
+        { transform: "translateX(-8px) rotate(-8deg)", opacity: 0 },
+        { transform: "translateX(4px) rotate(6deg)", opacity: 1, offset: 0.3 },
+        { transform: "translateX(0) rotate(0deg) translateY(-16px)", opacity: 0 }
+      ], { duration: 1000 });
+      if (label !== null) label.textContent = "Slip!";
+    }
+
     // A small star where Harty bumps into a wall.
     function bonk(point, delay) {
       playOnce("use", { href: "#fx-star", x: point.x - 9, y: point.y - 9, width: 18, height: 18, class: "fx" }, [
@@ -8017,7 +8739,7 @@
       const states = lessonStates(maze);
       const changed = states.filter((cell) => round.changedCells.includes(cell));
       const candidates = changed.length > 0 ? changed : states;
-      const busy = (cell) => cell === maze.start || maze.portalColors.has(cell);
+      const busy = (cell) => cell === maze.start || maze.portalColors.has(cell) || isSlippery(maze, cell);
       const ordered = [...candidates.filter((cell) => !busy(cell)), ...candidates.filter(busy)];
       return { cell: ordered.find((cell) => visibleBest(round, cell) !== null) ?? ordered[0] };
     }
@@ -8089,8 +8811,8 @@
     const chaptersDone = new Set();   // the chapters the class reached the end of
     const HOME_PARTS = [
       { name: "Part 1 · The game", chapters: [1] },
-      { name: "Part 2 · Find a good plan", chapters: [2, 3, 4] },
-      { name: "Part 3 · Faster and further", chapters: [5, 6, 7] }
+      { name: "Part 2 · Plan with the map", chapters: [2, 3, 4, 5, 6] },
+      { name: "Part 3 · Learn without a map", chapters: [7, 8] }
     ];
     const homeParts = document.querySelector("#home-parts");
     const homeNextText = document.querySelector("#home-next-text");
@@ -8110,7 +8832,7 @@
     // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
     // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
     // Tablets held upright and phones keep their one-column page.
-    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 800] };
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 860] };   // home: 8 chapters since stage 20
     const appBox = document.querySelector(".app");
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
@@ -8128,11 +8850,17 @@
       showView("home");
     }
 
-    // The chapter to do next: the one the class is in, or the first one not done yet.
+    // The chapter to do next: the one the class is in, or the first one not done yet (an extra
+    // chapter only once every other one is done).
     function nextChapter() {
       if (lastChapter > 0 && !chaptersDone.has(lastChapter)) return lastChapter;
-      for (let chapter = 1; chapter <= LESSON_CHAPTERS.length; chapter++) if (!chaptersDone.has(chapter)) return chapter;
-      return null;
+      const notDone = (chapter) => !chaptersDone.has(chapter);
+      const all = LESSON_CHAPTERS.map((_, index) => index + 1);
+      return all.find((chapter) => notDone(chapter) && !isExtra(chapter)) ?? all.find(notDone) ?? null;
+    }
+
+    function isExtra(chapter) {
+      return LESSON_CHAPTERS[chapter - 1].name.startsWith("Extra");
     }
 
     function renderHome() {
@@ -8147,13 +8875,14 @@
         homeNextLabel.textContent = "Build a maze";
       } else {
         const started = next === lastChapter;        // the class left this chapter half-way
-        homeNextText.textContent = `${started ? "Carry on with" : "Start"} chapter ${next}: ${LESSON_CHAPTERS[next - 1].name}.`;
+        homeNextText.innerHTML = `${started ? "Carry on with" : "Start"} chapter ${next}: ${LESSON_CHAPTERS[next - 1].name}.` +
+          (chaptersDone.size > 0 ? ` <span class="home-progress">${chaptersDone.size} of ${LESSON_CHAPTERS.length} chapters done.</span>` : "");
         homeNextLabel.textContent = started ? "Continue" : "Start";
       }
       homeParts.replaceChildren();
       for (const part of HOME_PARTS) {
         const box = document.createElement("div");
-        box.className = "home-part";
+        box.className = part.chapters.length > 3 ? "home-part is-wide" : "home-part";
         box.innerHTML = `<p class="home-part-head">${part.name}</p>`;
         for (const chapter of part.chapters) {
           const { name, about } = LESSON_CHAPTERS[chapter - 1];
@@ -8164,7 +8893,7 @@
           row.className = `home-chapter${current ? " is-current" : ""}`;
           row.innerHTML = `<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-${chapter}"></use></svg></span>` +
             `<span class="home-chapter-text"><strong>${chapter} · ${name}</strong><small>${about}</small></span>` +
-            (done ? '<span class="home-status is-done"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-done"></use></svg>Done</span>'
+            (done ? '<span class="home-status is-done" title="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-done"></use></svg><span class="sr-only">Done</span></span>'
               : current ? '<span class="home-status is-current">Next</span>' : "");
           row.addEventListener("click", () => startChapter(chapter));
           box.append(row);
@@ -8204,39 +8933,40 @@
 
     // =====================================================================
     // THE LAB: play yourself (stage 17)
-    // Three levels on their own mazes, so the class's maze is never touched. New floors:
-    // rock, hidden spikes, mud, slippery ice and a coin bag. "How Harty sees it" shows what the
-    // computer knows: every trap, the value of each square, his best move, and its chances.
+    // Three levels on their own mazes, so the class's maze is never touched. The two floors from the
+    // advisor's review, with the same rules as everywhere else: slippery ice and hidden spikes.
+    // "How Harty sees it" shows what the computer knows: every trap, the value of each square, his
+    // best move, and its chances.
     // =====================================================================
 
     const LAB_RULES = {
-      iceKeepsCourse: 0.7,     // on ice a move goes the chosen way this often (the advisor's rule)...
-                               // ...and each of the other 3 ways (1 - 0.7) / 3 = 10% of the time
-      mudWorks: 0.5,           // ASSUMPTION: a move out of mud works half the time; otherwise Harty stays
-      spikesReward: -0.5,      // ASSUMPTION: spikes hurt, but the game goes on
-      coinReward: 0.5,         // ASSUMPTION: a coin bag is a small treasure that ends the game
+      iceKeepsCourse: ICE_KEEPS_COURSE,   // on ice a move goes the chosen way 70% of the time, each other way 10%
+      spikesReward: REWARD_SPIKES,        // spikes hurt, but the game goes on
       moveLimit: 60
     };
-    // Each map: . floor  S Harty  T treasure  $ coin bag  O hole  R rock  I ice  M mud  X spikes
-    // (spikes stay hidden until Harty steps on them). Checked with value iteration (2026-11-25).
+    // Each map: . floor  S Harty  T treasure  O hole  I ice  X spikes (hidden until Harty steps on
+    // them). Walls are pairs of squares ("row,column"). Checked with value iteration (2026-11-26):
+    //   1. the short way down column F has 2 hidden spikes; Harty takes the long way round (start 0.17)
+    //   2. Harty crosses the middle of the ice, not its edges by the holes (start 0.40)
+    //   3. both: he crosses the middle of the ice and steps round the spikes on D7 (start 0.33)
     const LAB_LEVELS = [
       { name: "Hidden spikes", about: "The short way looks clear. Is it?",
-        map: ["S.....", ".RRR..", "....RX", ".RR.R.", ".R..RX", "$R...T"], walls: [] },
+        map: ["S.....", "......", ".....X", "......", ".....X", ".....T"],
+        walls: [["1,4", "1,5"], ["2,4", "2,5"], ["3,4", "3,5"], ["4,4", "4,5"],
+                ["1,0", "2,0"], ["1,1", "2,1"], ["1,2", "2,2"], ["1,3", "2,3"],
+                ["3,1", "4,1"], ["3,2", "4,2"], ["3,3", "4,3"], ["3,4", "4,4"]] },
       { name: "Slippery ice", about: "Ice next to holes. Where is it safe to cross?",
         map: [".S....", "......", "OIIIIO", "OIIIIO", "......", "....T."], walls: [] },
-      { name: "All together", about: "Spikes, mud, ice, a rock and a coin bag.",
-        map: ["...S....", ".....R..", ".......$", "OOIIIOO.", "OOIIIOO.", ".......X", "..MX....", "...T...."],
+      { name: "Ice and spikes", about: "Slippery ice, holes and hidden spikes.",
+        map: ["...S....", "........", "........", "OOIIIOO.", "OOIIIOO.", ".......X", "...X....", "...T...."],
         walls: [["1,0", "1,1"], ["2,0", "2,1"], ["1,6", "2,6"], ["1,7", "2,7"], ["6,5", "6,6"], ["5,5", "6,5"]] }
     ];
-    const LAB_KIND = { T: "treasure", $: "coin", O: "hole", R: "rock", I: "ice", M: "mud", X: "spikes" };
-    const LAB_ART = { treasure: "piece-treasure", coin: "lab-coin", hole: "piece-hole", rock: "lab-rock", ice: "lab-ice", mud: "lab-mud", spikes: "lab-spikes" };
+    const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
+    const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes" };
     const LAB_FLOORS = {
-      spikes: "−0.5, and you go on. Hidden until you step on them.",
-      mud: "a move out of it works half the time.",
+      spikes: `${formatReward(REWARD_SPIKES)}, and you go on. Hidden until you step on them.`,
       ice: "slippery: 70% your way, 10% each other way.",
-      coin: "+0.5, and the game ends.",
-      rock: "blocks the square.",
-      hole: "−1, and the game ends."
+      hole: `${formatReward(REWARD_HOLE)}, and the game ends.`
     };
 
     const labWorlds = [];
@@ -8254,34 +8984,31 @@
       const walls = new Set(def.walls.map(([a, b]) => [a, b].sort().join("|")));
       const world = { n, start, kinds, walls };
       world.at = (cell) => kinds[cell] ?? "floor";
-      world.terminal = (cell) => ["treasure", "hole", "coin"].includes(world.at(cell));
+      world.terminal = (cell) => ["treasure", "hole"].includes(world.at(cell));
       world.blocked = (cell, action) => {
         const [r, c] = cell.split(",").map(Number);
         const nr = r + STEPS[action][0];
         const nc = c + STEPS[action][1];
-        return nr < 0 || nc < 0 || nr >= n || nc >= n || walls.has([cell, k(nr, nc)].sort().join("|")) || world.at(k(nr, nc)) === "rock";
+        return nr < 0 || nc < 0 || nr >= n || nc >= n || walls.has([cell, k(nr, nc)].sort().join("|"));
       };
       world.next = (cell, action) => {
         if (world.blocked(cell, action)) return cell;
         const [r, c] = cell.split(",").map(Number);
         return k(r + STEPS[action][0], c + STEPS[action][1]);
       };
-      world.reward = (cell) => ({ treasure: REWARD_TREASURE, hole: REWARD_HOLE, coin: LAB_RULES.coinReward, spikes: LAB_RULES.spikesReward })[world.at(cell)] ?? REWARD_STEP;
+      world.reward = (cell) => ({ treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward })[world.at(cell)] ?? REWARD_STEP;
       // Every outcome of a move with its chance: the environment's own randomness.
       world.outcomes = (cell, action) => {
         const ways = world.at(cell) === "ice"
           ? ACTIONS.map((way) => [way, way === action ? LAB_RULES.iceKeepsCourse : (1 - LAB_RULES.iceKeepsCourse) / 3])
           : [[action, 1]];
-        const outs = ways.map(([way, chance]) => {
+        return ways.map(([way, chance]) => {
           const next = world.next(cell, way);
           return { way, chance, next, reward: world.reward(next), done: world.terminal(next) };
         });
-        if (world.at(cell) !== "mud") return outs;
-        const works = LAB_RULES.mudWorks;
-        return [...outs.map((out) => ({ ...out, chance: out.chance * works })), { way: "stuck", chance: 1 - works, next: cell, reward: REWARD_STEP, done: false }];
       };
       world.states = [];
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!world.terminal(k(r, c)) && world.at(k(r, c)) !== "rock") world.states.push(k(r, c));
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!world.terminal(k(r, c))) world.states.push(k(r, c));
       world.score = (values, cell, action) => world.outcomes(cell, action).reduce((sum, out) => sum + out.chance * (out.reward + (out.done ? 0 : DISCOUNT * values[out.next])), 0);
       // What Harty knows: value iteration over the whole map.
       let values = Object.fromEntries(world.states.map((cell) => [cell, 0]));
@@ -8326,19 +9053,14 @@
       const events = [];
       const here = lab.at;
       lab.effect = "";
-      if (out.way === "stuck") { events.push({ text: "Stuck in the mud! Harty did not move.", tone: "warn" }); lab.effect = "is-stuck"; }
-      else if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
+      if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
       const kind = world.at(out.next);
-      if (out.way !== "stuck") {
-        if (out.next === here) events.push({ text: "Bump! Something blocks the way.", tone: "info" });
-        if (kind === "spikes") { events.push({ text: `Ouch, hidden spikes on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
-        if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
-        if (kind === "mud" && out.next !== here) events.push({ text: "Mud! Moves out of it work half the time.", tone: "warn" });
-        if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
-        if (kind === "coin") events.push({ text: `A coin bag: ${formatReward(LAB_RULES.coinReward)}, game over.`, tone: "good" });
-        if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
-        if (events.length === 0) events.push({ text: `${ARROWS[out.way]} to ${labName(out.next)}.`, tone: "plain" });
-      }
+      if (out.next === here) events.push({ text: "Bump! A wall blocks the way.", tone: "info" });
+      if (kind === "spikes") { events.push({ text: `Ouch, hidden spikes on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
+      if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
+      if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
+      if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
+      if (events.length === 0) events.push({ text: `${ARROWS[out.way]} to ${labName(out.next)}.`, tone: "plain" });
       lab.total += lab.weight * out.reward;
       lab.weight *= DISCOUNT;
       lab.moves += 1;
@@ -8347,6 +9069,7 @@
       if (world.terminal(out.next)) lab.over = kind;
       else if (lab.moves >= LAB_RULES.moveLimit) lab.over = "time";
       if (lab.over && lab.over !== "time" && lab.total >= world.values[world.start] - 1e-9) lab.stars[lab.level] = true;
+      if (lab.over) saveProgress();
       lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
       renderLab();
     }
@@ -8361,7 +9084,6 @@
         treasure: lab.total > average + 1e-9 ? `★ Lucky you! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)}.`
           : lab.total >= average - 1e-9 ? `★ You matched Harty: ${formatValue(lab.total)}. That is the best way.`
           : `The treasure: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Try again?`,
-        coin: `The coin bag: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Was the treasure worth the walk?`,
         hole: `A hole: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Look at How Harty sees it.`,
         time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
       }[lab.over];
@@ -8374,9 +9096,10 @@
           (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-again"></use></svg>Try again</button>${lab.level < LAB_LEVELS.length - 1 ? `<button type="button" class="lesson-tool" data-lab="next"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-run"></use></svg>Next level</button>` : ""}</div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your return</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
+        `<p class="lab-explain">Harty's average: the return he gets from the start on average, with his best moves. Match it to win a star.</p>` +
         `<ol class="lab-events" aria-live="polite">${lab.events.map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         Object.keys(LAB_FLOORS).filter((kind) => kindsHere.has(kind)).map((kind) =>
-          `<div class="lab-floor"><span class="lab-floor-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg></span><span><b>${{ spikes: "Spikes", mud: "Mud", ice: "Ice", coin: "Coin bag", rock: "Rock", hole: "Hole" }[kind]}:</b> ${LAB_FLOORS[kind]}</span></div>`).join("");
+          `<div class="lab-floor"><span class="lab-floor-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg></span><span><b>${{ spikes: "Spikes", ice: "Ice", hole: "Hole" }[kind]}:</b> ${LAB_FLOORS[kind]}</span></div>`).join("");
       // The maze.
       labBoard.style.gridTemplateColumns = `repeat(${world.n}, minmax(0, 1fr))`;
       let cells = "";
@@ -8411,7 +9134,7 @@
         const left = c >= world.n / 2 ? `right: ${(world.n - c) / world.n * 100}%` : `left: ${(c + 1) / world.n * 100}%`;
         const top = `top: ${Math.min(r, world.n - 3) / world.n * 100}%`;
         cells += `<div class="lab-pop" role="note" style="${left}; ${top}"><b>${labName(lab.picked)}: Harty picks ${ARROWS[action]}</b>` +
-          outs.map((out) => `<span class="row"><span>${out.way === "stuck" ? "stuck" : labArrow(out.way)} <span class="chance" style="width: ${Math.round(out.chance * 60)}px"></span> ${Math.round(out.chance * 100)}%</span><span>${out.way === "stuck" ? "stays" : labName(out.next)}${out.reward !== 0 ? ` ${formatReward(out.reward)}` : ""}</span></span>`).join("") +
+          outs.map((out) => `<span class="row"><span>${labArrow(out.way)} <span class="chance" style="width: ${Math.round(out.chance * 60)}px"></span> ${Math.round(out.chance * 100)}%</span><span>${labName(out.next)}${out.reward !== 0 ? ` ${formatReward(out.reward)}` : ""}</span></span>`).join("") +
           `<span class="row sum"><span>worth on average</span><span>${formatValue(world.score(world.values, lab.picked, action))}</span></span></div>`;
       }
       labBoard.innerHTML = cells;
@@ -8635,7 +9358,7 @@
     function fillHowTo() {
       howTo.querySelector('[data-fill="discount"]').textContent = DISCOUNT;
       howTo.querySelector('[data-fill="reward"]').textContent =
-        `${formatReward(REWARD_TREASURE)} at the treasure, ${formatReward(REWARD_HOLE)} in a hole, ${formatReward(REWARD_STEP)} for any other move.`;
+        `${formatReward(REWARD_TREASURE)} at the treasure, ${formatReward(REWARD_HOLE)} in a hole, ${formatReward(REWARD_SPIKES)} on spikes, ${formatReward(REWARD_STEP)} for any other move.`;
       // The walls tip only explains the wall builders this class can use.
       for (const tip of howTo.querySelectorAll("[data-walls]")) {
         tip.hidden = !LET_STUDENTS_SWITCH_BUILDER && tip.dataset.walls !== WALL_BUILDER;
@@ -8717,6 +9440,119 @@
     });
 
     // =====================================================================
+    // WORDS (stage 20): the course's glossary
+    // =====================================================================
+
+    const WORDS = [
+      [1, "Agent", "Harty, the one who learns."],
+      [1, "Environment", "The maze. It answers each move with a reward and a new state."],
+      [1, "State", "The square Harty is on."],
+      [1, "Action", "A move: up, down, left or right."],
+      [1, "Reward", `What one move pays right now: ${formatReward(REWARD_TREASURE)} the treasure, ${formatReward(REWARD_HOLE)} a hole, ${formatReward(REWARD_SPIKES)} spikes, ${formatReward(REWARD_STEP)} anything else.`],
+      [1, "Episode, a try", `One try, from the start until the treasure, a hole or ${MAX_MOVES_PER_ATTEMPT} moves.`],
+      [1, "Return", `All the rewards of a try added up, each one × ${DISCOUNT} for every move later.`],
+      [1, "Discount", `How much a reward one move later is worth: ${DISCOUNT}. Chapter 6 tries others.`],
+      [1, "Ice", `The environment's own chance: a move from ice goes the chosen way ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10.`],
+      [2, "Policy", "How Harty chooses a move in every state: the dice (policy 0), or an arrow on every square."],
+      [2, "Value", "The return Harty can expect from a state, on average, with his policy. Not the same as a reward."],
+      [2, "Sweep", "One update of every value in the maze, using the values from before."],
+      [2, "Bellman equation", `A value comes from the next squares' values: reward + ${DISCOUNT} × value, averaged over the moves.`],
+      [2, "Policy evaluation", "Working out every value for one policy, sweep after sweep."],
+      [3, "Score of a move", `Its reward + ${DISCOUNT} × the value of the square it lands on. Also called a Q-value.`],
+      [3, "Policy improvement", "Taking the best-scoring move in every square (greedy)."],
+      [4, "Policy iteration", "Evaluate, improve, repeat, until no arrow changes."],
+      [4, "Optimal policy", "The best policy: no other one gets a higher value on any square."],
+      [5, "Value iteration", "Take the best score in every sweep (the Bellman optimality equation)."],
+      [7, "Model, the map", "Where every move lands and what it pays. Chapters 2 to 6 use it; 7 and 8 don't."],
+      [7, "Monte Carlo", "Learn a value by averaging the returns of real tries."],
+      [7, "TD learning", "Learn after every move: move the guess toward reward + discount × the next guess."],
+      [7, "Bootstrapping", "Improving a guess with another guess."],
+      [7, "Learning rate", `How far a guess moves toward its aim each time: ${TRIES_LEARNING_RATE} in chapter 7, ${DARK_LEARNING_RATE} in chapter 8.`],
+      [8, "Q-table, Q-value", "A box for every move in every square. Each box guesses the return after that move."],
+      [8, "Q-learning", "TD learning on the Q-table, aiming at the best box of the next square."],
+      [8, "Explore, exploit", "Try something new, or use what you already know."],
+      [8, "ε-greedy", `Exploit most of the time, explore ${Math.round(DARK_EXPLORE * 10)} move in 10.`]
+    ];
+    const wordsDialog = document.querySelector("#words");
+    document.querySelector("#words-list").innerHTML = LESSON_CHAPTERS.map((chapter, index) => {
+      const words = WORDS.filter(([number]) => number === index + 1);
+      return words.length === 0 ? "" : `<h3>Chapter ${index + 1} · ${chapter.name}</h3><dl>${words.map(([, word, meaning]) => `<div style="display: contents"><dt>${word}</dt><dd>${meaning}</dd></div>`).join("")}</dl>`;
+    }).join("");
+    function openWords() {
+      if (howTo.open) howTo.close();
+      if (credits.open) credits.close();
+      if (!wordsDialog.open) wordsDialog.showModal();
+      document.querySelector("#words-done").focus();
+    }
+    document.querySelectorAll(".words-open").forEach((button) => button.addEventListener("click", openWords));
+    document.querySelector("#words-close").addEventListener("click", () => wordsDialog.close());
+    document.querySelector("#words-done").addEventListener("click", () => wordsDialog.close());
+    wordsDialog.addEventListener("click", (event) => {
+      if (event.target === wordsDialog) wordsDialog.close();
+    });
+
+    // =====================================================================
+    // SAVED PROGRESS (stage 20): the chapters done, the Lab's stars, the colors and the maze stay
+    // in this browser, so a student can close the page and carry on. "Start over" on Home clears it.
+    // =====================================================================
+
+    const SAVE_KEY = "harty-maze-progress-v1";
+    let progressLoaded = false;      // nothing is saved until the saved progress has been read
+    function saveProgress() {
+      if (!progressLoaded) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          done: [...chaptersDone], last: lastChapter, stars: lab.stars, palette,
+          maze: { size: gridSize, walls: [...walls], pieces: [...pieces] }
+        }));
+      } catch {
+        // Private windows and blocked storage: the page works the same, it just won't remember.
+      }
+    }
+
+    function loadProgress() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
+      } catch {
+        saved = null;
+      }
+      progressLoaded = true;
+      if (saved === null || typeof saved !== "object") return;
+      const chapters = LESSON_CHAPTERS.length;
+      (saved.done ?? []).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= chapters).forEach((chapter) => chaptersDone.add(chapter));
+      if (Number.isInteger(saved.last) && saved.last >= 0 && saved.last <= chapters) lastChapter = saved.last;
+      if (Array.isArray(saved.stars)) saved.stars.slice(0, LAB_LEVELS.length).forEach((star, level) => { lab.stars[level] = star === true; });
+      if (typeof saved.palette === "string") setPalette(saved.palette);
+      const maze = saved.maze;
+      if (maze && Number.isInteger(maze.size) && maze.size >= SMALLEST_SIZE && maze.size <= BIGGEST_SIZE) {
+        setGridSize(maze.size);
+        const inside = (key) => { const { row, column } = readKey(key); return row >= 0 && column >= 0 && row < maze.size && column < maze.size; };
+        for (const key of maze.walls ?? []) if (typeof key === "string" && key.split("|").every(inside)) walls.add(key);
+        for (const [key, piece] of maze.pieces ?? []) if (typeof key === "string" && inside(key) && PIECE_LAYERS[piece?.type]) pieces.set(key, piece);
+      }
+    }
+
+    function startOver() {
+      if (!window.confirm("Start over? This forgets the chapters you finished, the Lab's stars and your maze.")) return;
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch {
+        // Nothing saved: nothing to forget.
+      }
+      chaptersDone.clear();
+      lastChapter = 0;
+      lab.stars = lab.stars.map(() => false);
+      walls.clear();
+      pieces.clear();
+      history.length = 0;
+      setGridSize(GRID_SIZE);
+      refresh();
+      renderHome();
+    }
+    document.querySelector("#home-start-over").addEventListener("click", startOver);
+
+    // =====================================================================
     // START
     // =====================================================================
 
@@ -8729,6 +9565,7 @@
     document.body.classList.toggle("no-idle", !IDLE_ANIMATIONS);
     if (START_WITH_EXAMPLE) loadExample(true);
     setPalette(PALETTE);
+    loadProgress();
     refresh();
     showView("home");
     narrowScreen.addEventListener("change", fitToScreen);
@@ -8832,11 +9669,8 @@
       </symbol>
 
       <!-- Icons for the Run button: run, stop, and run again. -->
-      <symbol id="lab-rock" viewBox="0 0 100 100" overflow="visible"><ellipse cx="50" cy="86" rx="36" ry="6" fill="#1d1a3b" opacity="0.18"/><path d="M14 78 L20 48 L38 28 L62 24 L82 40 L88 70 L74 84 L28 86 Z" fill="#9aa3ad" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/><path d="M38 28 L46 50 L68 56 M46 50 L34 72" fill="none" stroke="#1d1a3b" stroke-width="3" stroke-linecap="round" opacity="0.35"/><path d="M28 46 L38 36" stroke="#e6eaee" stroke-width="5" stroke-linecap="round"/></symbol>
       <symbol id="lab-spikes" viewBox="0 0 100 100" overflow="visible"><rect x="10" y="66" width="80" height="14" rx="4" fill="#7d8796" stroke="#1d1a3b" stroke-width="4"/><path d="M16 66 L27 28 L38 66 Z M39 66 L50 18 L61 66 Z M62 66 L73 28 L84 66 Z" fill="#e3e8ee" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/><path d="M27 36 L24 52 M50 28 L47 48 M73 36 L70 52" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></symbol>
-      <symbol id="lab-mud" viewBox="0 0 100 100" overflow="visible"><path d="M10 58 C8 38 28 26 48 30 C68 20 94 34 90 56 C96 76 72 90 50 84 C28 92 6 80 10 58 Z" fill="#8a6a45" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/><path d="M22 54 C30 44 44 44 52 50" fill="none" stroke="#b08a5c" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="50" r="6" fill="#a7835a" stroke="#1d1a3b" stroke-width="3"/><circle cx="40" cy="68" r="4" fill="#a7835a" stroke="#1d1a3b" stroke-width="2.5"/></symbol>
-      <symbol id="lab-ice" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" fill="#bfe7f7"/><path d="M10 34 L34 10 M14 58 L58 14 M50 90 L90 50 M70 92 L92 70" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.9"/><path d="M24 78 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffffff"/></symbol>
-      <symbol id="lab-coin" viewBox="0 0 100 100" overflow="visible"><path d="M36 26 L64 26 L57 38 C78 44 86 62 82 74 C78 88 22 88 18 74 C14 62 22 44 43 38 Z" fill="#c8a165" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 38 H60" stroke="#1d1a3b" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="64" r="12" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3.5"/><path d="M50 58 V70" stroke="#1d1a3b" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="lab-ice" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" fill="#bfe7f7" style="fill-opacity: var(--ice-floor, 1)"/><path d="M10 34 L34 10 M14 58 L58 14 M50 90 L90 50 M70 92 L92 70" stroke="#ffffff" stroke-width="6" stroke-linecap="round" style="opacity: var(--ice-shine, 0.9)"/><path d="M24 78 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffffff"/></symbol>
       <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -8848,6 +9682,7 @@
       <symbol id="chapter-4" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L3.5 8.5 M3.5 3.5v5h5 M4 13a8 8 0 0 0 14.3 4.9l2.2-2.4 M20.5 20.5v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="chapter-5" viewBox="0 0 24 24"><path d="M3.5 6v12l8-6zM12 6v12l8-6z" fill="currentColor"/></symbol>
       <symbol id="chapter-7" viewBox="0 0 24 24"><path d="M10 2.5h4 M8 5h8 M8.6 5C7.4 9 7.4 14 8.6 18h6.8c1.2-4 1.2-9 0-13 M6.5 18h11v3h-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9c-1.6 1.9-1.6 3.8 0 5 1.6-1.2 1.6-3.1 0-5z" fill="currentColor"/></symbol>
+      <symbol id="chapter-8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.3h18M3 14.7h18M8.5 4v16M14.5 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.3h18M3 14.7h18M8.5 4v16M14.5 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="chapter-6" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12 M7 3c0 4 5 6 5 9s-5 5-5 9 M17 3c0 4-5 6-5 9s5 5 5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
