@@ -8110,7 +8110,7 @@
         const back = [3, 2, 1, 0].map((moves) => DISCOUNT ** moves * REWARD_TREASURE);
         return {
           label: `One try that reached the treasure in 4 moves: the returns from its squares are ${back.map(formatValue).join(", ")}. A square's guess is the average of its returns.`,
-          html: ideaRow(...back.map((value, index) => ideaGroup(ideaChip(value), ["A1", "A2", "B2", "B3"][index])), ideaOp("→"), ideaGroup(ideaArt("piece-treasure", true), formatReward(REWARD_TREASURE))) +
+          html: ideaRow(...back.map((value, index) => ideaGroup(ideaChip(value), `${4 - index} to go`)), ideaOp("→"), ideaGroup(ideaArt("piece-treasure", true), formatReward(REWARD_TREASURE))) +
             ideaNote(`example: the return runs back from the end, × ${DISCOUNT} each move`)
         };
       },
