@@ -3191,7 +3191,7 @@
 
     const MOVE_TIME_MS = 340;               // one move while Harty follows a policy
     const RANDOM_MOVE_TIME_MS = 260;        // one move while he wanders at random...
-    const RANDOM_MOVES_AT_FULL_TIME = 12;   // ...after this many, the rest of that wander plays 3× faster
+    const RANDOM_MOVES_AT_FULL_TIME = 8;    // ...after this many, the rest of that wander plays 3× faster (was 12: ch7's "One try" took 10 s)
     const DICE_ROLLS_AT_FULL_TIME = 3;      // with the dice on screen (each roll takes about a second), after this many
     const SWEEP_TIME_MS = 450;              // one sweep, when the sweeps play by themselves (the values spreading out)...
     const SWEEPS_TIME_LIMIT_MS = 5000;      // ...but all the sweeps of one evaluation take at most this long
@@ -6245,14 +6245,16 @@
       add(1, {
         title: "The return",
         say: "The sooner I get the treasure, the better!",
-        todo: "Later rewards count less. Press <b>Next</b> when ready.",
+        todo: "Watch Harty's return: fewer moves, bigger return.",
         text: `The <b>return</b> adds up an episode's rewards, but later ones count less: each extra move multiplies a reward by ${DISCOUNT}, the <b>discount</b>. Treasure on move 1: return 1. On move 3: ${DISCOUNT} × ${DISCOUNT} = ${formatValue(DISCOUNT ** 2)}. A hole counts the same way, with ${formatReward(REWARD_HOLE)}.`,
         show: () => {
           markRewards(maze);
           markCoins(maze, DISCOUNT);
           showExample(`Treasure on move 1 = 1, move 2 = ${formatValue(DISCOUNT)}, move 3 = ${formatValue(DISCOUNT ** 2)}, move 10 = ${formatValue(DISCOUNT ** 9)}.`,
             `<div class="ex-coins">${[1, 2, 3, 5, 10].map((move) => `<span class="ex-coin-col"><span class="idea-coin" style="width: ${Math.max(5, Math.round(30 * DISCOUNT ** (move - 1)))}px; height: ${Math.max(5, Math.round(30 * DISCOUNT ** (move - 1)))}px"></span><b>${formatValue(DISCOUNT ** (move - 1))}</b><small>move ${move}</small></span>`).join("")}</div>`);
-        }
+        },
+        play: showReturnWalk,
+        tools: [{ label: "Watch again", action: () => replay(showReturnWalk) }]
       });
       add(1, {
         title: "Your try",
@@ -6884,9 +6886,16 @@
           const plan = darkPlan(play.run);
           return simulateAttempt(play.run.maze, (cell) => plan[cell]).outcome === "treasure";
         };
+        // The first batches go one at a time so the table can be seen changing; after that three at a
+        // time (one sound), so a slow find on the ice maze takes a few seconds, not 10 (night review).
         for (let batch = 0; !finds() && batch < DARK_UNTIL_LIMIT / DARK_BATCH; batch += 1) {
-          hartySays(darkBatch());
-          await wait(play, 450);
+          let say = darkBatch();
+          for (let more = 0; batch >= 3 && more < 2 && !finds(); more += 1) {
+            say = darkBatch(true);
+            batch += 1;
+          }
+          hartySays(say);
+          await wait(play, batch >= 3 ? 300 : 450);
         }
         darkVerdict();
         await walkTable(play);
@@ -6902,10 +6911,12 @@
         },
         play: learnUntilFound,
         tools: [
+          // 100 more tries can make his best boxes lose the way for a while (learning rate 0.5 on ice):
+          // a student then saw "round in circles" under "both find the treasure". So he keeps learning
+          // until his table finds it again, as when the slide opened.
           { label: `${DARK_BATCH} tries`, action: () => replay(async (play) => {
-            darkBatch();
-            darkVerdict();
-            await walkTable(play);
+            hartySays(darkBatch());
+            await learnUntilFound(play);
           }) }
         ],
         idea: () => IDEAS.noMap(c)
@@ -6980,7 +6991,7 @@
         "No map": "Before, Harty knew the whole map. Now a square lights up only when he steps on it.",
         "Average the returns": `Each square on a try gets the return from there on: the end's reward, × ${DISCOUNT} for each move back. Its guess is the average.`,
         "Learn after every step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the guess for the next square. The old guess moves a tenth of the way to the aim.`,
-        "Same values, no map": "Left: two ways of learning from tries. Right: chapter 2's values, worked out with the map. Close?",
+        "Same values, no map": "Left two: learned from tries (± = how far off, on average). Right: chapter 2's values, from the map.",
         "But which way?": "To score a move you need to know where it lands. Without the map, Harty doesn't know: so he learns move scores instead.",
         "Chapter 7 done": "With no map, Harty learns values from his tries: Monte Carlo averages whole tries, TD learns after every move.",
         "A score for every move": `Each box is Harty's guess of the return after one move from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
@@ -7586,7 +7597,7 @@
       for (const [cell, value] of returns) {
         const { x, y } = cellCenter(cell);
         markLabel({ x, y: y + 30 }, formatValue(value), value > 0.005 ? "is-good" : value < -0.005 ? "is-bad" : "is-plain", true);
-        await wait(play, 160);
+        await wait(play, Math.min(160, 1200 / returns.size));
       }
       drawTries("mc");
       hartySays(`Return ${formatReturn(total)}. ${plural(returns.size, "square")} got one more return for ${returns.size === 1 ? "its" : "their"} average.`);
@@ -7736,8 +7747,8 @@
     }
 
     // "100 walks": many walks at once, with no animation. Gives back what Harty says about them.
-    function darkBatch() {
-      sfx("learn");
+    function darkBatch(quiet = false) {
+      if (!quiet) sfx("learn");
       const { maze, dark } = run;
       for (let walk = 0; walk < DARK_BATCH; walk += 1) {
         let cell = maze.start;
@@ -8345,18 +8356,18 @@
     }
 
     // Chapter 1: Harty tries each action from his square: a lean where he can go, a bump where he can't.
-    // Chapter 1's "Rewards": Harty walks the fewest moves to a square that ends a try (a hole, or the
-    // treasure), so the class sees a reward happen on the second slide after "Actions".
-    function firstRewardWalk(maze) {
+    // The fewest moves from Harty's start to a move that "isGoal" accepts, as an attempt to play
+    // (no slips). Squares in "avoid" are left out; a square that ends a try is never walked through.
+    function shortestWalk(maze, isGoal, avoid = new Set()) {
       const way = new Map([[maze.start, null]]);
       const queue = [maze.start];
       while (queue.length > 0) {
         const cell = queue.shift();
         for (const action of ACTIONS) {
           const step = sampleStep(maze, cell, action, null);
-          if (step.blocked || way.has(step.next)) continue;
+          if (step.blocked || way.has(step.next) || avoid.has(step.next)) continue;
           way.set(step.next, { cell, action });
-          if (step.done) {
+          if (isGoal(step)) {
             const actions = [];
             for (let at = step.next; way.get(at) !== null; at = way.get(at).cell) actions.unshift(way.get(at).action);
             const moves = [];
@@ -8364,11 +8375,18 @@
             for (const each of actions) { moves.push(sampleStep(maze, from, each, null)); from = moves[moves.length - 1].next; }
             return { moves, outcome: outcomeOf(maze, moves) };
           }
-          queue.push(step.next);
+          if (!step.done) queue.push(step.next);
         }
       }
       return null;
     }
+
+    // Chapter 1's "Rewards": Harty walks the fewest moves to a square that ends a try (a hole, or the
+    // treasure), so the class sees a reward happen on the second slide after "Actions".
+    const firstRewardWalk = (maze) => shortestWalk(maze, (step) => step.done);
+    // Chapter 1's "The return": the quickest way to the treasure, round the thorns if there is a way.
+    const treasureWalk = (maze) => shortestWalk(maze, (step) => step.next === maze.treasure, maze.spikes)
+      ?? shortestWalk(maze, (step) => step.next === maze.treasure);
 
     async function showFirstReward(play) {
       const { maze } = play.run;
@@ -8379,6 +8397,17 @@
       hartySays(attempt.outcome === "treasure"
         ? `The treasure: ${formatReward(REWARD_TREASURE)}! The best reward, and the try ends.`
         : `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. The treasure pays ${formatReward(REWARD_TREASURE)}.`);
+    }
+
+    // "The return" was a press-Next slide: now Harty takes the quickest way to the treasure and the
+    // live panel adds up his return move by move (night review 2026-12-11).
+    async function showReturnWalk(play) {
+      const attempt = treasureWalk(play.run.maze);
+      if (attempt === null) return;
+      await wait(play, 600);
+      const total = await playAttempt(play, attempt, "Harty's moves", true, true);
+      const count = attempt.moves.length;
+      hartySays(`The treasure on move ${count}: return ${formatReturn(total)}.${count > 1 ? " On move 1 it would be 1." : ""} Sooner is better!`);
     }
 
     async function tryActions(play) {
@@ -8963,7 +8992,7 @@
       const { maze } = play.run;
       const attempt = simulateAttempt(maze, (cell) => plan[cell], from, play.run.slipRandom);
       const cut = loopEnd(maze, attempt);
-      const shown = cut === null ? attempt : { ...attempt, moves: attempt.moves.slice(0, cut) };
+      const shown = cut === null ? attempt : { ...attempt, moves: attempt.moves.slice(0, cut), outcome: "loop" };
       await wait(play, 400);
       const total = await playAttempt(play, shown, name, true, true, from, discount);
       if (attempt.outcome === "treasure") confetti(cellCenter(maze.treasure), 30);
@@ -9339,6 +9368,16 @@
       checkpoint(play);
       const { runner, maze } = play.run;
       const last = attempt.moves[attempt.moves.length - 1];
+      // A walk cut where it starts going round a loop (walkPolicy): Harty shakes his head and stays
+      // there, so he stands on the square the live panel shows.
+      if (attempt.outcome === "loop") {
+        face(runner, null);
+        await act(play, runner.body, [
+          { transform: "rotate(0deg)" }, { transform: "rotate(-12deg)" }, { transform: "rotate(10deg)" },
+          { transform: "rotate(-6deg)" }, { transform: "rotate(0deg)" }
+        ], 600);
+        return;
+      }
       if (attempt.outcome === "treasure") {
         face(runner, null);
         sfx("win");
