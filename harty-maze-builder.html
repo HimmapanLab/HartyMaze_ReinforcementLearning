@@ -235,8 +235,33 @@
     .lab-board.is-walk .lab-cell.is-way .lab-arrow { background: var(--harty); }
     .lab-harty.is-tour.is-win svg { animation: lab-win 800ms ease; }
     /* Game feel: a hop on every move, paw prints, a shake, confetti, the end-of-game stars. */
-    .lab-harty.is-hop svg { animation: lab-hop 260ms ease-out; }
-    @keyframes lab-hop { 50% { transform: translateY(-18%) scale(1.04, 0.96); } }
+    /* A little walk (KP 2026-12-11: "a little bit of a moving/walking animation in directions"): he faces the way he
+       goes and waddles two steps while he slides to the next square. */
+    .lab-harty.is-hop svg { transform-origin: 50% 92%; animation: lab-walk 300ms ease-in-out; }
+    .lab-harty.is-hop.is-side svg { animation-name: lab-walk-side; }
+    @keyframes lab-walk { 25% { transform: translateY(-9%) rotate(-8deg); } 50% { transform: scale(1.04, 0.96); } 75% { transform: translateY(-9%) rotate(8deg); } }
+    @keyframes lab-walk-side { 25% { transform: translateY(-11%) rotate(var(--lean)); } 50% { transform: scale(1.05, 0.95); } 75% { transform: translateY(-11%) rotate(var(--lean)); } }
+    .lab-harty.is-side { --lean: 7deg; }
+    .lab-harty.is-side.is-left { --lean: -7deg; }
+    .lab-dust { position: absolute; z-index: 3; pointer-events: none; display: grid; place-items: end center; }
+    .lab-dust i { width: 22%; aspect-ratio: 1; margin-bottom: 8%; border-radius: 50%; background: color-mix(in srgb, var(--chalk-dim) 45%, transparent); animation: lab-dust 420ms ease-out forwards; }
+    @keyframes lab-dust { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(1.5) translateY(-30%); opacity: 0; } }
+    /* The race: Harty plays the same level beside you. Only how far each is from the treasure shows. */
+    .lab-race { display: grid; gap: 7px; padding: 10px 12px; border: 2px solid var(--rule); border-radius: 14px; }
+    .lab-race h3 { margin: 0; font: 800 0.95rem var(--font-display); }
+    .lab-race-track { position: relative; height: 52px; margin: 0 30px 0 12px; background: repeating-linear-gradient(90deg, var(--rule) 0 10px, transparent 10px 16px) center / 100% 4px no-repeat; }
+    .lab-race-goal { position: absolute; right: -30px; top: 50%; width: 30px; height: 30px; translate: 0 -50%; }
+    .lab-race-token { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; translate: -50% 0; border: 2px solid var(--ink); border-radius: 50%; transition: left 450ms ease; }
+    .lab-race-token svg { width: 16px; height: 16px; }
+    .lab-race-token.is-you { top: 0; background: var(--paper); color: var(--ink); }
+    .lab-race-token.is-ai { bottom: 0; background: var(--harty); }
+    .lab-race-ends { display: flex; justify-content: space-between; margin: -2px 0 0; color: var(--chalk-dim); font-size: 0.74rem; }
+    .lab-race p { margin: 0; color: var(--chalk-dim); font-size: 0.84rem; line-height: 1.3; }
+    .lab-race p b { color: var(--chalk); }
+    .lab-race-key { display: flex; gap: 14px; color: var(--chalk-dim); font-size: 0.8rem; }
+    .lab-race-key span { display: inline-flex; align-items: center; gap: 4px; }
+    .lab-race-key i { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+    .lab-race-key i.is-ai { background: var(--harty); }
     .lab-paw { position: absolute; z-index: 2; display: grid; place-items: center; pointer-events: none; color: var(--ink); }
     .lab-paw svg { width: 34%; height: 34%; }
     .lab-board.is-shake { animation: lab-shake 420ms ease 260ms; }
@@ -9660,10 +9685,86 @@
     const labSide = document.querySelector("#lab-side");
     const labBox = document.querySelector("#lab");
 
+    // Harty's own run beside yours (KP 2026-12-11: "show at the same time how harty beats the game (without
+    // revealing the best route)"): he plays the same level with his best moves, one move each time you make one.
+    // Only how far he is from the treasure shows, never where he is.
+    function labRivalRun(world) {
+      const steps = [];
+      let at = world.start;
+      let total = 0;
+      let weight = 1;
+      while (steps.length < LAB_RULES.moveLimit) {
+        const action = world.best[at];
+        const outs = world.outcomes(at, action);
+        let roll = Math.random();
+        let out = outs[outs.length - 1];
+        for (const each of outs) { if (roll < each.chance) { out = each; break; } roll -= each.chance; }
+        total += weight * out.reward;
+        weight *= DISCOUNT;
+        const kind = world.at(out.next);
+        const slipped = world.at(at) === "ice" && out.way !== action;
+        const moves = steps.length + 1;
+        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.`
+          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score: <b>${formatValue(total)}</b>.`
+          : kind === "spikes" && out.next !== at ? `Harty stepped on thorns (${formatReward(LAB_RULES.spikesReward)}).`
+          : slipped ? "Harty slipped on the ice!" : "";
+        steps.push({ cell: out.next, total, text, over: world.terminal(out.next) });
+        at = out.next;
+        if (world.terminal(at)) break;
+      }
+      return steps;
+    }
+    // How many moves each square is from the treasure, around walls and holes (for the race track).
+    function labDistances(world) {
+      if (world.distances) return world.distances;
+      const dist = {};
+      const cells = [];
+      for (let r = 0; r < world.n; r += 1) for (let c = 0; c < world.n; c += 1) cells.push(`${r},${c}`);
+      const queue = cells.filter((cell) => world.at(cell) === "treasure");
+      for (const cell of queue) dist[cell] = 0;
+      for (let i = 0; i < queue.length; i += 1) {
+        for (const cell of world.states) {
+          if (dist[cell] !== undefined) continue;
+          if (ACTIONS.some((action) => world.next(cell, action) === queue[i])) { dist[cell] = dist[queue[i]] + 1; queue.push(cell); }
+        }
+      }
+      world.distances = dist;
+      return dist;
+    }
+    // Where a square sits on the race track: 0 at the start's distance (or further), 1 at the treasure.
+    function labRaceSpot(world, cell) {
+      const dist = labDistances(world);
+      if (world.at(cell) === "treasure") return 1;
+      if (world.at(cell) === "hole" || dist[cell] === undefined) return null;
+      return Math.max(0, Math.min(1, 1 - dist[cell] / Math.max(1, dist[world.start])));
+    }
+    function labRaceHtml(world) {
+      const step = lab.rivalAt > 0 ? lab.rival[lab.rivalAt - 1] : null;
+      const aiCell = step?.cell ?? world.start;
+      const you = labRaceSpot(world, lab.at) ?? lab.raceShown.you;
+      const ai = labRaceSpot(world, aiCell) ?? lab.raceShown.ai;
+      const from = lab.raceShown;
+      lab.raceShown = { you, ai };
+      lab.raceTo = { you, ai };
+      const left = (spot) => `left: ${(spot * 100).toFixed(1)}%`;
+      const line = step?.over ? step.text
+        : lab.rivalAt === 0 ? "He moves when you move. Who gets closer to the treasure?"
+        : `Harty's move ${lab.rivalAt}. ${step.text || "He is on his way."}`;
+      return `<section class="lab-race" aria-label="The race against Harty"><h3>Race: you vs Harty (AI)</h3>` +
+        `<div class="lab-race-track" aria-hidden="true">` +
+          `<span class="lab-race-token is-you" data-race="you" style="${left(from.you)}"><svg viewBox="0 0 24 24"><use href="#fx-paw"></use></svg></span>` +
+          `<span class="lab-race-token is-ai" data-race="ai" style="${left(from.ai)}"><svg viewBox="0 0 16 16"><use href="#harty-pixel"></use></svg></span>` +
+          `<svg class="lab-race-goal" viewBox="0 0 100 100"><use href="#piece-treasure"></use></svg></div>` +
+        `<div class="lab-race-ends" aria-hidden="true"><span>Start</span><span>Treasure</span></div>` +
+        `<div class="lab-race-key"><span><i></i>You (on top)</span><span><i class="is-ai"></i>Harty (below)</span></div>` +
+        `<p aria-live="polite">${line}</p></section>`;
+    }
+
     function labStart(level = lab.level) {
       const world = labWorld(level);
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
+        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       renderLab();
     }
@@ -9733,6 +9834,7 @@
       if (kind === "spikes" && out.next !== here) lab.spikesHit += 1;
       if (world.terminal(out.next)) lab.over = kind;
       else if (lab.moves >= LAB_RULES.moveLimit) lab.over = "time";
+      lab.rivalAt = lab.over ? lab.rival.length : Math.min(lab.rival.length, lab.rivalAt + 1);
       // Beating a level (KP 2026-12-10: "the challenge of the game should be to beat the AI model in the game
       // score, and that we should find the most optimal route, not just beat the maze"): the treasure with Harty's
       // score, or with exactly his moves all the way (then only the ice's luck kept you below his average).
@@ -10260,7 +10362,9 @@
         lab.effect = "";
         cells += `<span class="lab-harty is-tour" style="${place(world.start)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
       } else {
-        const hop = lab.effect === "" && lab.from !== null && lab.from !== lab.at ? " is-hop" : "";
+        const walked = lab.from !== null && lab.from !== lab.at;
+        const hop = lab.effect === "" && walked ? ` is-hop${lab.face === "left" || lab.face === "right" ? " is-side" : ""}${lab.face === "left" ? " is-left" : ""}` : "";
+        if (walked) cells += `<span class="lab-dust" style="${place(lab.from)}"><i></i></span>`;
         cells += `<span class="lab-harty ${lab.effect}${hop}" style="${place(lab.from ?? lab.at)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${lab.face && lab.effect !== "is-win" ? `harty-${lab.face}` : "piece-harty"}"></use></svg></span>`;
       }
       // Paw prints on the squares Harty has walked through, the newest the darkest.
@@ -10342,10 +10446,18 @@
         : `<div class="pad-box"><span class="pad-label">Move Harty</span><div id="lab-pad" class="pad" role="group" aria-label="Move Harty"></div>` +
           // Retry right under the arrows (KP 2026-12-11: "a retry button ... so that the player can immediately retry").
           `<button type="button" class="lab-retry" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd>R</kbd></button></div>` +
+          (lab.intro ? "" : labRaceHtml(world)) +
           labKeyHtml(kindsHere) +
           // When the level is over, the orange card's "How does Harty do it?" opens the same tour.
           (lab.over ? "" : `<button type="button" class="lesson-tool lab-peek" data-tour="start">${icon("#icon-flag")}How Harty sees it</button>`);
       if (!harty) makePad(labSide.querySelector("#lab-pad"));
+      // The race tokens slide from where they were.
+      if (!harty && lab.raceTo) {
+        const to = lab.raceTo;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          for (const token of labSide.querySelectorAll(".lab-race-token")) token.style.left = `${(to[token.dataset.race] * 100).toFixed(1)}%`;
+        }));
+      }
       if (harty && (lab.tour === 1 || lab.tour === 2)) labTries(world);
       document.querySelector("#home-lab-stars").textContent = "★".repeat(lab.stars.filter(Boolean).length);
     }
