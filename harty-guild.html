@@ -41,6 +41,7 @@
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--text); font-family: var(--font-body); font-size: 17px; line-height: 1.4; }
     body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     svg.sprites { position: absolute; width: 0; height: 0; overflow: hidden; }
+    [hidden] { display: none !important; }
 
     /* Everything is drawn for 1280 x 800 and scaled to fit the window (no scrolling on any screen). */
     #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 800px; transform-origin: 50% 50%; }
@@ -81,10 +82,10 @@
     .note { font-size: 15px; color: var(--dim); margin: 0; }
     .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(246, 244, 239, 0.82); z-index: 20; }
     .overlay.on { display: flex; }
-    .overlay .panel { width: 760px; max-height: 760px; padding: 24px 30px 26px; }
+    .overlay .panel { width: 760px; max-height: 770px; padding: 20px 28px 22px; }
     .overlay .panel.wide { width: 1120px; }
     .overlay h2 { margin: 0 0 6px; font-size: 34px; }
-    .overlay .row { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 18px; }
+    .overlay .row { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 14px; }
     .rules { margin: 10px 0 4px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 19px; }
     .rules li { display: flex; gap: 12px; align-items: flex-start; }
     .rules .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--font-display); font-weight: 800; display: grid; place-items: center; font-size: 16px; }
@@ -152,24 +153,54 @@
     .rule-line { margin-top: 12px; font-size: 16px; background: var(--wash); border-radius: 12px; padding: 8px 12px; }
 
     /* results */
-    .score-row { display: flex; gap: 14px; margin: 12px 0 14px; }
+    .score-row { display: flex; gap: 14px; margin: 10px 0 10px; }
     .score { flex: 1; border-radius: 14px; padding: 8px 14px; background: var(--wash); }
-    .score .big { font-size: 38px; }
+    .score .big { font-size: 34px; }
     .score.win { background: #e7eefb; }
     .results { width: 100%; border-collapse: collapse; font-size: 16px; }
     .results th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--dim); padding: 4px 8px; border-bottom: 2px solid var(--rule); }
-    .results td { padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .results td { padding: 3px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
     .results td.name { font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .results td.name svg { width: 30px; height: 30px; }
     .rate { display: flex; align-items: center; gap: 8px; }
     .rate .meter { width: 120px; height: 12px; border-radius: 6px; background: var(--wash); overflow: hidden; border: 1.5px solid var(--rule); }
     .rate .meter i { display: block; height: 100%; }
     .best-tag { font-size: 12px; font-weight: 800; color: #fff; background: var(--good); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
-    .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 14px; }
-    .lessons { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16.5px; }
+    .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 10px; }
+    .lessons { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 16px; line-height: 1.35; }
     .words { background: #e7eefb; border-radius: 14px; padding: 10px 14px; font-size: 15.5px; }
     .words h3 { margin: 0 0 4px; font-size: 18px; }
     .words p { margin: 3px 0; }
+
+    /* ----- Deep Dive ----- */
+    .dv-body { display: grid; grid-template-columns: 292px 1fr 318px; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
+    .shaft { display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #3b3140; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); }
+    .floor { flex: 1; display: grid; grid-template-columns: 96px 74px 1fr 64px; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: #7a6250; color: #fff8ec; border: 2.5px solid #2a2230; font-size: 15px; position: relative; }
+    .floor:nth-child(odd) { background: #6d5646; }
+    .floor.surface { background: #a9d8ef; color: var(--text); }
+    .floor .fl { font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+    .floor .loot { display: flex; align-items: center; gap: 4px; font-weight: 800; font-family: var(--font-display); font-size: 18px; }
+    .floor .loot svg { width: 20px; height: 20px; }
+    .floor .notes { display: flex; align-items: center; gap: 8px; }
+    .floor .notes .meter { flex: 0 0 110px; height: 11px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
+    .floor .notes .meter i { display: block; height: 100%; }
+    .floor .you { justify-self: end; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); display: none; place-items: center; font-family: var(--font-display); font-weight: 800; color: var(--ink); font-size: 13px; }
+    .floor.here { outline: 4px solid var(--gold); outline-offset: -2px; }
+    .floor.here .you { display: grid; }
+    .floor.caved { animation: shake 0.45s; background: #4a2b2b; }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .dv-act { display: flex; flex-direction: column; gap: 14px; }
+    .dv-act .btn { width: 100%; }
+    .dv-act .btn.alt { background: var(--card); color: var(--act-dark); border-color: var(--act-dark); box-shadow: 0 4px 0 var(--act-dark); }
+    .msg { font-size: 17px; min-height: 52px; }
+    .msg.bad { color: var(--bad); font-weight: 700; }
+    .msg.good { color: var(--good); font-weight: 700; }
+    .dive-log { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .dive-log span { font-size: 13px; font-weight: 800; padding: 2px 8px; border-radius: 8px; background: var(--wash); }
+    .dive-log span.lost { background: #f6d9d5; color: var(--bad); }
+    .worth { display: flex; align-items: center; gap: 6px; }
+    .worth .meter { width: 110px; height: 11px; border-radius: 6px; background: var(--wash); border: 1.5px solid var(--rule); overflow: hidden; }
+    .worth .meter i { display: block; height: 100%; background: var(--good); }
   </style>
 </head>
 <body>
@@ -357,6 +388,63 @@
       <div class="overlay" id="lh-end">
         <div class="panel wide" id="lh-end-card"></div>
       </div>
+    </section>
+
+    <!-- ================= TRIAL 2: DEEP DIVE (small try-out) ================= -->
+    <section id="dive" class="screen" aria-label="Deep Dive">
+      <header class="top">
+        <button class="btn quiet" type="button" data-go="hub"><svg><use href="#icon-home"/></svg>Guild</button>
+        <h1>Deep Dive</h1>
+        <span class="chip" id="dv-chip"></span>
+        <span class="spacer"></span>
+        <button class="btn quiet sound-btn" type="button"><svg><use href="#icon-sound"/></svg><span>Sound</span></button>
+      </header>
+      <div class="dv-body">
+        <aside class="lh-side">
+          <div class="panel">
+            <div class="label">Banked (safe)</div>
+            <div class="big"><svg><use href="#coin"/></svg><span id="dv-bank">0</span></div>
+            <div class="label" style="margin-top:10px">Dives left: <b id="dv-left">8</b></div>
+            <div class="dive-log" id="dv-log"></div>
+          </div>
+          <div class="panel">
+            <div class="harty">
+              <svg class="face" viewBox="0 0 145 220" aria-hidden="true"><use href="#harty-picture"/></svg>
+              <div>
+                <div class="label">Harty banked</div>
+                <div class="big"><svg><use href="#coin"/></svg><span id="dv-harty">0</span></div>
+              </div>
+            </div>
+            <div class="bubble" id="dv-say" style="margin-top:10px">…</div>
+          </div>
+          <p class="note"><b>Same luck for both.</b> In each dive, a floor caves in for both of you or for neither.</p>
+        </aside>
+        <div class="shaft" id="dv-shaft"></div>
+        <div class="dv-act">
+          <div class="panel">
+            <div class="label">Your bag (not safe yet)</div>
+            <div class="big"><svg><use href="#coin"/></svg><span id="dv-bag">0</span></div>
+            <p class="msg" id="dv-msg"></p>
+          </div>
+          <button class="btn go big" type="button" id="dv-dig">Dig deeper</button>
+          <button class="btn big alt" type="button" id="dv-out">Climb out</button>
+          <button class="btn go big" type="button" id="dv-next" hidden>Next dive</button>
+          <p class="note">Keys: <b>↓</b> dig, <b>↑</b> climb out, <b>Enter</b> next dive.</p>
+        </div>
+      </div>
+
+      <div class="overlay" id="dv-start">
+        <div class="panel">
+          <h2>Deep Dive</h2>
+          <ul class="rules">
+            <li><span class="n">1</span><span>Dig down floor by floor. Every floor adds loot to your bag.</span></li>
+            <li><span class="n">2</span><span>Any floor can cave in: then you lose the bag. Deeper floors are riskier, but how risky is secret.</span></li>
+            <li><span class="n">3</span><span>Climb out to bank your bag. 8 dives; Harty dives too. Most banked wins.</span></li>
+          </ul>
+          <div class="row"><button class="btn go big" type="button" id="dv-go">Start diving</button></div>
+        </div>
+      </div>
+      <div class="overlay" id="dv-end"><div class="panel wide" id="dv-end-card"></div></div>
     </section>
 
     <!--MORE-TRIALS-->
@@ -860,6 +948,232 @@
       $("#lh-again").addEventListener("click", () => { sfx("click"); lootOpen(); });
       $("#lh-next")?.addEventListener("click", () => { lh.rival += 1; sfx("click"); lootOpen(); });
       ($("#lh-next") || $("#lh-again")).focus();
+    }
+
+    // ======================================================================
+    // TRIAL 2: DEEP DIVE (small try-out): delayed reward, discount, the value of a state.
+    // Floors 1..7 add loot to your bag; digging to floor f caves in with a secret chance c[f] (re-rolled
+    // every dungeon, rising with depth). Loot only counts once you climb out (the reward comes at the end).
+    // Same luck: in dive d, floor f caves in for both of you or for neither.
+    // Harty learns by Monte Carlo: for each floor, the average he finally banked after choosing to dig there.
+    // He starts from a guess taken from past dungeons (DV_PRIOR, worth 2 dives), because learning from 8 dives
+    // alone is far too slow: simulated over 20,000 dungeons (scratchpad dive-sim.mjs), learners starting from
+    // nothing banked 8-13 coins while "always climb out at floor 3" banked 19 and the best plan 19.9. With the
+    // guess, Harty banks about 19 and still adjusts to a safer or riskier dungeon.
+    // ======================================================================
+    const DV_FLOORS = 7, DV_DIVES = 8;
+    const DV_LOOT = [0, 1, 1, 2, 2, 3, 3, 4];               // loot found on floor f (floor 0 = the camp on top)
+    const DV_BAG = DV_LOOT.reduce((list, l, i) => (list.push((list[i - 1] || 0) + l), list), []);   // bag on floor f
+    const dv = { playing: false };
+    OPENERS.dive = diveOpen;
+    // A dungeon's secret cave-in chances: low at the top, rising with depth, different every dungeon.
+    function diveRisks(r) {
+      const a = 0.02 + r() * 0.08, b = 0.06 + r() * 0.07;
+      return DV_LOOT.map((_, f) => (f === 0 ? 0 : Math.max(0.02, Math.min(0.85, a + b * (f - 1) + (r() - 0.5) * 0.06))));
+    }
+    // The true worth of standing on floor f with its bag, playing well from there, worked backwards from the
+    // bottom: climb out (the bag) or dig (survive the next floor, then its worth). This is the Bellman idea.
+    function diveWorth(c) {
+      const V = DV_LOOT.map(() => 0);
+      V[DV_FLOORS] = DV_BAG[DV_FLOORS];
+      for (let f = DV_FLOORS - 1; f >= 0; f -= 1) V[f] = Math.max(DV_BAG[f], (1 - c[f + 1]) * V[f + 1]);
+      return V;
+    }
+    // Harty's starting guess: what digging from each floor was worth, averaged over 3000 past dungeons.
+    const DV_PRIOR = (() => {
+      const r = seeded(20261211), guess = DV_LOOT.map(() => 0);
+      for (let i = 0; i < 3000; i += 1) {
+        const c = diveRisks(r), V = diveWorth(c);
+        for (let f = 0; f < DV_FLOORS; f += 1) guess[f] += (1 - c[f + 1]) * V[f + 1] / 3000;
+      }
+      return guess;
+    })();
+    const DV_PRIOR_WEIGHT = 2;          // the guess counts like 2 dives of experience
+
+    function diveNew() {
+      dv.seed = newSeed();
+      const r = seeded(dv.seed);
+      dv.c = diveRisks(r);
+      dv.u = Array.from({ length: DV_DIVES }, () => DV_LOOT.map(() => r()));
+      dv.d = 0; dv.f = 0; dv.bank = 0; dv.log = [];
+      dv.reached = DV_LOOT.map(() => 0); dv.caved = DV_LOOT.map(() => 0);
+      dv.h = { bank: 0, sum: DV_PRIOR.map((g) => g * DV_PRIOR_WEIGHT), n: DV_LOOT.map(() => DV_PRIOR_WEIGHT), log: [] };
+      dv.over = false; dv.between = false; dv.playing = false;
+      dv.V = diveWorth(dv.c);
+      dv.bestStop = DV_LOOT.findIndex((_, f) => f === DV_FLOORS || DV_BAG[f] >= (1 - dv.c[f + 1]) * dv.V[f + 1]);
+    }
+    function diveOpen() {
+      diveNew();
+      renderDive();
+      $("#dv-end").classList.remove("on");
+      $("#dv-start").classList.add("on");
+      $("#dv-go").focus();
+    }
+    $("#dv-go").addEventListener("click", () => {
+      $("#dv-start").classList.remove("on");
+      dv.playing = true;
+      sfx("click");
+      $("#dv-say").textContent = "I've dived in dungeons like this before, so I start with a guess for each floor. Then I fix it with what happens here.";
+      diveMessage("Dive 1. Dig, or climb out?", "");
+      renderDive();
+      $("#dv-dig").focus();
+    });
+    function diveMessage(text, kind) { const m = $("#dv-msg"); m.textContent = text; m.className = "msg " + kind; }
+
+    // Harty plays the same dive by his rule: dig if, on average, digging from this floor has ended with more
+    // than his bag now (his guess from past dungeons, corrected by every dive here).
+    function hartyDive(d) {
+      const h = dv.h, chose = [];
+      let f = 0;
+      while (f < DV_FLOORS) {
+        if (h.sum[f] / h.n[f] <= DV_BAG[f]) break;
+        chose.push(f);
+        if (dv.u[d][f + 1] < dv.c[f + 1]) { f = -1; break; }   // cave-in
+        f += 1;
+      }
+      const banked = f < 0 ? 0 : DV_BAG[f];
+      chose.forEach((g) => { h.sum[g] += banked; h.n[g] += 1; });   // Monte Carlo: average what happened
+      h.bank += banked;
+      h.log.push(f < 0 ? -1 : f);
+      return { banked, caved: f < 0, depth: f < 0 ? chose.length : f };
+    }
+
+    function renderDive() {
+      $("#dv-chip").innerHTML = `Dive <b>${Math.min(dv.d + 1, DV_DIVES)}</b> of ${DV_DIVES}`;
+      $("#dv-bank").textContent = dv.bank;
+      $("#dv-harty").textContent = dv.h.bank;
+      $("#dv-left").textContent = DV_DIVES - dv.d - (dv.between ? 1 : 0);
+      $("#dv-bag").textContent = dv.between ? 0 : DV_BAG[dv.f];
+      $("#dv-log").innerHTML = dv.log.map((x) => `<span class="${x < 0 ? "lost" : ""}">${x < 0 ? "lost" : "+" + x}</span>`).join("");
+      $("#dv-shaft").innerHTML = DV_LOOT.map((loot, f) => {
+        const tries = dv.reached[f] + dv.caved[f];
+        const notes = f === 0 ? "The camp: safe"
+          : tries ? `<span class="meter"><i style="width:${pct(dv.reached[f] / tries)};background:${valueColor(dv.reached[f] / tries)}"></i></span>made it ${dv.reached[f]} of ${tries}`
+          : "Never dug here";
+        return `<div class="floor${f === 0 ? " surface" : ""}${f === dv.f && !dv.between ? " here" : ""}" data-floor="${f}">
+          <span class="fl">${f === 0 ? "Camp" : "Floor " + f}</span>
+          <span class="loot">${f ? `+${loot}${svgUse("coin")}` : ""}</span>
+          <span class="notes">${notes}</span>
+          <span class="you">YOU</span>
+        </div>`;
+      }).join("");
+      const canAct = dv.playing && !dv.between && !dv.over;
+      $("#dv-dig").hidden = $("#dv-out").hidden = !canAct && dv.between;
+      $("#dv-dig").disabled = !canAct || dv.f >= DV_FLOORS;
+      $("#dv-out").disabled = !canAct;
+      $("#dv-dig").textContent = dv.f >= DV_FLOORS ? "The bottom!" : `Dig to floor ${dv.f + 1} (+${DV_LOOT[dv.f + 1]})`;
+      $("#dv-out").textContent = `Climb out: bank ${DV_BAG[dv.f]}`;
+      $("#dv-next").hidden = !dv.between;
+    }
+
+    function diveDig() {
+      if (!dv.playing || dv.between || dv.f >= DV_FLOORS) return;
+      const next = dv.f + 1;
+      if (dv.u[dv.d][next] < dv.c[next]) {
+        dv.caved[next] += 1;
+        sfx("cave");
+        diveMessage(`Cave-in on floor ${next}! You lost your bag of ${DV_BAG[dv.f]}.`, "bad");
+        dv.log.push(-1);
+        diveFinish();
+        const row = $(`.floor[data-floor="${next}"]`);
+        row?.classList.add("caved");
+        return;
+      }
+      dv.f = next;
+      dv.reached[next] += 1;
+      sfx("coin");
+      diveMessage(`Floor ${next}: +${DV_LOOT[next]} loot. Your bag: ${DV_BAG[next]}.`, "");
+      renderDive();
+    }
+    function diveOut() {
+      if (!dv.playing || dv.between) return;
+      dv.bank += DV_BAG[dv.f];
+      dv.log.push(DV_BAG[dv.f]);
+      sfx("bank");
+      diveMessage(`You climbed out from floor ${dv.f} and banked ${DV_BAG[dv.f]}.`, "good");
+      diveFinish();
+    }
+    function diveFinish() {
+      const h = hartyDive(dv.d);
+      $("#dv-say").textContent = h.caved ? `Oof, a cave-in on my dive. I lost my bag.` : h.banked ? `I climbed out from floor ${h.depth} and banked ${h.banked}.` : "I stayed at the camp this time.";
+      dv.between = true;
+      if (dv.d + 1 >= DV_DIVES) {
+        dv.over = true; dv.playing = false;
+        renderDive();
+        setTimeout(diveEnd, 1100);
+        return;
+      }
+      renderDive();
+      $("#dv-next").focus();
+    }
+    function diveNext() {
+      if (!dv.between || dv.over) return;
+      dv.d += 1; dv.f = 0; dv.between = false;
+      sfx("click");
+      diveMessage(`Dive ${dv.d + 1}. Dig, or climb out?`, "");
+      renderDive();
+      $("#dv-dig").focus();
+    }
+    $("#dv-dig").addEventListener("click", diveDig);
+    $("#dv-out").addEventListener("click", diveOut);
+    $("#dv-next").addEventListener("click", diveNext);
+    document.addEventListener("keydown", (event) => {
+      if (current !== "dive" || $("#dv-start").classList.contains("on") || dv.over) return;
+      if (event.code === "ArrowDown") { event.preventDefault(); diveDig(); }
+      if (event.code === "ArrowUp") { event.preventDefault(); diveOut(); }
+      if (event.code === "Enter" && dv.between) { event.preventDefault(); diveNext(); }
+    });
+
+    function diveEnd() {
+      const won = dv.bank > dv.h.bank, draw = dv.bank === dv.h.bank;
+      save.dive.runs += 1; if (won) save.dive.wins += 1; store();
+      sfx(won ? "win" : draw ? "click" : "lose");
+      const perDive = dv.V[0];
+      const yourStops = dv.log.filter((x) => x >= 0).length;
+      const hartyWorth = (f) => (f < DV_FLOORS ? Math.max(DV_BAG[f], dv.h.sum[f] / dv.h.n[f]) : DV_BAG[f]);
+      const top = Math.max(...dv.V, 1);
+      const rows = DV_LOOT.map((_, f) => f === 0 ? "" : `
+        <tr>
+          <td class="name">Floor ${f}${f === dv.bestStop ? '<span class="best-tag">CLIMB OUT HERE</span>' : ""}</td>
+          <td><div class="rate"><div class="meter"><i style="width:${pct(dv.c[f])};background:${valueColor(1 - dv.c[f] * 1.6)}"></i></div>${pct(dv.c[f])}</div></td>
+          <td>${DV_BAG[f]}</td>
+          <td><div class="worth"><div class="meter"><i style="width:${pct(dv.V[f] / top)}"></i></div>${dv.V[f].toFixed(1)}</div></td>
+          <td><div class="worth"><div class="meter"><i style="width:${pct(Math.min(1, hartyWorth(f) / top))};background:#8f7cc4"></i></div>${hartyWorth(f).toFixed(1)}</div></td>
+        </tr>`).join("");
+      $("#dv-end-card").innerHTML = `
+        <div class="harty">${hartySvg()}<div style="flex:1">
+          <h2>${won ? "You out-dived Harty!" : draw ? "A draw!" : "Harty wins this dungeon"}</h2>
+          <div class="bubble">I started with a guess from other dungeons, then corrected it by averaging how my dives here ended. No map, no formula: just what happened. RL calls learning from whole tries <b>Monte Carlo</b>.</div>
+        </div></div>
+        <div class="score-row">
+          <div class="score${won ? " win" : ""}"><div class="label">You banked</div><div class="big">${svgUse("coin")}${dv.bank}</div></div>
+          <div class="score${!won && !draw ? " win" : ""}"><div class="label">Harty banked</div><div class="big">${svgUse("coin")}${dv.h.bank}</div></div>
+          <div class="score"><div class="label">Best plan, on average</div><div class="big">${svgUse("coin")}${(perDive * DV_DIVES).toFixed(0)}</div></div>
+        </div>
+        <table class="results">
+          <thead><tr><th>Floor</th><th>Cave-in chance (secret until now)</th><th>Bag there</th><th>Worth of being here</th><th>Harty's guess</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="two-col">
+          <div><div class="label">What happened</div><ul class="lessons">
+            <li>The best plan here: dig to <b>floor ${dv.bestStop}</b>, then climb out. You banked ${yourStops} of ${DV_DIVES} dives.</li>
+            <li>Loot only counted once you climbed out. RL calls this a <b>delayed reward</b>: the score arrives at the end, not at each step.</li>
+            <li>Loot further down was worth less than loot in your bag, because you might not get there. Each floor down, future loot is multiplied by your chance of surviving: that's <b>discounting</b>.</li>
+          </ul></div>
+          <div class="words">
+            <h3>The RL words</h3>
+            <p><b>State:</b> where you are (which floor, what's in the bag).</p>
+            <p><b>Value of a state:</b> the loot you can expect from there on, if you play well ("Worth of being here").</p>
+            <p><b>Return:</b> what you finally bank from a dive.</p>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn go big" type="button" id="dv-again">New dungeon</button>
+          <button class="btn" type="button" data-go="hub">Guild</button>
+        </div>`;
+      $("#dv-end").classList.add("on");
+      $("#dv-again").addEventListener("click", () => { sfx("click"); diveOpen(); });
+      $("#dv-again").focus();
     }
 
     // ======================================================================
