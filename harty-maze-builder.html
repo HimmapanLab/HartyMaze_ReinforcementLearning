@@ -193,6 +193,9 @@
     .lab-word.is-wide { grid-column: 1 / -1; }
     .lab-word strong { display: block; color: #0f6b6b; font: 900 0.98rem/1.1 var(--font-display); }      /* same in both palettes: the tile is always white */
     .lab-word > svg, .lab-word-pic { flex: none; width: 30px; height: 30px; }
+    .lab-learn-race { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 7px 10px; border: 3px solid #1d1a3b; border-radius: 12px; background: #fff; color: #1d1a3b; font: 700 0.86rem/1.25 var(--font-body); }
+    .lab-learn-race strong { color: #0f6b6b; font: 900 0.98rem var(--font-display); }
+    .lab-learn-race > svg { flex: none; width: 30px; height: 30px; }
     .lab-word-pic { display: grid; place-items: center; border-radius: 7px; }
     .lab-word-pic.is-reward { gap: 2px; font: 900 0.62rem/1 var(--font-body); }
     .lab-word-pic.is-reward i { padding: 1px 3px; border-radius: 5px; background: #2f6bb5; color: #fff; font-style: normal; }
@@ -10951,7 +10954,7 @@
             ? `He found <i>a</i> way. Is it the best? If he only follows his arrows, he'll never know. He must <b>explore</b>: try moves he doesn't trust yet. Press <b>Let him explore</b>, and watch the graph.`
             : `In every square, the arrow points to his best-looking move. Together the arrows are his plan. Press <b>Keep trying</b>: thousands of tries, in seconds, until they lead to the treasure. Watch his plan's score on the right.` },
       { title: "The words for it",
-        say: "Nobody showed me the way. I learned it all from rewards!",
+        say: "Nobody showed me the way: I learned it from rewards. Now race me!",
         // Pictures, not a paragraph (KP: "less text, more pictures"): each word next to what it was on screen.
         text: () => `You just watched <b>reinforcement learning</b>:` +
           `<span class="lab-words">` +
@@ -10960,7 +10963,10 @@
             `<span class="lab-word"><span class="lab-word-pic is-value" style="background: linear-gradient(90deg, ${valueColor(-1)}, ${valueColor(0)}, ${valueColor(1)})"></span><span><strong>Value</strong>a square's worth: the colors</span></span>` +
             `<span class="lab-word"><span class="lab-word-pic is-policy">${labArrow("right")}</span><span><strong>Policy</strong>his plan: the arrows</span></span>` +
             `<span class="lab-word is-wide"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#dice-art"></use></svg><span><strong>Explore</strong>try something new, to find a better way</span></span>` +
-          `</span>The same idea taught computers to beat the best players at Go.` }
+          `</span>The same idea taught computers to beat the best players at Go.` +
+          // The way out (round 3): race the Harty you just watched learn, on this maze, in the Lab game.
+          `<span class="lab-learn-race"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span><strong>Your turn!</strong> ` +
+            `Race ${lab.learn?.bestYet ? "the Harty you just trained" : "Harty, fully trained,"} on this maze. He scores ${formatValue(labWorld(lab.level).values[labWorld(lab.level).start])}. Can you?</span></span>` }
     ];
     // The "Try, try again" batch: 200 tries on an 8 x 8 maze, 100 on the smaller ones. On the big maze 100 tries
     // found the treasure a median 5 times (none in 3 of 30 runs) and left ~5 squares blue; 200 tries: 58 finds and
@@ -11313,8 +11319,13 @@
         hartyVoice(LAB_LEARN[learn.step].say);
         if (learn.step === LAB_LEARN.length - 1) labLearnWords(600);
       } else if (act === "over") labLearnStart(lab.level);
-      else if (act === "play") labPlayFresh();
-      else if (act === "course") {
+      else if (act === "play") {
+        // Into the Lab game on this maze (How to play first); Harty says he is the one you just watched.
+        const trained = learn.bestYet;
+        labPlayFresh();
+        lab.talk = trained ? "I'm the Harty you just trained. I know this maze now. Race me!" : "I've learned this maze. Race me!";
+        renderLab();
+      } else if (act === "course") {
         // The next step down the ladder: the full course (in the booth, the Home with all chapters).
         goHome();
         if (booth) {
@@ -11383,7 +11394,7 @@
         button("once", "#icon-run", "Try once"),
         button("many", "#icon-run", learn.batches ? `${labLearnBatch()} more tries` : `${labLearnBatch()} tries`) + (learn.batches ? button("next", "#icon-run", "Next") : ""),
         learn.way ? (learn.bestYet ? "" : button("more", "#icon-dice", "Let him explore")) + button("next", "#icon-run", "Next") : button("until", "#icon-run", "Keep trying"),
-        button("play", "#chapter-1", "Play it yourself") + button("course", "#icon-learn", "The full course")
+        button("play", "#icon-run", "Race him") + button("course", "#icon-learn", "The full course")
       ][learn.step];
       labPanel.innerHTML =
         `<h2 class="lesson-title">Watch Harty learn</h2>` +
