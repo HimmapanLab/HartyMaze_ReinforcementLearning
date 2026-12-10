@@ -3309,6 +3309,18 @@
 
     // ----- The screen -----
     OPENERS.trainer = trainerOpen;
+    // The hub's card for the Trainer, if the hub offers this hook (HUB.<id>; without it this does nothing): Harty the
+    // trainee (jumping for joy once every star is won), one trophy per puzzle solved, and the stars so far.
+    try {
+      const solved = () => TR_PUZZLES.filter((P) => save.trainer.best[P.id]).length;
+      HUB.trainer = {
+        art: () => hartyActor("trainee").replace('class="actor p-trainee"', `class="actor p-trainee${trTotalStars() === TR_PUZZLES.length * 3 ? " mood-proud" : ""}"`),
+        trophies: () => [solved(), TR_PUZZLES.length],
+        progress: () => (solved() ? `Stars: <b>${trTotalStars()}</b> of ${TR_PUZZLES.length * 3}` : "Not played yet")
+      };
+    } catch {
+      // No hub hooks in this version of the game.
+    }
     function trainerOpen() {
       trStop();
       tr.view = "train";
