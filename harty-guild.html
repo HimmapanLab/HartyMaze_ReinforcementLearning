@@ -1171,6 +1171,59 @@
       }
     }
     // ----------------------------------------------------------------------
+    // Harty's voices: a few chip "words" for each personality (made from tones and noise, no recordings).
+    // hartyVoice(key, mood) plays one; mood is "got" (he scored), "miss" (he missed) or "win" (he won the run).
+    // addVoices(key, { got, miss, win }) registers them as SFX_MORE["voice-<key>-<mood>"] with their SFX_RANK,
+    // so a trial with its own Harty can give him a voice from its own section.
+    // ----------------------------------------------------------------------
+    function addVoices(key, moods) {
+      for (const [mood, play] of Object.entries(moods)) {
+        SFX_MORE[`voice-${key}-${mood}`] = play;
+        SFX_RANK[`voice-${key}-${mood}`] = mood === "win" ? 2 : 1;    // your own coin or miss still cuts him off
+      }
+    }
+    function hartyVoice(key, mood) {
+      if (SFX_MORE[`voice-${key}-${mood}`]) sfx(`voice-${key}-${mood}`);
+    }
+    // A nasal little laugh, one "heh" after another, each a bit lower.
+    const hehs = ({ chip, crunch }, count, at = 0) => {
+      for (let i = 0; i < count; i += 1) {
+        const f = 1 - i * 0.06, t = at + i * 0.15;
+        crunch(t, 0.05, 0.03, 2500);
+        chip([440 * f, 392 * f, 349 * f], t, 0.024, 0.045);
+      }
+    };
+    // A propeller: the pitch flicks up and down very fast.
+    const whirr = ({ chip }, count, at = 0) => chip(Array.from({ length: count }, (_, i) => (i % 2 ? 880 : 1175)), at, 0.018, 0.018);
+    // Greedy, the tycoon: "heh heh", a grumpy "bah!", and a laugh with a till's ka-ching when he wins.
+    addVoices("greedy", {
+      got: (s) => hehs(s, 2),
+      miss: ({ chip, crunch }) => { chip([175, 165, 156, 147], 0, 0.045, 0.05); crunch(0, 0.12, 0.025, 500); },
+      win: (s) => { hehs(s, 3); s.chip([1319, 1760, 2349, 2637], 0.48, 0.045, 0.03); s.chip([2637], 0.66, 0.25, 0.02, "triangle"); }
+    });
+    // Curious, the goofball: his propeller whirrs, then "ooh!"; a puzzled "huh?"; and a long "wheee!" when he wins.
+    addVoices("curious", {
+      got: (s) => { whirr(s, 6); s.slide(330, 660, 6, 0.1, 0.025, 0.04, "triangle"); s.chip([660, 620, 587], 0.25, 0.05, 0.035, "triangle"); },
+      miss: (s) => { s.slide(294, 440, 6, 0, 0.03, 0.04, "triangle"); s.chip([440, 466, 440], 0.18, 0.03, 0.03, "triangle"); },
+      win: (s) => { whirr(s, 12); s.slide(392, 1568, 10, 0.2, 0.035, 0.04, "triangle"); s.chip([1568, 1480, 1568, 1480], 0.55, 0.05, 0.03, "triangle"); }
+    });
+    // Careful, the nervous bookkeeper: a relieved "phew", a nervous gulp, and a giddy "oh good, oh good!".
+    const phew = ({ slide, crunch }, at = 0) => { crunch(at, 0.22, 0.035, 1800); slide(784, 523, 5, at + 0.02, 0.04, 0.025, "triangle"); };
+    addVoices("careful", {
+      got: (s) => phew(s),
+      miss: ({ chip, slide }) => { slide(587, 196, 5, 0, 0.016, 0.045, "sine"); chip([147, 131], 0.1, 0.045, 0.05, "triangle"); },
+      win: (s) => { s.chip([523, 659], 0, 0.06, 0.035, "triangle"); s.chip([523, 659], 0.16, 0.06, 0.035, "triangle"); phew(s, 0.36); }
+    });
+    // Bold, the evil twin: a short "mwaha!", a growl, and the full "mwahahaha!" when he wins.
+    const mwa = ({ slide }, at = 0) => slide(150, 225, 5, at, 0.03, 0.05);
+    const ha = ({ chip, crunch }, at, pitch) => { crunch(at, 0.04, 0.03, 2200); chip([pitch, pitch * 0.9], at, 0.045, 0.05); };
+    addVoices("bold", {
+      got: (s) => { mwa(s); ha(s, 0.16, 294); },
+      miss: ({ chip, crunch }) => { chip(Array.from({ length: 10 }, (_, i) => (i % 2 ? 98 : 110)), 0, 0.022, 0.05, "sawtooth"); crunch(0, 0.2, 0.02, 300); },
+      win: (s) => { mwa(s); [330, 311, 294, 262].forEach((p, i) => ha(s, 0.2 + i * 0.14, p)); s.chip([110, 104], 0.8, 0.16, 0.035, "sawtooth"); }
+    });
+
+    // ----------------------------------------------------------------------
     // Background music: short chip loops, one per screen, played by the booth game's music engine (startMusic,
     // scheduleMusic and pulseWave, copied from harty-maze-builder.html). The tunes are written here note by note
     // and copy no game's songs. Music has its own channel, quieter than the effects, and starts only after the
@@ -1950,7 +2003,7 @@
       say(reason);
       renderLoot();
       hartyAct($("#lh-stage").firstElementChild, rival.key, d, hartyGot,
-        () => { const lines = hartyGot ? rival.got : rival.miss; say(`${reason} ${lines[Math.floor(Math.random() * lines.length)]}`); });
+        () => { const lines = hartyGot ? rival.got : rival.miss; say(`${reason} ${lines[Math.floor(Math.random() * lines.length)]}`); hartyVoice(rival.key, hartyGot ? "got" : "miss"); });
       $("#lh-you").classList.remove("bump"); void $("#lh-you").offsetWidth; if (got) $("#lh-you").classList.add("bump");
       if (lh.t >= HUNTS) {
         lh.playing = false;
@@ -2026,6 +2079,7 @@
       }
       store();
       sfx(won ? "win" : draw ? "click" : "lose");
+      if (!won && !draw) setTimeout(() => hartyVoice(rival.key, "win"), 650);     // he gloats, in his own voice
       const next = won && lh.rival + 1 < RIVALS.length;
       const title = won ? `You beat ${rival.name}!` : draw ? "A draw!" : `${rival.name} wins this time`;
       const rows = GROUNDS.map((g, i) => `
