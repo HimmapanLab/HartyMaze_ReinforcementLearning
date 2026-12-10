@@ -11068,7 +11068,7 @@
           learn.way = way;
           learn.planScore = labPlanScore(world, learn);
           learn.bestYet = learn.planScore >= world.values[world.start] - 0.005;
-          learn.say = `Found it! After ${learn.tries.toLocaleString("en")} tries, my arrows lead to the treasure. My plan scores ${formatValue(learn.planScore)}.`;
+          learn.say = `Found it! After ${learn.tries.toLocaleString("en")} tries, my arrows lead to the treasure. My plan scores ${formatValue(learn.planScore)}${learn.bestYet ? ": the best possible!" : "."}`;
           sfx("star");
           labLearnWalk(world, way, token);
           labLook("harty", "His arrows now lead to the treasure. Watch him walk them!", way.length * 320 + 600);
