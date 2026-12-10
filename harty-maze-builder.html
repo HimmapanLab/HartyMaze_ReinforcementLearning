@@ -991,38 +991,31 @@
     .wall-help p { margin: 0; color: var(--chalk-dim); font-size: 0.86rem; line-height: 1.35; }
     .wall-help strong { color: var(--chalk); }
 
-    /* The two ways to build walls, as tabs in the Walls heading. */
-    .builder-tabs { display: flex; gap: 16px; }
+    /* The two ways to build walls, as a switch you can clearly tap (KP 2026-12-11: "Wall shapes should be the first
+       option ... And that being a clickable option should be an obvious ui design"): two pills in a raised frame,
+       the one in use filled orange. */
+    .builder-tabs { display: inline-flex; gap: 2px; padding: 3px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); }
     .builder-tab {
       position: relative;
-      padding: 2px 0 4px;
-      line-height: 1.2;
+      min-height: 34px;
+      padding: 4px 13px;
       border: 0;
+      border-radius: 999px;
       background: none;
-      color: var(--chalk-dim);
-      font: inherit;
+      color: var(--ink);
+      font: 800 0.88rem/1.1 var(--font-display);
+      letter-spacing: 0;
+      text-transform: none;
       cursor: pointer;
       touch-action: manipulation;
     }
-    .builder-tab[aria-pressed="true"] { color: var(--chalk); }
-    /* A short orange chalk line under the one in use. */
-    .builder-tab[aria-pressed="true"]::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--harty);
-    }
-    .builder-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-    /* The tabs are short to save room, so an invisible margin makes them big enough to tap. */
-    .builder-tab::before { content: ""; position: absolute; inset: -6px -5px; }
+    .builder-tab:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--harty) 22%, transparent); }
+    .builder-tab[aria-pressed="true"] { background: var(--harty); color: var(--ink); }
+    .builder-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     /* With LET_STUDENTS_SWITCH_BUILDER off, only the builder in use shows, as a plain heading. */
     .no-switch .builder-tab:not([aria-pressed="true"]) { display: none; }
     .no-switch .builder-tab { pointer-events: none; }
-    .no-switch .builder-tab::after { display: none; }
+    .no-switch .builder-tabs { border: 0; box-shadow: none; background: none; padding: 0; }
 
     /* Only the help for the builder in use shows. */
     .shape-palette { display: none; align-items: center; gap: 4px; min-height: 60px; }
@@ -1408,7 +1401,7 @@
     .lesson-step {
       display: grid;
       place-items: center;
-      width: 34px;
+      width: 37px;
       height: 44px;
       padding: 0;
       border: 0;
@@ -1418,18 +1411,29 @@
       cursor: pointer;
       touch-action: manipulation;
     }
+    /* Each chapter is a stage tile you can tap (KP: "more visible and obvious they are levels/stages you can switch
+       around"): a raised button, the current one yellow and bigger, done ones green with a tick, locked ones dashed. */
     .lesson-step span {
       display: grid;
       place-items: center;
-      width: 28px;
-      height: 28px;
-      border: 2.5px dashed var(--chalk-dim);
-      border-radius: 50%;
+      width: 31px;
+      height: 31px;
+      border: 2.5px solid var(--ink);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
     }
-    .lesson-step.is-now span { border: 2.5px solid var(--ink); background: var(--sun); color: var(--ink); }
+    .lesson-step:hover span { transform: translateY(-2px); }
+    .lesson-step.is-now span { background: var(--sun); transform: scale(1.12); }
+    .lesson-step.is-locked { cursor: not-allowed; }
+    .lesson-step.is-locked span { border-style: dashed; border-color: var(--chalk-dim); background: transparent; color: var(--chalk-dim); box-shadow: none; transform: none; }
+    .lesson-step.is-locked svg { width: 13px; height: 13px; }
+    .lesson-steps-label { margin: 0; color: var(--chalk-dim); font: 800 0.72rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+    .lesson-steps-label[hidden] { display: none; }
     .lesson-step span { transition: transform 200ms, border-color 200ms, color 200ms; }
     .lesson-step.is-hint span { border-color: var(--accent-text); color: var(--accent-text); transform: scale(1.2); }
-    .lesson-step.is-done span { border: 2.5px solid var(--ink); background: var(--go); color: var(--ink); }
+    .lesson-step.is-done span { background: var(--go); color: var(--ink); }
     .lesson-step:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 50%; }
 
     .lesson-step svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -2542,8 +2546,8 @@
         <h2>
           <!-- The two ways to build walls. They build the same walls, so you can switch any time. -->
           <span class="builder-tabs" role="group" aria-label="How to build walls">
-            <button class="builder-tab" type="button" data-builder="draw" aria-pressed="true">Draw walls</button>
-            <button class="builder-tab" type="button" data-builder="shapes" aria-pressed="false">Wall shapes</button>
+            <button class="builder-tab" type="button" data-builder="shapes" aria-pressed="true">Wall shapes</button>
+            <button class="builder-tab" type="button" data-builder="draw" aria-pressed="false">Connect the dots</button>
           </span>
           <span class="rule"></span>
         </h2>
@@ -2584,6 +2588,7 @@
 
       <!-- The lesson, shown instead of the shelves once a chapter is picked on Home (see THE LESSON in the script). -->
       <section class="run-panel" aria-label="Lesson">
+        <p id="lesson-steps-label" class="lesson-steps-label">Chapters · tap one to switch</p>
         <ol id="lesson-steps" class="lesson-steps" aria-label="Chapters of the lesson"></ol>
         <p id="lesson-count" class="lesson-count"></p>
         <h2 id="lesson-title" class="lesson-title"></h2>
@@ -3048,7 +3053,7 @@
     // Both build exactly the same walls, and the learning engine uses them the same way.
     // =====================================================================
 
-    const WALL_BUILDER = "draw";               // the way the page starts: "draw" or "shapes"
+    const WALL_BUILDER = "shapes";             // the way the page starts: "shapes" (first, KP 2026-12-11) or "draw"
     const LET_STUDENTS_SWITCH_BUILDER = true;  // false hides the switch, so a class only uses WALL_BUILDER
 
     // The ready-made wall shapes, drawn with the same + --- | marks as the example mazes below:
@@ -5718,7 +5723,10 @@
       button.addEventListener("click", () => {
         if (run === null) return;
         if (chapter === 0) goHome();
-        else goToChapter(chapter);
+        else if (!chapterOpen(chapter) && run.slides[run.slide].chapter !== chapter) {
+          sfx("wrong");
+          hartySays(`Chapter ${chapter} opens when you finish chapter ${chapterBefore(chapter)}.`);
+        } else goToChapter(chapter);
       });
       item.append(button);
       item.hidden = chapter === 0;      // the Home button in the top bar does this
@@ -5729,18 +5737,25 @@
     // The chapter buttons on the list of chapters.
     lessonText.addEventListener("click", (event) => {
       const link = event.target.closest(".chapter-link");
-      if (link !== null && run !== null) goToChapter(Number(link.dataset.chapter));
+      if (link === null || run === null) return;
+      const chapter = Number(link.dataset.chapter);
+      if (chapterOpen(chapter)) goToChapter(chapter);
+      else hartySays(`Chapter ${chapter} opens when you finish chapter ${chapterBefore(chapter)}.`);
     });
 
     function showLessonText(slide) {
       chapterButtons.forEach((button, chapter) => {
         const done = chapter > 0 && chapter !== slide.chapter && chaptersDone.has(chapter);
+        const locked = chapter > 0 && chapter !== slide.chapter && !chapterOpen(chapter);
         button.classList.toggle("is-now", chapter === slide.chapter);
         button.classList.toggle("is-done", done);
-        if (chapter > 0) button.firstElementChild.textContent = done ? "✓" : String(chapter);
+        button.classList.toggle("is-locked", locked);
+        button.setAttribute("aria-disabled", String(locked));
+        if (chapter > 0) button.firstElementChild.innerHTML = done ? "✓" : locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-lock"></use></svg>' : String(chapter);
         button.setAttribute("aria-current", chapter === slide.chapter ? "step" : "false");
       });
       lessonSteps.hidden = learnShort;
+      document.querySelector("#lesson-steps-label").hidden = learnShort;
       const inChapter = run.slides.filter((other) => other.chapter === slide.chapter);
       lessonCount.textContent = `Step ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
       topWhere.textContent = `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name}`;
@@ -6820,11 +6835,19 @@
       nextAction.replaceChildren();
       nextAction.classList.add("is-check");
       nextAction.hidden = false;
-      for (const [index, answer] of question.a.entries()) {
+      // The answers in a new random order each time (KP: "The quiz options are always the second answer correct").
+      const order = [...question.a.keys()];
+      for (let i = order.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      for (const [place, index] of order.entries()) {
+        const answer = question.a[index];
         const button = document.createElement("button");
         button.type = "button";
         button.className = "lesson-tool check-answer";
-        button.innerHTML = `<span class="check-letter">${"ABC"[index]}</span><span>${answer}</span>`;
+        button.dataset.answer = index;
+        button.innerHTML = `<span class="check-letter">${"ABC"[place]}</span><span>${answer}</span>`;
         button.addEventListener("click", () => {
           if (button.disabled || button.getAttribute("aria-disabled") === "true") return;
           const feedback = nextAction.querySelector(".check-feedback");
@@ -9337,6 +9360,14 @@
     function isExtra(chapter) {
       return LESSON_CHAPTERS[chapter - 1].name.startsWith("Extra");
     }
+    // A chapter opens once the one before it is done; an extra can be skipped (KP 2026-12-11: "The next chapters
+    // should be greyed before you finish the current chapter").
+    function chapterOpen(chapter) {
+      if (chapter <= 1 || chaptersDone.has(chapter) || chaptersDone.has(chapter - 1)) return true;
+      return isExtra(chapter - 1) && chaptersDone.has(chapter - 2);
+    }
+    // The chapter to finish before this one opens.
+    const chapterBefore = (chapter) => isExtra(chapter - 1) ? chapter - 2 : chapter - 1;
 
     function renderHome() {
       // The build card shows the maze as it is now: the chapters use this maze.
@@ -9363,14 +9394,19 @@
           const { name, about } = LESSON_CHAPTERS[chapter - 1];
           const done = chaptersDone.has(chapter);
           const current = chapter === next;
+          const locked = !chapterOpen(chapter);
           const row = document.createElement("button");
           row.type = "button";
-          row.className = `home-chapter${current ? " is-current" : ""}`;
-          row.innerHTML = `<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-${chapter}"></use></svg></span>` +
-            `<span class="home-chapter-text"><strong>${chapter} · ${name}</strong><small>${about}</small></span>` +
+          row.className = `home-chapter${current ? " is-current" : ""}${locked ? " is-later" : ""}`;
+          if (locked) row.setAttribute("aria-disabled", "true");
+          row.innerHTML = `<span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${locked ? "icon-lock" : `chapter-${chapter}`}"></use></svg></span>` +
+            `<span class="home-chapter-text"><strong>${chapter} · ${name}</strong><small>${locked ? `Opens when you finish chapter ${chapterBefore(chapter)}.` : about}</small></span>` +
             (done ? '<span class="home-status is-done" title="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-done"></use></svg><span class="sr-only">Done</span></span>'
               : "");
-          row.addEventListener("click", () => startChapter(chapter));
+          row.addEventListener("click", () => {
+            if (locked) sfx("wrong");
+            else startChapter(chapter);
+          });
           box.append(row);
         }
         const doodle = HOME_DOODLES[HOME_PARTS.indexOf(part)];
