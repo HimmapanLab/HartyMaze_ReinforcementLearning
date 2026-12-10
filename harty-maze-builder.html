@@ -381,6 +381,12 @@
     .pad-box { display: grid; justify-items: center; gap: 6px; padding: 10px; border: 2px dashed var(--rule); border-radius: 16px; }
     .pad-box[hidden] { display: none; }
     .pad-label { color: var(--chalk-dim); font: 800 0.8rem var(--font-display); }
+    .lab-retry { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font: 800 0.95rem var(--font-display); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+    .lab-retry svg { width: 18px; height: 18px; }
+    .lab-retry kbd { padding: 0 5px; border: 1.5px solid var(--chalk-dim); border-radius: 5px; font: 800 0.7rem var(--font-display); color: var(--chalk-dim); }
+    .lab-retry:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .lab-vs { margin: -4px 0 0; color: var(--chalk-dim); font: 600 0.88rem/1.35 var(--font-body); }
+    .lab-vs b { color: var(--accent-text); }
     .pad-box .pad { --key: 48px; }
     .side .value-legend { grid-template-columns: auto 1fr auto; grid-template-areas: "label label label" "low bar high"; margin: 0; row-gap: 4px; }
     .side #legend-label { grid-area: label; }
@@ -3014,6 +3020,12 @@
     const DARK_EXPLORE = 0.1;           // epsilon: 1 move in 10 is random, so Harty tries new ways
     const DARK_BATCH = 100;             // tries per press of "100 tries"
     const DARK_BUMP_REWARD = -0.1;      // a bump into a wall hurts a little, so Harty learns where the walls are
+    // When Harty improves a way he already found (the Lab's "1000 more tries", and "learned in N tries"): he
+    // explores much more, or he keeps the first way he found (the explore / exploit trap). ASSUMPTION, measured
+    // 2026-12-11: with 0.1 the big maze never reached its best score in 4000 more tries; with 0.8 and 0.2 it did
+    // in 7 of 8 runs.
+    const LAB_BETTER_EXPLORE = 0.8;
+    const LAB_BETTER_RATE = 0.2;
     const DARK_UNTIL_LIMIT = 6000;      // "Learn until he finds it" stops after this many tries (the Lab levels took at most 3500 in 48 trials)
                                         // (with 0, a blank table makes every move look the same, and in a
                                         // narrow corridor more than half his moves were bumps)
@@ -4979,6 +4991,8 @@
         if (action !== null && !event.repeat) {
           event.preventDefault();
           moveHarty(action);
+        } else if (event.code === "KeyR" && !event.repeat && !event.ctrlKey && !event.metaKey && lab.view === "ours" && !lab.intro) {
+          labStart();      // R: retry the level
         }
         return;
       }
@@ -9532,6 +9546,24 @@
     }
 
     const labWorlds = [];
+    // How many tries Harty needs to learn a level by himself, in the dark, until his way scores the best possible:
+    // a real Q-learning run (found a way, then explore more), done once per level when it is first shown.
+    const labPractice = {};
+    function labTriesToLearn(level) {
+      const world = labWorld(level);
+      const key = `${level}|${world.signature}`;
+      if (labPractice[key] !== undefined) return labPractice[key];
+      const learn = { q: {}, seen: new Set(), tries: 0, found: 0, history: [] };
+      const best = world.values[world.start];
+      while (learn.tries < 20000) {
+        const found = labLearnWay(world, learn) !== null;
+        for (let i = 0; i < 50; i += 1) found ? labLearnTry(world, learn, LAB_BETTER_EXPLORE, LAB_BETTER_RATE) : labLearnTry(world, learn);
+        if (found && labPlanScore(world, learn) >= best - 0.005) break;
+      }
+      labPractice[key] = learn.tries;
+      return learn.tries;
+    }
+
     // "Your maze" (KP 2026-12-10: "when I edit a maze, the game actually doesn't allow me and Harty to go through
     // the stages again"): one more Lab level after the 3, made from the maze in the builder.
     const LAB_YOURS = LAB_LEVELS.length;
@@ -10167,7 +10199,9 @@
           (lab.tour > 0 ? `<button type="button" class="text-btn lab-tour-back" data-tour="back">‹ Back</button>` : "");
       } else {
         labPanel.innerHTML = levels +
-        `<h2 class="lesson-title">Can you match Harty?</h2>` +
+        `<h2 class="lesson-title">You vs Harty, an AI</h2>` +
+        // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
+        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesToLearn(lab.level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(lab.level) / 50) * 50 || 50).toLocaleString("en")}`} tries in the dark. Can you beat his score?</p>`) +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo">${label("Your next step")}` +
           `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
@@ -10180,6 +10214,8 @@
                   : `<button type="button" class="lesson-tool" data-lab="build">${icon("#icon-pen")}Make your own maze</button>`) +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button></div>`
             : `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button>` +
+              // KP 2026-12-11: "The player should be able to move onto a next level even if they lost against Harty".
+              (lab.level < LAB_LEVELS.length - 1 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>` : "") +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
@@ -10303,10 +10339,10 @@
           // From Learn how: a way to play on steps 1-3; step 4's card has "Your turn: play it" (no second button).
           (lab.fromLearn ? (lab.tour < LAB_TOUR.length - 1 ? `<button type="button" class="lesson-tool" data-lab="play">${icon("#chapter-1")}Play it yourself</button>` : "")
             : `<button type="button" class="lesson-tool" data-tour="exit">${icon("#icon-again")}Back to the game</button>`)
-        : `<div class="pad-box"><span class="pad-label">Move Harty</span><div id="lab-pad" class="pad" role="group" aria-label="Move Harty"></div></div>` +
+        : `<div class="pad-box"><span class="pad-label">Move Harty</span><div id="lab-pad" class="pad" role="group" aria-label="Move Harty"></div>` +
+          // Retry right under the arrows (KP 2026-12-11: "a retry button ... so that the player can immediately retry").
+          `<button type="button" class="lab-retry" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd>R</kbd></button></div>` +
           labKeyHtml(kindsHere) +
-          // When a level is over, "Try again" in the orange card does this: no second button.
-          (lab.over ? "" : `<button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Start again</button>`) +
           // When the level is over, the orange card's "How does Harty do it?" opens the same tour.
           (lab.over ? "" : `<button type="button" class="lesson-tool lab-peek" data-tour="start">${icon("#icon-flag")}How Harty sees it</button>`);
       if (!harty) makePad(labSide.querySelector("#lab-pad"));
@@ -10366,7 +10402,7 @@
       { title: "Until he finds the way",
         say: "Let me keep going until my arrows lead to the treasure!",
         text: () => lab.learn?.way
-          ? `He found <i>a</i> way. Is it the <b>best</b> way, the one with the highest score? Press <b>1000 more tries</b>: his way gets shorter and safer, until it scores as high as it can.`
+          ? `He found <i>a</i> way. Is it the <b>best</b> way, the one with the highest score? He won't know unless he tries other moves. Press <b>1000 more tries</b>: now he <b>explores</b> a lot (8 moves in 10 at random), and his way gets better until it scores as high as it can.`
           : `Each square now has an arrow: the move he thinks is best there. Press <b>Keep trying</b>: he tries thousands of times, in seconds, until his arrows lead to the treasure.` },
       { title: "The words for it",
         say: "Nobody showed me the way. I learned it all from rewards!",
@@ -10391,20 +10427,20 @@
       hartyVoice(LAB_LEARN[0].say);
     }
     // One try from the start: mostly his best move, 1 in 10 a random one; after each move the Q rule.
-    function labLearnTry(world, learn) {
+    function labLearnTry(world, learn, explore = DARK_EXPLORE, rate = DARK_LEARNING_RATE) {
       let at = world.start;
       const path = [at];
       for (let move = 0; move < 100; move += 1) {
         const boxes = learn.q[at] ??= labLearnZero();
         const top = Math.max(...ACTIONS.map((action) => boxes[action]));
         const ties = ACTIONS.filter((action) => boxes[action] >= top - 1e-12);
-        const action = Math.random() < DARK_EXPLORE ? ACTIONS[Math.floor(Math.random() * ACTIONS.length)] : ties[Math.floor(Math.random() * ties.length)];
+        const action = Math.random() < explore ? ACTIONS[Math.floor(Math.random() * ACTIONS.length)] : ties[Math.floor(Math.random() * ties.length)];
         const outs = world.outcomes(at, action);
         let roll = Math.random();
         const out = outs.find((each) => (roll -= each.chance) < 0) ?? outs[outs.length - 1];
         const reward = out.reward + (out.next === at ? DARK_BUMP_REWARD : 0);
         const ahead = out.done ? 0 : Math.max(...Object.values(learn.q[out.next] ??= labLearnZero()));
-        boxes[action] += DARK_LEARNING_RATE * (reward + DISCOUNT * ahead - boxes[action]);
+        boxes[action] += rate * (reward + DISCOUNT * ahead - boxes[action]);
         learn.seen.add(out.next);
         path.push(out.next);
         at = out.next;
@@ -10543,7 +10579,7 @@
       learn.say = "1000 more tries...";
       const frame = () => {
         if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
-        for (let i = 0; i < 25 && done < total; i += 1, done += 1) labLearnTry(world, learn);
+        for (let i = 0; i < 25 && done < total; i += 1, done += 1) labLearnTry(world, learn, LAB_BETTER_EXPLORE, LAB_BETTER_RATE);
         learn.way = labLearnWay(world, learn) ?? learn.way;
         learn.planScore = labPlanScore(world, learn);
         if (done < total) {
@@ -10558,7 +10594,7 @@
           ? `My way now scores ${formatValue(learn.planScore)}: the best possible! That's the highest score trip.`
           : learn.planScore > before + 0.005
             ? `Better! My way now scores ${formatValue(learn.planScore)} (the best possible is ${formatValue(best)}). More tries?`
-            : `Still ${formatValue(learn.planScore)} (the best possible is ${formatValue(best)}). Ice makes it hard to be sure. More tries?`;
+            : `Still ${formatValue(learn.planScore)} (the best possible is ${formatValue(best)}). The ice's luck makes it hard to be sure. More tries?`;
         if (learn.bestYet) sfx("star");
         labLearnWalk(world, learn.way, token);
         labLook(world.start, learn.bestYet ? "The best way: watch him walk it!" : "His way now: watch him walk it.");
