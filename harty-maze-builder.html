@@ -10896,10 +10896,11 @@
     // Real Q-learning with chapter 8's rules (alpha, epsilon, the bump), every try from Harty's start square.
     // Squares stay dark until he steps on them; color = his best box there (max Q); arrow = his best move.
     // Beside the maze (2026-12-11, night): a graph of his plan's score after each batch of tries (policy
-    // evaluation of his arrows, labPlanScore), climbing to the best possible. From "1000 more tries" on, a grey
-    // line runs a copy of him that never explores, from the same knowledge and for the same number of tries:
-    // on the big maze it stays stuck (0 in 20 test runs reached the best; exploring: 13 in 20), so the visitor
-    // sees why he must explore. Both lines are real runs, never drawn by hand.
+    // evaluation of his arrows, labPlanScore), climbing to the best possible; shown from step 3. From "Let him
+    // explore" on, a grey line runs a copy of him that never explores, from the same knowledge and for the same
+    // number of tries: on the big maze it stays stuck (0 in 30 test runs reached the best; exploring: 30 in 30
+    // within 2000 tries), so the visitor sees why he must explore. Both lines are real runs, never drawn by hand.
+    // During the fast batches, orange dots on the maze show one real try per frame.
     // =====================================================================
     const LAB_LEARN = [
       { title: "He can't see the maze",
@@ -10907,14 +10908,14 @@
         text: () => `To Harty the maze is dark: he doesn't know where the treasure or the holes are. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. Press <b>Try once</b>.` },
       { title: "Try, try again",
         say: "Each try teaches me a little. Watch the colors spread!",
-        text: () => `His first tries are random, and bad. But when a try reaches the treasure, the square he came from learns "good". Then the square before that. The good news spreads back, try after try. Press <b>100 tries</b>. Blue: good. Red: danger.` },
+        text: () => `His first tries are random, and bad. But when a try reaches the treasure, the square he came from learns "good". Then the square before that. The good news spreads back, try after try. ${lab.learn?.batches ? "Press <b>100 more tries</b>, or <b>Next</b>." : "Press <b>100 tries</b>."} Blue: good. Red: danger.` },
       { title: "Until he finds the way",
         say: "Let me keep going until my arrows lead to the treasure!",
         text: () => lab.learn?.bestYet
           ? `His plan now scores the best possible: no route does better. Press <b>Next</b>.`
           : lab.learn?.way
             ? `He found <i>a</i> way. Is it the best? If he only follows his arrows, he'll never know. He must <b>explore</b>: try moves he doesn't trust yet. Press <b>Let him explore</b>, and watch the graph.`
-            : `In every square, the arrow points to his best-looking move. Together the arrows are his plan. Press <b>Keep trying</b>: thousands of tries, in seconds, until they lead to the treasure.` },
+            : `In every square, the arrow points to his best-looking move. Together the arrows are his plan. Press <b>Keep trying</b>: thousands of tries, in seconds, until they lead to the treasure. Watch his plan's score on the right.` },
       { title: "The words for it",
         say: "Nobody showed me the way. I learned it all from rewards!",
         // Pictures, not a paragraph (KP: "less text, more pictures"): each word next to what it was on screen.
@@ -11074,7 +11075,7 @@
           ? `No treasure yet in ${learn.tries} tries. See the dark squares go? I'm exploring. Press 100 more tries.`
           : `I've found the treasure ${learn.found === 1 ? "once" : `${learn.found} times`}! See the blue spread back from it?`;
         if (!untilFound) {
-          if (learn.found === 0) labLook("graph", "No treasure yet: every try fell in a hole or ran out of moves.");
+          if (learn.found === 0) labLook("harty", "No treasure yet: every try fell in a hole or ran out of moves.");
           else labLook(labLearnBestCell(world, learn), "Look: the blue starts next to the treasure.");
         }
         else if (way === null) learn.say = "Not yet! Press Keep trying again.";
@@ -11285,14 +11286,16 @@
     // The graph beside the maze (see LEARN HOW): his plan's score after each batch of tries, the best possible
     // (dashed), and from "1000 more tries" on the copy that never explores (grey). x = tries, y = score.
     function labLearnGraphHtml(world, learn, look, lookTime) {
-      if (learn.tries === 0 || !learn.curve.length) return "";
+      // From step 3 on, where the plan is named (step 2 is about the colors); it still shows every point from try 0.
+      if (learn.step < 2 || learn.tries === 0 || !learn.curve.length) return "";
       const best = world.values[world.start];
       const scores = [...learn.curve, ...(learn.ghost ?? [])].map((point) => point.s);
-      const low = Math.max(-1, Math.min(0, ...scores));
-      const span = Math.max(0.05, best - low);
+      // From 0 (or the lowest score) up to the best; a built maze's best can be 0 or below, so keep a real range.
+      const low = Math.max(-1, Math.min(0, best, ...scores));
+      const high = Math.max(best, low + 0.05);
       const most = Math.max(100, learn.tries);
       const x = (tries) => (tries / most * 100).toFixed(2);
-      const y = (score) => (8 + (1 - (Math.min(best, Math.max(low, score)) - low) / span) * 84).toFixed(2);
+      const y = (score) => (8 + (1 - (Math.min(high, Math.max(low, score)) - low) / (high - low)) * 84).toFixed(2);
       const line = (list) => list.map((point) => `${x(point.t)},${y(point.s)}`).join(" ");
       const now = learn.curve[learn.curve.length - 1];
       const spot = look?.target === "graph";
