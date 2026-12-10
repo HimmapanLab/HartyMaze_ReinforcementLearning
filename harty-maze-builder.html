@@ -6202,14 +6202,9 @@
       ];
 
       // 1. The game: the rules of the game, learned by playing it
-      add(1, {
-        title: "Agent and environment",
-        usesPad: true,
-        say: "This maze is my world. Walk me around!",
-        noReturn: true,
-        todo: "Walk Harty around with the arrows, or tap a square next to him.",
-        look: [["harty", "This is Harty: the agent."], ["#pad-box", "Move him with these arrows, or W A S D."]],
-        // The front door from the booth's "All chapters": Harty answers when a reward happens (night review 2026-12-11).
+      // The front door from the booth's "All chapters": on the first two slides, when the class walks
+      // Harty onto a reward he says it, instead of a "Return" note (night review 2026-12-11).
+      const rewardTalk = {
         onHandMove: (move) => {
           if (!move.done && move.reward < 0) hartySays(`Ouch, thorns: ${formatReward(move.reward)}! I can keep going.`);
         },
@@ -6217,15 +6212,27 @@
           treasure: `The treasure: ${formatReward(REWARD_TREASURE)}! That's my reward. Walk me again, or press Next.`,
           hole: `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. Again?`,
           out: "That's a lot of moves! Press Next when you're ready."
-        }[outcome]),
+        }[outcome])
+      };
+      add(1, {
+        title: "Agent and environment",
+        usesPad: true,
+        say: "This maze is my world. Walk me around!",
+        noReturn: true,
+        todo: "Walk Harty around with the arrows, or tap a square next to him.",
+        look: [["harty", "This is Harty: the agent."], ["#pad-box", "Move him with these arrows, or W A S D."]],
+        ...rewardTalk,
         text: "In reinforcement learning, a learner called the <b>agent</b> acts in an <b>environment</b>. Here Harty is the agent, and the maze is his environment. Each square he can stand on is a <b>state</b>.",
         show: () => markStates(maze)
       });
       add(1, {
         title: "Actions",
+        // A fresh-eyes student: slide 2 was watch-only. After Harty's demo the arrows are the class's.
+        usesPad: true,
         say: "In every state I can take 4 actions.",
         noReturn: true,
-        todo: "Watch Harty try his 4 moves.",
+        todo: "Watch Harty try his 4 moves. Then try them with the arrows.",
+        ...rewardTalk,
         text: "The <b>actions</b> are up, down, left and right. A wall or the edge of the maze blocks a move: Harty bumps, stays where he is, and it still counts as a move." +
           (maze.portals.size > 0 ? " A portal sends him straight to its partner square." : "") +
           (maze.ice.size > 0 ? ` On <b>ice</b> a move can slip: it goes the way Harty chose ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10, and each other way 1 time in 10.` : ""),
@@ -6961,7 +6968,7 @@
       };
       for (const slide of slides) slide.idea ??= IDEA_OF[slide.title];
       // One plain sentence under each picture: what it shows and what to notice.
-      const returnText = `The return adds up the rewards of one try. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
+      const returnText = `The picture: the treasure on move 4 = ${formatValue(DISCOUNT ** 3)}. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
       const EXPLAIN = {
         "Agent and environment": "Like a puppy learning tricks: Harty (the agent) tries a move, the maze (the environment) answers with a reward.",
         "Actions": maze.ice.size > 0
@@ -8096,7 +8103,7 @@
       },
       bellman: () => ({
         label: `A square's new value comes from its 4 neighbors: each one times ${DISCOUNT}, then the average of the 4.`,
-        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average")) + ideaNote(`example: each neighbor × ${DISCOUNT}, then the average`)
+        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average of an example square")) + ideaNote(`example: each neighbor × ${DISCOUNT}, then the average`)
       }),
       sweeps: (c) => {
         const last = Math.min(8, c.walkerSweeps);
@@ -8425,6 +8432,8 @@
         face(runner, null);
         stopThinking(runner);
       });
+      checkpoint(play);
+      hartySays("Your turn: move me with the arrows!");
     }
 
     // The four actions' scores around one square (or only some of them). The "marked" ones are
