@@ -17,7 +17,7 @@ The whole app is one file, `harty-maze-builder.html`. It needs no server and no 
 
 ## Booth mode (events and open days)
 
-**Easiest (Mac):** double-click `Start Harty booth.command`. Chrome opens full screen in kiosk mode (no tabs, no address bar, no bookmarks) with booth mode on, and the screen stays awake. Press ⌘Q to leave. (The first time, macOS may ask before running it: right-click it, choose Open, then Open.)
+**Easiest (Mac):** double-click `Start Harty booth.command`. Chrome opens full screen in kiosk mode (no tabs, no address bar, no bookmarks) with booth mode on, and the screen stays awake while it is open. Its Terminal window closes by itself. Starting it again restarts the booth (the old window closes first, so windows never pile up). Press ⌘Q to leave. (The first time, macOS may ask before running it: right-click it, choose Open, then Open.)
 
 **From the page itself:** press **Booth mode** at the bottom of Home, and use the browser's own full screen. To leave booth mode, open the page again without `?booth` (in kiosk mode, press ⌘Q first). Visitors get no button for it. Opening the page as `harty-maze-builder.html?booth` does the same, and `BOOTH_MODE = true` at the top of the script turns it on for good. The **Sound** switch at the top turns all sounds on or off.
 
