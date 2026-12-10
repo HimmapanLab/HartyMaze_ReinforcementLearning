@@ -245,8 +245,8 @@
     .lab-intro-keys svg { width: 24px; height: 24px; padding: 2px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); }
     .lab-intro-chips { display: grid; gap: 3px; justify-items: center; }
     .lab-chip { padding: 1px 8px; border-radius: 999px; color: #fff; font: 800 0.78rem var(--font-display); white-space: nowrap; }
-    .lab-chip.is-good { background: #2f7cf6; }
-    .lab-chip.is-bad { background: #e34948; }
+    .lab-chip.is-good { background: #2268e0; }      /* white text at 4.5:1 or more (was #2f7cf6, 3.9:1) */
+    .lab-chip.is-bad { background: #c9353b; }       /* was #e34948, 3.9:1 */
     .lab-intro-score { justify-self: center; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; font: 900 1.1rem var(--font-display); }
     .lab-intro p { margin: 0; font: 700 1rem/1.35 var(--font-body); }
     .lab-intro .lab-intro-goal { padding: 8px 12px; border-radius: 12px; background: var(--harty); color: var(--ink); }
@@ -10155,7 +10155,7 @@
       const sameMaze = lab.at !== null && lab.revealedFor === `${level}|${world.signature}`;
       const known = sameMaze ? lab.revealed : new Set();
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, iceMoves: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
         events: [] });
       if (known.size > 0) {
@@ -10205,6 +10205,7 @@
       const here = lab.at;
       lab.effect = "";
       if (world.score(world.values, here, action) < world.values[here] - 1e-9) lab.offPlan += 1;
+      if (world.at(here) === "ice") lab.iceMoves += 1;
       if (world.at(here) === "ice" && out.way !== action) lab.slips += 1;
       if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
       const kind = world.at(out.next);
@@ -10740,7 +10741,7 @@
       // card, Harty's bubble and the race card all said the result). The card keeps a title, and its buttons.
       const outcome = !lab.over ? null : lab.beaten ? (lab.luck !== null ? "★ A lucky win!" : "★ Level beaten!")
         : lab.over === "treasure" ? "So close! Harty's score is still ahead." : lab.over === "time" ? "Out of moves!"
-        : lab.mimic ? "Game over: a mimic!" : "Game over: a hole!";
+        : lab.mimic ? "A mimic! It stays marked now." : "Game over: a hole!";
       const kindsHere = new Set(Object.values(world.kinds));
       if (world.mimics.size) kindsHere.add("mimic");
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
@@ -10851,13 +10852,14 @@
       if (lab.intro && !harty) {
         const chip = (value, text) => `<span class="lab-chip ${value > 0 ? "is-good" : "is-bad"}">${text}</span>`;
         cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3>` +
-          `<p class="lab-intro-goal"><b>The goal: beat Harty's score.</b> Reaching the treasure is not enough: find the best route, like he did.</p><ul>` +
-          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty. In reinforcement learning, the one who moves is the <b>agent</b>.</span></li>` +
-          `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
-          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
-          (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
-          `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the AI, already learned this maze by himself, with no map: ${labTriesText(lab.level)} tries. Match his score to beat the level.</p>` +
+          // A fresh-eyes playtest (night 2026-12-11) skipped the old card as "a wall of text": half the words now.
+          `<p class="lab-intro-goal"><b>Beat Harty's score.</b> The treasure is not enough: find the best route.</p><ul>` +
+          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty: the <b>agent</b>.</span></li>` +
+          `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Each move is an <b>action</b>.</span></li>` +
+          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze gives <b>rewards</b>. Thorns are hidden!</span></li>` +
+          (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice: 3 times in 10 you slide.</span></li>` : "") +
+          `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Each move makes the treasure worth less: be quick <i>and</i> safe.</span></li>` +
+          `</ul><p>Harty, the AI, learned this maze by himself, by trying: ${labTriesText(lab.level)} tries.</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
@@ -11036,7 +11038,7 @@
             ? `You got the treasure, but the thorns cost you. They stay marked now: find a way round them, like Harty did!`
             : "You got the treasure, but not Harty's score. There is a better route."]
         : lab.over === "time" ? [icon("log-clock"), "Out of moves!", `${LAB_RULES.moveLimit} moves and no ending.`]
-        : lab.mimic ? [art("lab-mimic"), "Game over!", "A mimic! That chest was a fake. Harty knows which one is real: he learned it by trying. Now you do too."]
+        : lab.mimic ? [art("lab-mimic"), "A mimic!", "That chest was a fake. Harty fell for them too, until he learned which one is real. It stays marked now: try again!"]
         : [art("harty-ko", 16, ' class="is-pixel"'), "Game over!", lab.over !== "hole" ? "This game is over."
             : lab.offPlan === 0 && lab.slips > 0 ? "You played Harty's moves, but the ice slid you into a hole. Bad luck: it happens to him too!"
             : "You fell into a hole. Harty's route stays away from it."];
@@ -11056,7 +11058,8 @@
       if (lab.spikesHit > 0) rows.push([art("lab-spikes"), `Thorns ×${lab.spikesHit}<small>${formatReward(LAB_RULES.spikesReward)} each, shrunk the same way</small>`, rest]);
       else if (Math.abs(rest) >= 0.005) rows.push([icon("fx-star"), "Other rewards on the way", rest]);
       const facts = [lab.offPlan === 0 ? "Every move was Harty's move ✓" : `${plural(lab.offPlan, "move")} off Harty's plan`];
-      if (lab.slips > 0 || Object.values(world.kinds).includes("ice")) facts.push(lab.slips === 0 ? "No slips on the ice" : `The ice slipped you ${plural(lab.slips, "time")}`);
+      // Only if you were on the ice (playtest: "No slips on the ice" on Two portals, never touching it).
+      if (lab.iceMoves > 0) facts.push(lab.slips === 0 ? "No slips on the ice" : `The ice slipped you ${plural(lab.slips, "time")}`);
       // The buttons, the main one first (and focused): the same choices the orange card had.
       const hasNext = lab.level < LAB_LEVELS.length - 1;
       const again = (main) => `<button type="button" class="lesson-tool${main ? " is-main" : ""}" data-lab="again" aria-keyshortcuts="R">${icon("icon-again")}${main ? "Try again" : "Play again"} <kbd class="lab-kbd">R</kbd></button>`;
@@ -12293,7 +12296,7 @@
         "Thin ice": "An icy corridor with holes beside it, and ice slips 3 times in 10. Cross it, or go round?",
         "Arrow floors": "Arrow floors! One move can carry you across the maze. Follow the arrows before you jump on.",
         "Two portals": "Two portals. Where does each one drop you? I tried both, many times.",
-        "Three chests": "Three chests, and two of them bite. I know which one is real. Do you?",
+        "Three chests": "Three chests, and two of them bite! I found the real one by trying. Your turn to guess!",
         "The big maze": "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
       }[labInfo(level).name] ?? "Your turn! Get to the treasure. Can you match my score?";
     }
