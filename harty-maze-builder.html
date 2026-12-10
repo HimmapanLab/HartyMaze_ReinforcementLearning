@@ -3190,6 +3190,7 @@
     const MOVE_TIME_MS = 340;               // one move while Harty follows a policy
     const RANDOM_MOVE_TIME_MS = 260;        // one move while he wanders at random...
     const RANDOM_MOVES_AT_FULL_TIME = 12;   // ...after this many, the rest of that wander plays 3× faster
+    const DICE_ROLLS_AT_FULL_TIME = 3;      // with the dice on screen (each roll takes about a second), after this many
     const SWEEP_TIME_MS = 450;              // one sweep, when the sweeps play by themselves (the values spreading out)...
     const SWEEPS_TIME_LIMIT_MS = 5000;      // ...but all the sweeps of one evaluation take at most this long
 
@@ -6205,6 +6206,15 @@
         noReturn: true,
         todo: "Walk Harty around with the arrows, or tap a square next to him.",
         look: [["harty", "This is Harty: the agent."], ["#pad-box", "Move him with these arrows, or W A S D."]],
+        // The front door from the booth's "All chapters": Harty answers when a reward happens (night review 2026-12-11).
+        onHandMove: (move) => {
+          if (!move.done && move.reward < 0) hartySays(`Ouch, thorns: ${formatReward(move.reward)}! I can keep going.`);
+        },
+        onHandEnd: ({ outcome }) => hartySays({
+          treasure: `The treasure: ${formatReward(REWARD_TREASURE)}! That's my reward. Walk me again, or press Next.`,
+          hole: `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. Again?`,
+          out: "That's a lot of moves! Press Next when you're ready."
+        }[outcome]),
         text: "In reinforcement learning, a learner called the <b>agent</b> acts in an <b>environment</b>. Here Harty is the agent, and the maze is his environment. Each square he can stand on is a <b>state</b>.",
         show: () => markStates(maze)
       });
@@ -6223,10 +6233,12 @@
         title: "Rewards",
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
-        todo: `Find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
+        todo: `Watch Harty get a reward. Then find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
         look: () => [[maze.treasure, `${formatReward(REWARD_TREASURE)}: the treasure. The try ends.`], [[...maze.holes][0], `${formatReward(REWARD_HOLE)}: a hole. The try ends too.`]],
         text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for thorns (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
-        show: () => markRewards(maze)
+        show: () => markRewards(maze),
+        play: showFirstReward,
+        tools: [{ label: "Watch again", action: () => replay(showFirstReward) }]
       });
       add(1, {
         title: "The return",
@@ -6357,7 +6369,7 @@
         handName: "Your random try",
         say: "Your turn! You roll, the dice picks the move.",
         look: [["#dice-tray", "Roll the dice: it picks his move, not you."]],
-        todo: "Roll the dice, or roll to the end. Is your return near the average?",
+        todo: `Roll the dice, or roll to the end. Is your return near ${squareName(maze.start)}'s value, ${formatValue(walker.values[maze.start])}?`,
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
         play: waitForClass,
@@ -6452,7 +6464,11 @@
           run.view.arrows = policy1;
         },
         play: async () => glowSquares(states),
-        tools: [walkTool(policy1, "Policy 1")],
+        // A student read "keeps me in place forever" next to "Policy 1 beats random moves" as a contradiction.
+        tools: [{ label: "Walk policy 1", action: () => replay(async (play) => {
+          const { outcome } = await walkPolicy(play, policy1, "Policy 1");
+          if (outcome === "out") hartySays(`Policy 1 gets me stuck: no treasure, but no hole either. Return 0${walker.values[maze.start] < 0 ? ` beats random moves' ${formatValue(walker.values[maze.start])}` : ""}. Chapter 4 fixes the rest.`);
+        }) }],
         onSquare: (cell) => {
           if (!states.includes(cell)) return;
           showScoresOn(walker, cell);
@@ -6500,7 +6516,9 @@
       add(4, {
         title: "Better than policy 0?",
         loop: "",
-        say: wentDown ? "Policy 1 is better than moving at random." : "No square got worse! Policy 1 beats random moves.",
+        say: wentDown ? "Policy 1 is better than moving at random."
+          : Math.round(round2.values[maze.start] * 100) === 0 ? "No square got worse! A safe 0 beats random moves and their holes."
+            : "No square got worse! Policy 1 beats random moves.",
         todo: "Switch between policy 0 and policy 1. Which looks better?",
         text: `${betterText(maze, walker.values, round2.values)} A square's value is exactly the return Harty gets by following the arrows from there.`,
         show: () => {
@@ -6838,7 +6856,7 @@
       });
       addDark({
         title: "Learn from each step",
-        say: "After each move, I move my guess half way to what I just saw.",
+        say: "After each move, I move my guess half way to what I just saw: bigger steps than chapter 7's tenth.",
         todo: "Press <b>One try</b> and watch the bar. <b>One step</b> goes slower.",
         text: `Like TD learning in chapter 7, with one change: after a move, the <b>aim</b> = the reward + ${DISCOUNT} × the <b>best</b> box in the row of his new square. Then he moves the old guess half way to the aim (the learning rate is ${DARK_LEARNING_RATE} here: faster than chapter 7's ${TRIES_LEARNING_RATE}, but more wobbly). This is the <b>Q-learning</b> rule. It needs no map: only the move, the reward and the table.`,
         show: () => darkShow(),
@@ -6941,7 +6959,7 @@
         "The return": returnText,
         "Your try": returnText,
         "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
-        "Start at 0, then sweep": `New value = average of the 4 neighbors&nbsp;×&nbsp;${DISCOUNT}. One pass over all squares is a sweep.`,
+        "Start at 0, then sweep": `New value = average of its 4 moves: reward + ${DISCOUNT}&nbsp;×&nbsp;where it lands. One pass is a sweep.`,
         "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()})${holes || thorns ? ` and ${holes && thorns ? "the holes and thorns" : holes ? "the holes" : "thorns"} (red)` : ""}, and spread one square each sweep.`,
         "When does it stop?": `Each sweep changes the values less than the last. When almost nothing changes, they are final: here after ${walkerSweeps} sweeps.`,
         "Chapter 2 done": "Policy 0 moves at random. Sweeps with the Bellman equation give each square its value: what Harty can expect from there.",
@@ -6953,7 +6971,7 @@
         "Better than policy 0?": () => `Left: values with random moves. Right: values with policy 1. More ${goodColorWord()} squares: policy 1 does better.`,
         "Optimal!": "When improving changes no arrow, this policy is the best: no other policy does better from any square.",
         "Chapter 4 done": `Each dot is one sweep. Every new policy was evaluated from 0 again: ${totalSweeps} sweeps in all. Chapter 5 finds a faster way.`,
-        "Take the best right away": `Value iteration takes the best neighbor&nbsp;×&nbsp;${DISCOUNT}, not the average. It improves while it evaluates.`,
+        "Take the best right away": `Value iteration takes the best of the 4 scores, not the average. It improves while it evaluates.`,
         "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
         "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
         "The discount": `Each coin is the treasure one more move away. With ${low} it shrinks fast: Harty wants it now. With ${high} he is patient.`,
@@ -6966,7 +6984,7 @@
         "A score for every move": `Each box is Harty's guess of the return after one move from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
         "Learn from each step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the best box of his new square. He moves his old guess half way to the aim.`,
         "Try, then trust": `Most moves take the best box: he trusts his table. 1 move in ${Math.round(1 / DARK_EXPLORE)} is random, so he still finds new ways.`,
-        "Same answer, no map": "Left: learned only by trying. Right: worked out with the whole map. Same arrows?",
+        "Same answer, no map": "Left: learned by trying. Right: from the map. Some arrows differ, but both find the treasure.",
         "Chapter 8 done": "With no map, Harty learns a table of move scores from his own tries, one step at a time: Q-learning."
       };
       for (const slide of slides) slide.explain ??= EXPLAIN[slide.title];
@@ -7922,7 +7940,7 @@
         text = `Following his best boxes, Harty doesn't reach the treasure yet. Press <b>${DARK_BATCH} tries</b> a few times.`;
       } else if (mine.moves.length <= best.moves.length) {
         say = "I found the best way, and I never saw the map!";
-        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}: as short as value iteration's best way in chapter 5.`;
+        text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}${maze.ice.size > 0 ? " when the ice doesn't slip" : ""}: as short as value iteration's best way in chapter 5.`;
       } else {
         say = `${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}. More tries!`;
         text = `Following his best boxes, Harty reaches the treasure in ${plural(mine.moves.length, "move")}. The best way takes ${best.moves.length}: more tries will find it.`;
@@ -8325,6 +8343,42 @@
     }
 
     // Chapter 1: Harty tries each action from his square: a lean where he can go, a bump where he can't.
+    // Chapter 1's "Rewards": Harty walks the fewest moves to a square that ends a try (a hole, or the
+    // treasure), so the class sees a reward happen on the second slide after "Actions".
+    function firstRewardWalk(maze) {
+      const way = new Map([[maze.start, null]]);
+      const queue = [maze.start];
+      while (queue.length > 0) {
+        const cell = queue.shift();
+        for (const action of ACTIONS) {
+          const step = sampleStep(maze, cell, action, null);
+          if (step.blocked || way.has(step.next)) continue;
+          way.set(step.next, { cell, action });
+          if (step.done) {
+            const actions = [];
+            for (let at = step.next; way.get(at) !== null; at = way.get(at).cell) actions.unshift(way.get(at).action);
+            const moves = [];
+            let from = maze.start;
+            for (const each of actions) { moves.push(sampleStep(maze, from, each, null)); from = moves[moves.length - 1].next; }
+            return { moves, outcome: outcomeOf(maze, moves) };
+          }
+          queue.push(step.next);
+        }
+      }
+      return null;
+    }
+
+    async function showFirstReward(play) {
+      const { maze } = play.run;
+      const attempt = firstRewardWalk(maze);
+      if (attempt === null) return;
+      await wait(play, 500);
+      await playAttempt(play, attempt, "Harty's moves", true, true);
+      hartySays(attempt.outcome === "treasure"
+        ? `The treasure: ${formatReward(REWARD_TREASURE)}! The best reward, and the try ends.`
+        : `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. The treasure pays ${formatReward(REWARD_TREASURE)}.`);
+    }
+
     async function tryActions(play) {
       const { maze, runner } = play.run;
       await asDemo(play, async () => {
@@ -8785,6 +8839,7 @@
         showAttempt(name, mine.moves.length);
         // With a plan on the maze, Harty's thought shows what it says on his new square.
         const arrows = current.view.arrows;
+        slide.onHandMove?.(move);
         if (!move.done && arrows !== null && arrows[move.next]) think(runner, ARROWS[arrows[move.next]]);
         else if (!move.done && slide.thought) think(runner, slide.thought);
         else stopThinking(runner);
@@ -8913,14 +8968,21 @@
       // Bumping the same wall over and over is "safe, but no treasure", not going round in circles.
       const stuck = shown.moves.slice(-3).every((move) => move.next === move.from);
       const forever = cut === null ? "" : " forever";
+      // The same policy can end differently on ice: say so, or a second walk looks like a different answer
+      // (night review 2026-12-11, a student: "same policy, different result, nothing explains it").
+      const slips = shown.moves.filter((move) => move.slipped).length;
+      const iceLine = slips === 0 ? "" : ` I slipped on the ice ${slips === 1 ? "once" : plural(slips, "time")}: every walk is different.`;
+      const slidIn = attempt.outcome === "hole" && attempt.moves[attempt.moves.length - 1].slipped;
       hartySays({
-        treasure: `${name}: the treasure in ${plural(attempt.moves.length, "move")}. Return ${formatReturn(total)}!`,
-        hole: `${name} walks me into a hole. Return ${formatReturn(total)}.`,
+        treasure: `${name}: the treasure in ${plural(attempt.moves.length, "move")}. Return ${formatReturn(total)}!${iceLine}`,
+        hole: slidIn ? `The ice slid me into a hole! Return ${formatReturn(total)}. Watch again: every walk is different.`
+          : `${name} walks me into a hole. Return ${formatReturn(total)}.${iceLine}`,
         out: stuck ? `${name} keeps me in place${forever}: safe, but no treasure. Return ${formatReturn(total)}.`
           : `${name} sends me round in circles${forever}. Return ${formatReturn(total)}.`
       }[attempt.outcome]);
       // On slides with a worked example, it comes back once the walk is over.
       if (lessonExample.textContent !== "") showWalkPanel(false);
+      return { outcome: attempt.outcome, total };
     }
 
     // While running, Harty is a separate drawing on the effects layer that walks between squares.
@@ -9168,7 +9230,7 @@
         if (followsPlan && visited.has(step.next)) goingInCircles = true;
         let time = followsPlan ? MOVE_TIME_MS : RANDOM_MOVE_TIME_MS;
         // A long random wander, or a policy going round in circles, plays faster: by then the point is made.
-        const hurried = goingInCircles || (!followsPlan && index >= RANDOM_MOVES_AT_FULL_TIME);
+        const hurried = goingInCircles || (!followsPlan && index >= (diceTray.hidden ? RANDOM_MOVES_AT_FULL_TIME : DICE_ROLLS_AT_FULL_TIME));
         if (hurried) time /= 3;
         // Before each move Harty "thinks": a random pick, or the action his policy says.
         // With the dice on the screen, it rolls first and Harty then thinks of the arrow it shows.
