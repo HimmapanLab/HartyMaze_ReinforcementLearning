@@ -650,42 +650,162 @@
     .keybox.no svg { opacity: 0.25; filter: grayscale(1); }
 
     /* ----- Harty's Trainer ----- */
+    /* Every class here starts with "tr-" (or sits under #trainer), so the other trials' styles never mix in. */
     .tr-body { display: grid; grid-template-columns: 360px 1fr; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
-    .tr-side { display: flex; flex-direction: column; gap: 12px; }
+    .tr-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
     .tr-side .panel { padding: 12px 16px; }
-    .tabs { display: flex; gap: 8px; }
-    .tabs button { flex: 1; font: 700 15px var(--font-display); padding: 6px 4px; border-radius: 10px; border: 2.5px solid var(--rule); background: var(--card); cursor: pointer; }
-    .tabs button.on { border-color: var(--ink); background: var(--harty-wash); box-shadow: 0 3px 0 var(--ink); }
-    .tabs button .done { color: var(--good); }
-    .goal { font-size: 16px; margin: 6px 0 0; }
-    .seg { display: flex; gap: 4px; margin-top: 4px; }
-    .seg button { flex: 1; font: 700 14px var(--font-body); padding: 6px 2px; border-radius: 9px; border: 2px solid var(--rule); background: var(--card); cursor: pointer; }
-    .seg button.on { border-color: var(--ink); background: #e7eefb; }
-    .editor { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-    .editor b { flex: 1; font-size: 18px; }
-    .editor .val { font: 800 24px var(--font-display); min-width: 42px; text-align: center; }
-    .editor button { width: 44px; height: 40px; font: 800 24px var(--font-display); border-radius: 10px; border: 2.5px solid var(--ink); background: var(--card); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+    .tr-head { display: flex; align-items: center; gap: 8px; }
+    .tr-head h2 { margin: 0; font-size: 24px; line-height: 1.1; flex: 1; }
+    .tr-head .btn { flex: none; }
+    .tr-goal { font-size: 16px; margin: 8px 0 0; line-height: 1.38; }
+    .tr-hint { margin: 8px 0 0; font-size: 15px; background: #fff6d8; border-radius: 10px; padding: 6px 10px; }
+    .tr-hint-btn { margin-top: 8px; font: 700 14.5px var(--font-body); color: var(--act-dark); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+    .tr-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+    .tr-stars svg { width: 22px; height: 22px; }
+    .tr-stars.big svg { width: 34px; height: 34px; }
+    .tr-seg { display: flex; gap: 4px; margin-top: 4px; }
+    .tr-seg button { flex: 1; font: 700 14px var(--font-body); padding: 6px 2px; border-radius: 9px; border: 2px solid var(--rule); background: var(--card); cursor: pointer; color: var(--text); }
+    .tr-seg button.on { border-color: var(--ink); background: #e7eefb; }
+    .tr-editor { display: flex; align-items: center; gap: 10px; margin-top: 6px; min-height: 42px; }
+    .tr-editor b { flex: 1; font-size: 18px; }
+    .tr-editor .val { font: 800 24px var(--font-display); min-width: 42px; text-align: center; }
+    .tr-editor button { width: 44px; height: 40px; font: 800 24px var(--font-display); border-radius: 10px; border: 2.5px solid var(--ink); background: var(--card); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+    .tr-editor .lock { flex: 1; font-size: 15px; color: var(--dim); }
+    .tr-buttons { display: flex; gap: 10px; }
+    .tr-buttons .btn { flex: 1; }
     .tr-map { background: #9fd0ea; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); position: relative; overflow: hidden; }
-    .tr-map svg { width: 100%; height: 100%; display: block; }
-    .tr-map .sea { fill: #9fd0ea; }
-    .tr-map .land { fill: #cfe8b5; stroke: #1d1a3b; stroke-width: 4; }
-    .tr-map .path { stroke: #c9a77e; stroke-width: 14; stroke-linecap: round; }
-    .tr-map .path-edge { stroke: #1d1a3b; stroke-width: 18; stroke-linecap: round; opacity: 0.25; }
-    .spot { cursor: pointer; }
-    .spot circle.base { fill: #fffef8; stroke: var(--ink); stroke-width: 4; }
-    .spot.sel circle.base { stroke: var(--act); stroke-width: 8; }
-    .spot.end circle.base { stroke-dasharray: 8 5; }
-    .spot text.label { font: 800 17px var(--font-display); text-anchor: middle; fill: var(--ink); paint-order: stroke; stroke: #fffef8; stroke-width: 5px; }
-    .spot text.built { font: 700 14px var(--font-body); text-anchor: middle; fill: #6b4a12; }
-    .rune rect { stroke: var(--ink); stroke-width: 3; }
-    .rune text { font: 800 20px var(--font-display); text-anchor: middle; dominant-baseline: central; fill: #fff; }
-    .arrow { stroke: var(--act); stroke-width: 6; fill: none; stroke-linecap: round; marker-end: url(#tr-head); opacity: 0.95; }
-    .tr-result { position: absolute; left: 18px; right: 18px; bottom: 16px; margin: 0; font-size: 16.5px; background: var(--card); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 10px 16px; }
-    .tr-result:empty { display: none; }
-    .tr-result.good { color: var(--good); }
-    .tr-result.bad { color: var(--bad); }
-    .stars { font-size: 26px; letter-spacing: 3px; color: var(--gold-dark); }
-    .tr-walker { transition: transform 0.28s ease-in-out; }
+    .tr-map.night { background: #4c6a9c; }
+    .tr-map > .tr-svg { position: absolute; inset: 0; }
+    .tr-map.learning > .tr-svg { bottom: 0; }
+    .tr-svg svg.tr-island { width: 100%; height: 100%; display: block; }
+
+    /* The island (also drawn small on the puzzle board and in How it works). */
+    .tr-island .sea { fill: #9fd0ea; }
+    .tr-island.night .sea { fill: #4c6a9c; }
+    .tr-island .land { fill: #cfe8b5; stroke: #1d1a3b; stroke-width: 4; }
+    .tr-island.night .land { fill: #a9c79a; }
+    .tr-island .path { stroke: #c9a77e; stroke-width: 14; stroke-linecap: round; }
+    .tr-island .path-edge { stroke: #1d1a3b; stroke-width: 18; stroke-linecap: round; opacity: 0.25; }
+    .tr-island .best-way { stroke: var(--act); stroke-width: 7; stroke-dasharray: 2 13; stroke-linecap: round; fill: none; opacity: 0.9; }
+    .tr-spot { cursor: pointer; }
+    .tr-spot circle.base, .tr-spot rect.base { fill: #fffef8; stroke: var(--ink); stroke-width: 4; }
+    .tr-spot.sel circle.base, .tr-spot.sel rect.base { stroke: var(--act); stroke-width: 8; }
+    .tr-spot.end circle.base { stroke-dasharray: 8 5; }
+    .tr-spot.goal circle.base { stroke-dasharray: none; stroke-width: 6; }
+    .tr-spot.sel.goal circle.base { stroke-width: 8; }
+    .tr-spot text.label { font: 800 17px var(--font-display); text-anchor: middle; fill: var(--ink); paint-order: stroke; stroke: #fffef8; stroke-width: 5px; }
+    .tr-spot text.built { font: 700 14px var(--font-body); text-anchor: middle; fill: #6b4a12; paint-order: stroke; stroke: #fffef8; stroke-width: 4px; }
+    .tr-spot .goal-flag { font: 800 12px var(--font-body); text-anchor: middle; fill: #fff; letter-spacing: 0.6px; }
+    .tr-spot .val { font: 800 23px var(--font-display); text-anchor: middle; dominant-baseline: central; fill: var(--ink); paint-order: stroke; stroke: rgba(255, 254, 248, 0.85); stroke-width: 4px; }
+    .tr-spot .faded { opacity: 0.3; }
+    .tr-rune rect { stroke: var(--ink); stroke-width: 3; }
+    .tr-rune text { font: 800 20px var(--font-display); text-anchor: middle; dominant-baseline: central; fill: #fff; }
+    .tr-arrow { stroke: var(--act); stroke-width: 6; fill: none; stroke-linecap: round; opacity: 0.95; }
+    .tr-arrow.unsure { stroke: #8a877f; stroke-dasharray: 3 7; opacity: 0.8; }
+    .tr-q { font: 800 22px var(--font-display); fill: #8a877f; text-anchor: middle; dominant-baseline: central; }
+    .tr-island .strip-edge { fill: #8d8f99; stroke: var(--ink); stroke-width: 4; }
+    .tr-island .wave { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; opacity: 0.8; }
+    .tr-island .marsh { fill: #9c8a5b; opacity: 0.55; }
+    .tr-island .reed { stroke: #5c6b2e; stroke-width: 3.5; stroke-linecap: round; }
+    .tr-island .moon { fill: #fff3bf; stroke: #1d1a3b; stroke-width: 3; }
+    .tr-island .twinkle { fill: #fff3bf; }
+    .tr-island.small .label, .tr-island.small .built { display: none; }
+    .tr-walker { transition: transform 0.36s ease-in-out; }
+    .tr-walker.splash { transition: transform 0.5s ease-in, opacity 0.5s ease-in; opacity: 0; }
+
+    /* Training result, over the bottom of the island. */
+    .tr-result { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 16px; line-height: 1.36; background: var(--card); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 8px 14px 8px 8px; display: flex; gap: 10px; align-items: center; }
+    .tr-result[hidden] { display: none; }
+    .tr-result .tr-me { flex: none; width: 84px; height: 78px; }
+    .tr-result .tr-me .actor-svg { width: 84px; height: 78px; }
+    .tr-result .text { flex: 1; }
+    .tr-result .text.good b.head { color: var(--good); }
+    .tr-result .text.bad b.head { color: var(--bad); }
+    .tr-result .says { display: block; font-style: italic; color: var(--dim); font-size: 15px; margin-top: 2px; }
+    .tr-result .acts { display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .tr-result .acts .btn { font-size: 15.5px; padding: 6px 12px; }
+    .tr-count { font: 800 26px var(--font-display); color: var(--ink); }
+    .tr-count small { font: 600 15px var(--font-body); color: var(--dim); }
+
+    /* Watch him learn: the left column turns into the lesson. */
+    .tr-learn { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+    .tr-learn .panel { padding: 12px 16px; }
+    .tr-learn h2 { margin: 2px 0 0; font-size: 30px; line-height: 1.05; }
+    .tr-learn h2 small { font: 600 16px var(--font-body); color: var(--dim); }
+    .tr-stops { display: flex; gap: 4px; margin-top: 8px; }
+    .tr-stops button { flex: 1; position: relative; font: 800 15px var(--font-display); padding: 8px 0 6px; border-radius: 9px; border: 2px solid var(--rule); background: var(--card); cursor: pointer; color: var(--text); }
+    .tr-stops button.on { border-color: var(--ink); background: var(--act); color: #fff; box-shadow: 0 3px 0 var(--ink); }
+    .tr-stops button.learned::after { content: "✓"; position: absolute; top: -10px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--good); color: #fff; font-size: 12px; line-height: 18px; text-align: center; border: 2px solid var(--ink); }
+    .tr-learn .why { font-size: 15.5px; line-height: 1.42; flex: 1; min-height: 0; overflow: hidden; }
+    .tr-learn .why p { margin: 0 0 7px; }
+    .tr-learn .why .rl { color: var(--dim); font-size: 14.5px; }
+    .tr-legend { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dim); }
+    .tr-legend i { flex: 1; height: 14px; border-radius: 7px; border: 2px solid var(--rule); }
+    .tr-legend .arr { display: inline-block; width: 26px; height: 0; border-top: 5px solid var(--act); position: relative; vertical-align: middle; margin-right: 4px; }
+
+    /* Puzzle board: every puzzle, its stars and what it teaches. */
+    #tr-board .panel { width: 1160px; }
+    .tr-board-head { display: flex; align-items: center; gap: 14px; }
+    .tr-board-head h2 { flex: 1; margin: 0; }
+    .tr-board-head .tr-total { font: 800 24px var(--font-display); display: flex; align-items: center; gap: 6px; }
+    .tr-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 12px; }
+    .tr-card { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0 0 10px; border: 3px solid var(--ink); border-radius: 16px; background: var(--card); box-shadow: 0 4px 0 var(--ink); cursor: pointer; overflow: hidden; font: inherit; color: inherit; }
+    .tr-card:hover { transform: translateY(-2px); }
+    .tr-card .thumb { height: 128px; border-bottom: 3px solid var(--ink); background: #9fd0ea; }
+    .tr-card .thumb svg { width: 100%; height: 100%; display: block; }
+    .tr-card h3 { margin: 8px 12px 2px; font-size: 19px; line-height: 1.12; }
+    .tr-card .idea { margin: 2px 12px 0; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tr-card .idea span { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e7eefb; color: #24497a; }
+    .tr-card .idea span.rl { background: #efe4fb; color: #5a3a91; }
+    .tr-card .foot { margin: 8px 12px 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--dim); }
+    .tr-card .foot .tr-stars svg { width: 20px; height: 20px; }
+    .tr-card.next { border-color: var(--act); box-shadow: 0 4px 0 var(--act-dark); }
+    .tr-card .badge { position: absolute; top: 8px; left: 8px; font: 800 13px var(--font-body); color: #fff; background: var(--act); border: 2px solid var(--ink); border-radius: 999px; padding: 1px 9px; }
+    .tr-card .num { position: absolute; top: 8px; right: 8px; font: 800 15px var(--font-display); background: var(--card); border: 2px solid var(--ink); border-radius: 999px; width: 28px; height: 28px; display: grid; place-items: center; }
+    .tr-card.tr-me-card { cursor: default; background: var(--harty-wash); }
+    .tr-card.tr-me-card:hover { transform: none; }
+    .tr-card.tr-me-card .thumb { display: grid; place-items: center; background: linear-gradient(#fde7c8 0 70%, #cfe6c0 70% 100%); }
+    .tr-card.tr-me-card .thumb .actor-svg { width: 150px; height: 124px; }
+    .tr-board-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--dim); }
+
+    /* Harty the trainee (FACES.trainee): an eager puppy-in-training with a sweatband, a whistle and a treat pouch.
+       He shows how training feels: bouncy and panting, happy on a treat, grumpy on a − rune, smug (shades on)
+       when he farms a loop, proud at the nest, dizzy when nothing is worth anything, sleepy in his hut. */
+    .p-trainee .body { animation: tr-eager 0.9s ease-in-out infinite; }
+    @keyframes tr-eager { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-6px) rotate(-2.5deg); } 50% { transform: translateY(0) scale(1.03, 0.97); } 75% { transform: translateY(-6px) rotate(2.5deg); } }
+    .p-trainee .tr-tongue { transform-box: fill-box; transform-origin: 50% 0; animation: tr-pant 0.32s ease-in-out infinite alternate; }
+    @keyframes tr-pant { to { transform: scaleY(1.25); } }
+    .p-trainee .tr-tails { transform-box: fill-box; transform-origin: 0 30%; animation: tr-tails 0.45s ease-in-out infinite alternate; }
+    @keyframes tr-tails { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+    .p-trainee .tr-whistle { transform-box: fill-box; transform-origin: 50% 0; animation: tr-swing 0.9s ease-in-out infinite alternate; }
+    @keyframes tr-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+    .p-trainee .tr-m { display: none; }
+    .p-trainee .m-eager { display: inline; }
+    .p-trainee[class*="mood-"] .m-eager { display: none; }
+    .p-trainee.mood-happy .m-happy, .p-trainee.mood-grumpy .m-grumpy, .p-trainee.mood-smug .m-smug, .p-trainee.mood-proud .m-proud,
+    .p-trainee.mood-dizzy .m-dizzy, .p-trainee.mood-sleepy .m-sleepy { display: inline; }
+    .p-trainee.mood-happy .body { animation: tr-hop 0.45s ease-out 2; }
+    @keyframes tr-hop { 40% { transform: translateY(-16px) scale(0.97, 1.04); } 70% { transform: translateY(0) scale(1.05, 0.95); } }
+    .p-trainee.mood-grumpy .body { animation: tr-stomp 0.16s linear 5, tr-sulk 0.01s 0.8s forwards; }
+    @keyframes tr-stomp { 50% { transform: translateX(-5px) rotate(-3deg); } 100% { transform: translateX(5px) rotate(3deg); } }
+    @keyframes tr-sulk { to { transform: translateY(4px) scale(1.03, 0.95); } }
+    .p-trainee.mood-grumpy .tr-steam { transform-box: fill-box; transform-origin: 50% 100%; animation: tr-steam 0.8s ease-out infinite; }
+    @keyframes tr-steam { 0% { opacity: 0; transform: translateY(4px) scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) scale(1.2); } }
+    .p-trainee.mood-smug .body { animation: tr-smug 1.6s ease-in-out infinite; }
+    @keyframes tr-smug { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-2deg) translateY(-3px); } }
+    .p-trainee .tr-glint { animation: glint 1.6s ease-in-out infinite; opacity: 0.2; }
+    .p-trainee.mood-proud .body { animation: tr-jump 0.7s ease-out infinite; }
+    @keyframes tr-jump { 35% { transform: translateY(-22px) rotate(-4deg); } 60% { transform: translateY(0) scale(1.06, 0.94); } 80% { transform: translateY(0); } }
+    .p-trainee .tr-staricon { transform-box: fill-box; transform-origin: 50% 50%; animation: tr-spin 2.4s linear infinite; }
+    @keyframes tr-spin { to { transform: rotate(360deg); } }
+    .p-trainee.mood-dizzy .body { animation: tr-wobble 0.9s ease-in-out infinite; }
+    @keyframes tr-wobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    .p-trainee .tr-spiral { transform-box: fill-box; transform-origin: 50% 50%; animation: tr-spin 1s linear infinite; }
+    .p-trainee.mood-sleepy .body { animation: tr-breathe 2.6s ease-in-out infinite; }
+    @keyframes tr-breathe { 50% { transform: scale(1.03, 0.97); } }
+    .tr-trot .p-trainee .body { animation: tr-trot 0.18s ease-in-out infinite alternate; }
+    @keyframes tr-trot { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7px) rotate(3deg); } }
+    @media (prefers-reduced-motion: reduce) { .tr-walker { transition: none; } }
   </style>
 </head>
 <body>
@@ -1218,7 +1338,7 @@
       <div class="overlay" id="dg-end"><div class="panel wide" id="dg-end-card"></div></div>
     </section>
 
-    <!-- ================= TRIAL 4: HARTY'S TRAINER (small try-out) ================= -->
+    <!-- ================= TRIAL 4: HARTY'S TRAINER ================= -->
     <section id="trainer" class="screen" aria-label="Harty's Trainer">
       <header class="top">
         <button class="btn quiet" type="button" data-go="hub"><svg><use href="#icon-home"/></svg>Guild</button>
@@ -1229,37 +1349,174 @@
         <button class="btn quiet sound-btn" type="button"><svg><use href="#icon-sound"/></svg><span>Sound</span></button>
       </header>
       <div class="tr-body">
-        <div class="tr-side">
-          <div class="tabs" id="tr-tabs"></div>
+        <div class="tr-side" id="tr-side-train">
           <div class="panel">
-            <div class="label">Goal</div>
-            <p class="goal" id="tr-goal"></p>
+            <div class="tr-head">
+              <div style="flex:1">
+                <div class="label" id="tr-num"></div>
+                <h2 id="tr-name"></h2>
+              </div>
+              <button class="btn quiet" type="button" id="tr-all">All puzzles</button>
+            </div>
+            <p class="tr-goal" id="tr-goal"></p>
+            <div id="tr-hint-box"></div>
           </div>
           <div class="panel">
             <div class="label">Reward runes <span id="tr-count" style="text-transform:none;letter-spacing:0"></span></div>
-            <div class="editor" id="tr-editor"></div>
+            <div class="tr-editor" id="tr-editor"></div>
           </div>
           <div class="panel">
             <div class="label">Patience: how much later rewards count</div>
-            <div class="seg" id="tr-gamma"></div>
+            <div class="tr-seg" id="tr-gamma"></div>
             <div class="label" style="margin-top:8px">Curiosity: how often he tries a random path</div>
-            <div class="seg" id="tr-eps"></div>
+            <div class="tr-seg" id="tr-eps"></div>
           </div>
-          <button class="btn go big" type="button" id="tr-train">Train Harty</button>
+          <div class="tr-buttons">
+            <button class="btn go big" type="button" id="tr-train">Train Harty</button>
+          </div>
         </div>
-        <div class="tr-map"><div id="tr-map" style="position:absolute;inset:0"></div><p class="tr-result" id="tr-result"></p></div>
+        <div class="tr-side tr-learn" id="tr-side-learn" hidden>
+          <div class="panel">
+            <div class="tr-head">
+              <div class="label" style="flex:1">Watch him learn</div>
+              <button class="btn quiet" type="button" id="tr-learn-back">Back</button>
+            </div>
+            <h2 id="tr-learn-title"></h2>
+            <div class="tr-stops" id="tr-stops" role="group" aria-label="Number of tries"></div>
+            <div class="tr-buttons" style="margin-top:10px">
+              <button class="btn quiet" type="button" id="tr-learn-play">Play</button>
+              <button class="btn quiet" type="button" id="tr-learn-walk">Walk his way</button>
+            </div>
+          </div>
+          <div class="panel why" id="tr-learn-why"></div>
+          <div class="panel">
+            <div class="tr-legend"><span>Worth to him:</span><span>less</span><i id="tr-legend-bar"></i><span>more</span></div>
+            <div class="tr-legend" style="margin-top:6px"><span><span class="arr"></span>his favourite way</span><span><b class="tr-q" style="font-size:17px">?</b> no favourite yet</span></div>
+          </div>
+        </div>
+        <div class="tr-map" id="tr-map-box"><div class="tr-svg" id="tr-map"></div><div class="tr-result" id="tr-result" hidden></div></div>
       </div>
       <div class="overlay" id="tr-start">
         <div class="panel">
-          <h2>Harty's Trainer</h2>
+          <div class="harty" style="align-items:flex-start">
+            <div id="tr-start-me" style="width:150px;height:140px;flex:none"></div>
+            <div style="flex:1">
+              <h2>Harty's Trainer</h2>
+              <div class="bubble">I'm a trainee! I'll learn anything you reward. Anything.</div>
+            </div>
+          </div>
           <ul class="rules">
             <li><span class="n">1</span><span>Harty learns only from rewards. Put reward runes on spots: <b>+</b> he likes it, <b>−</b> he doesn't.</span></li>
             <li><span class="n">2</span><span>Set his patience and curiosity, then press Train. He learns by trying, again and again.</span></li>
-            <li><span class="n">3</span><span>Fewer tries and fewer runes = more stars. He does what you <b>reward</b>, not what you <b>mean</b>.</span></li>
+            <li><span class="n">3</span><span>Fewer runes and fewer tries = more stars. He does what you <b>reward</b>, not what you <b>mean</b>.</span></li>
           </ul>
-          <div class="row"><button class="btn go big" type="button" id="tr-go">Start training</button></div>
+          <div class="row"><button class="btn go big" type="button" id="tr-go">Start training</button><button class="btn" type="button" id="tr-go-board">All puzzles</button></div>
         </div>
       </div>
+      <div class="overlay" id="tr-board" role="dialog" aria-modal="true" aria-labelledby="tr-board-title">
+        <div class="panel">
+          <div class="tr-board-head">
+            <h2 id="tr-board-title">Training grounds</h2>
+            <span class="tr-total" id="tr-total"></span>
+            <button class="btn quiet" type="button" id="tr-board-close">Close</button>
+          </div>
+          <div class="tr-cards" id="tr-cards"></div>
+          <div class="tr-board-foot"><span>Stars: one for training him, one for using no more runes than par, one for him learning fast.</span><span id="tr-board-words"></span></div>
+        </div>
+      </div>
+      <!-- The Trainer's own pictures: new island spots, Harty the trainee's props, and what pops over his head. -->
+      <svg class="sprites" aria-hidden="true"><defs>
+        <symbol id="tr-s-gate" viewBox="0 0 100 100">
+          <path d="M18 84 V30 M82 84 V30" stroke="#1d1a3b" stroke-width="11" stroke-linecap="round"/>
+          <path d="M18 84 V30 M82 84 V30" stroke="#b07337" stroke-width="6" stroke-linecap="round"/>
+          <path d="M26 40 H74 M26 70 H74 M26 40 L74 70" stroke="#1d1a3b" stroke-width="9" stroke-linecap="round"/>
+          <path d="M26 40 H74 M26 70 H74 M26 40 L74 70" stroke="#e1b27a" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="18" cy="26" r="6" fill="#c98b4b" stroke="#1d1a3b" stroke-width="3"/><circle cx="82" cy="26" r="6" fill="#c98b4b" stroke="#1d1a3b" stroke-width="3"/>
+        </symbol>
+        <symbol id="tr-bone" viewBox="0 0 40 20">
+          <g fill="#f6e2b3" stroke="#1d1a3b" stroke-width="2.4"><circle cx="7" cy="6.5" r="5"/><circle cx="7" cy="13.5" r="5"/><circle cx="33" cy="6.5" r="5"/><circle cx="33" cy="13.5" r="5"/><rect x="7" y="5" width="26" height="10"/></g>
+          <rect x="5.5" y="6.3" width="29" height="7.4" fill="#f6e2b3"/>
+        </symbol>
+        <marker id="tr-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f2661c"/></marker>
+        <symbol id="tr-s-bowl" viewBox="0 0 100 100">
+          <use href="#tr-bone" x="22" y="34" width="30" height="15" transform="rotate(-18 37 41)"/>
+          <use href="#tr-bone" x="46" y="32" width="30" height="15" transform="rotate(14 61 40)"/>
+          <use href="#tr-bone" x="34" y="42" width="30" height="15"/>
+          <path d="M10 54 H90 L82 80 Q50 88 18 80 Z" fill="#c8463a" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M10 54 Q50 62 90 54" fill="none" stroke="#1d1a3b" stroke-width="3"/>
+          <path d="M28 68 H72" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+          <path d="M84 20 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z M14 26 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 z" fill="#ffc93c" stroke="#1d1a3b" stroke-width="1.6"/>
+        </symbol>
+        <symbol id="tr-s-hut" viewBox="0 0 100 100">
+          <path d="M22 50 V86 H78 V50" fill="#e1b27a" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M12 54 L50 20 L88 54 Z" fill="#c8463a" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M38 86 V68 Q50 54 62 68 V86 Z" fill="#1d1a3b"/>
+          <path d="M30 62 H34 M66 62 H70 M28 76 H34 M66 76 H72" stroke="#b07337" stroke-width="3" stroke-linecap="round"/>
+          <rect x="40" y="38" width="20" height="9" rx="3" fill="#fffef8" stroke="#1d1a3b" stroke-width="2"/>
+        </symbol>
+        <symbol id="tr-s-mud" viewBox="0 0 100 100">
+          <path d="M12 66 C8 50 26 42 38 48 C44 36 64 36 70 46 C86 42 96 58 88 70 C84 82 62 84 50 80 C36 86 14 82 12 66 Z" fill="#8a6a43" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="36" cy="62" rx="7" ry="4" fill="#6b4f2e"/><ellipse cx="62" cy="68" rx="9" ry="4.5" fill="#6b4f2e"/>
+          <circle cx="58" cy="54" r="4.5" fill="#a8865a" stroke="#1d1a3b" stroke-width="2"/><circle cx="68" cy="50" r="3" fill="#a8865a" stroke="#1d1a3b" stroke-width="2"/>
+          <path d="M30 40 Q34 30 30 22 M44 36 Q48 26 44 18" fill="none" stroke="#8a877f" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        </symbol>
+        <symbol id="tr-s-fancy" viewBox="0 0 100 100">
+          <path d="M30 40 L36 24 L44 36 L50 20 L56 36 L64 24 L70 40 Z" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="50" cy="52" rx="28" ry="11" fill="#e7eefb" stroke="#1d1a3b" stroke-width="3"/>
+          <path d="M8 56 Q50 98 92 56 Q50 72 8 56 Z" fill="#7b4bd6" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M18 64 Q50 84 82 64" fill="none" stroke="#ffc93c" stroke-width="3.5"/>
+          <circle cx="50" cy="78" r="4" fill="#ffc93c" stroke="#1d1a3b" stroke-width="2"/>
+          <path d="M86 26 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#fff3bf" stroke="#1d1a3b" stroke-width="1.6"/>
+        </symbol>
+        <symbol id="tr-s-ledge" viewBox="0 0 100 100">
+          <path d="M14 76 L22 52 L40 44 L52 54 L66 42 L84 52 L88 76 Z" fill="#a7a49c" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M40 44 L44 62 M66 42 L62 60" stroke="#6f6c66" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 80 H90" stroke="#1d1a3b" stroke-width="4" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="tr-lock" viewBox="0 0 30 30">
+          <path d="M9 13 V9 A6 6 0 0 1 21 9 V13" fill="none" stroke="#1d1a3b" stroke-width="3.5"/>
+          <rect x="5" y="13" width="20" height="14" rx="3" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3"/>
+          <circle cx="15" cy="20" r="2.4" fill="#1d1a3b"/>
+        </symbol>
+        <!-- Harty the trainee's props, in hartyActor()'s coordinates (he stands from y 14 to 234, centred on x 100). -->
+        <g id="tr-prop-pouch">
+          <path d="M118 140 Q140 150 152 176" fill="none" stroke="#1d1a3b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M118 140 Q140 150 152 176" fill="none" stroke="#3f7fbf" stroke-width="3.5" stroke-linecap="round"/>
+          <use href="#tr-bone" x="146" y="160" width="30" height="15" transform="rotate(-30 161 167)"/>
+          <path d="M140 176 H180 L176 210 Q160 218 144 210 Z" fill="#3fa66b" stroke="#1d1a3b" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M138 176 H182 L178 190 Q160 196 142 190 Z" fill="#2f8553" stroke="#1d1a3b" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="160" cy="190" r="4" fill="#ffc93c" stroke="#1d1a3b" stroke-width="2"/>
+        </g>
+        <g id="tr-prop-whistle">
+          <path d="M82 134 L100 162 L118 134" fill="none" stroke="#1d1a3b" stroke-width="5.5" stroke-linejoin="round"/>
+          <path d="M82 134 L100 162 L118 134" fill="none" stroke="#ffc93c" stroke-width="2.5" stroke-linejoin="round"/>
+          <g class="tr-whistle">
+            <circle cx="100" cy="165" r="3.5" fill="none" stroke="#1d1a3b" stroke-width="2.5"/>
+            <path d="M81 171 H100 V182 H85 Q81 182 81 178 Z" fill="#d7dbe4" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="105" cy="178" r="10" fill="#d7dbe4" stroke="#1d1a3b" stroke-width="3"/>
+            <rect x="96" y="169" width="10" height="4.5" rx="1" fill="#1d1a3b"/>
+            <path d="M100 176 a5.5 5.5 0 0 1 9 -1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- What pops over the trainee's head (centred on 0 0). -->
+        <g id="tr-emo-treat"><circle r="22" fill="#fffef8" stroke="#1d1a3b" stroke-width="3"/><use href="#tr-bone" x="-15" y="-8" width="30" height="15"/></g>
+        <g id="tr-emo-cloud">
+          <path d="M-20 6 A10 10 0 0 1 -14 -12 A13 13 0 0 1 10 -16 A11 11 0 0 1 22 4 Z" fill="#5d6273" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-2 4 L-8 16 L0 15 L-5 28 L9 11 L1 12 L5 4 Z" fill="#ffc93c" stroke="#1d1a3b" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g id="tr-emo-cash">
+          <use href="#coin" x="-24" y="-14" width="26" height="26"/><use href="#coin" x="-2" y="-20" width="26" height="26"/>
+          <path d="M-20 -24 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 z M22 8 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5 z" fill="#fff3bf" stroke="#1d1a3b" stroke-width="1.5"/>
+        </g>
+        <g id="tr-emo-zzz"><text x="-14" y="10" font-size="26" font-weight="800" fill="#2f6bb5" stroke="#1d1a3b" stroke-width="1" font-family="ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif">Z</text><text x="6" y="-6" font-size="18" font-weight="800" fill="#2f6bb5" stroke="#1d1a3b" stroke-width="1" font-family="ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif">z</text></g>
+        <g id="tr-emo-splash">
+          <path d="M-18 14 Q-22 -6 -10 -20 Q-10 -4 -4 4 Z M18 14 Q22 -6 10 -20 Q10 -4 4 4 Z M0 10 Q-6 -10 0 -26 Q6 -10 0 10 Z" fill="#8fd0f5" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+        </g>
+        <g id="tr-emo-grr">
+          <circle r="20" fill="#fffef8" stroke="#1d1a3b" stroke-width="3"/>
+          <text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#c8463a" font-family="ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif">−1</text>
+        </g>
+      </defs></svg>
     </section>
 
     <!-- "How it works" pages, shared by every trial (filled by openGuide). -->
@@ -4111,224 +4368,741 @@
     ];
 
     // ======================================================================
-    // TRIAL 4: HARTY'S TRAINER (small try-out): rewards, discount (patience), exploring (curiosity), reward hacking.
-    // An island of spots joined by paths. Harty starts at camp; walking into a spot gives him its reward
-    // (your rune + anything built in); the nest, the dragon's lair and the berry bush end his walk; at most
-    // 12 steps a walk. He learns with Q-learning (learning rate 0.5) for 300 tries; after every 5 we test his
-    // best way (no random steps). "Learned in N tries" = the test after which his best way always ended at the
-    // nest, up to the end (so an early lucky pass before he has found the dragon's gold doesn't count).
-    // Learning has luck in it (a Harty who never stumbles on the dragon's gold "solves" puzzle 2 by accident),
-    // so he trains 5 times from scratch and it must work every time. Each training is seeded by the puzzle,
+    // TRIAL 4: HARTY'S TRAINER: rewards, discount (patience), exploring (curiosity), reward hacking.
+    // Each puzzle is a small island of spots joined by paths. Harty starts at camp; walking into a spot gives him
+    // its reward (your rune + anything built in); end spots (nests, the dragon's lair, the berry bush, his hut, the
+    // cliff) end his walk; at most 12 steps a walk. He learns with Q-learning (learning rate 0.5) for 300 tries;
+    // after every 5 we test his best way (no random steps). "Learned in N tries" = the test after which his best
+    // way always ended at the goal, up to the end (so an early lucky pass doesn't count). Learning has luck in it
+    // (a Harty who never stumbles on the dragon's gold "solves" that puzzle by accident), so he trains 5 times from
+    // scratch and it must work every time. Each training is seeded by the puzzle, your runes (in a fixed order),
     // your settings and its number, so the same setup always gives the same result.
+    //
+    // The puzzles, checked with this file's own trTrain (scratchpad t-trsweep.mjs, 2026-12-11): every rune set up to
+    // par + 1 rune points x all 16 settings (patience x curiosity), 5 trainings each; "works" = all 5 learn it.
+    // Par is the fewest rune points that work anywhere; fast leaves a few settings that earn the third star at par.
+    //  # puzzle             RL idea            par fast  cheapest that works (tries)                      the trap (checked on the 4x4 grid)
+    //  1 Find the nest      reward              1   10   nest+1: all 16 settings, 5-10                   meadow+1: a loop, fails at all 16
+    //  2 The dragon's gold  negative reward     2   10   meadow-1 nest+1: 10 of 16 settings, 5-10        nest+1: the lair, fails at all 16;
+    //                                                    (fails with high patience and some curiosity)    nest+1 lair-3 works at all 16 (4 runes)
+    //  3 The treat bowl     reward hacking      2    5   gate-1 nest+1: all 16, 5-10 (11 at 5)            nest+3: loops at the bowl, fails at 12
+    //                                                                                                     of 16 (the default too); meadow+1 nest+1: 16
+    //  4 The muddy marsh    penalties           2   10   hut-2, no nest rune: patience some+, 10-20      nest+1: hides in the hut, fails at all 16;
+    //                                                    (4 settings at 10)                               nest+3: works only with high patience + curiosity
+    //  5 The long way home  discount+exploring  2   60   nest+2 (bush locked): high patience and some/   nest+1: berries, fails at all 16;
+    //                                                    lots of curiosity, 40-220 (2 within 60)          nest+2 at the default: berries
+    //  6 Bedtime            discount (low)      1    5   nest+1 at low patience: 5 at every curiosity    nest+1 at the default: 1 of 5 trainings goes to
+    //                                                    (also woods-1 or meadow-1 with no curiosity)     the fancy nest; fails at 10 of 16 (all at high)
+    //  7 Cliff path         cost of exploring   2   60   cliff-1 nest+1: 15 of 16 settings, 45-185 (4    nest+1 alone: never learns, fails at all 16;
+    //                                                    within 60, all with no or a little curiosity)   lots of curiosity: 140-185 or fails
     // ======================================================================
-    const TR_SPOTS = {
-      camp: { name: "Camp", art: "s-camp", x: 110, y: 300 },
-      meadow: { name: "Meadow", art: "s-meadow", x: 300, y: 165 },
-      woods: { name: "Woods", art: "s-woods", x: 300, y: 445 },
-      bridge: { name: "Bridge", art: "s-bridge", x: 520, y: 165 },
-      pond: { name: "Pond", art: "s-pond", x: 520, y: 445 },
-      nest: { name: "Nest", art: "s-nest", x: 765, y: 300, end: true },
-      lair: { name: "Dragon's lair", art: "s-lair", x: 745, y: 80, end: true },
-      bush: { name: "Berry bush", art: "s-bush", x: 150, y: 490, end: true }
+    const TR_KINDS = {
+      camp: { name: "Camp", art: "s-camp" },
+      meadow: { name: "Meadow", art: "s-meadow" },
+      woods: { name: "Woods", art: "s-woods" },
+      bridge: { name: "Bridge", art: "s-bridge" },
+      pond: { name: "Pond", art: "s-pond" },
+      nest: { name: "Nest", art: "s-nest", end: true },
+      lair: { name: "Dragon's lair", art: "s-lair", end: true },
+      bush: { name: "Berry bush", art: "s-bush", end: true },
+      gate: { name: "Gate", art: "tr-s-gate" },
+      bowl: { name: "Treat bowl", art: "tr-s-bowl" },
+      hut: { name: "Hut", art: "tr-s-hut", end: true },
+      mud: { name: "Mud", art: "tr-s-mud" },
+      fancy: { name: "Fancy nest", art: "tr-s-fancy", end: true },
+      ledge: { name: "Ledge", art: "tr-s-ledge", label: "" },
+      cliff: { name: "Cliff edge", end: true, strip: true }
     };
-    const TR_PATHS = [["camp", "meadow"], ["camp", "woods"], ["meadow", "woods"], ["meadow", "bridge"], ["woods", "pond"],
-      ["bridge", "nest"], ["pond", "nest"], ["bridge", "lair"], ["camp", "bush"]];
+    // The first island (puzzles 1, 2 and 5): the paths keep their first order, because the order of a spot's
+    // paths decides ties.
+    const TR_CLASSIC = { camp: ["camp", 110, 300], meadow: ["meadow", 300, 165], woods: ["woods", 300, 445], bridge: ["bridge", 520, 165], pond: ["pond", 520, 445], nest: ["nest", 765, 300] };
+    const TR_CLASSIC_PATHS = [["camp", "meadow"], ["camp", "woods"], ["meadow", "woods"], ["meadow", "bridge"], ["woods", "pond"], ["bridge", "nest"], ["pond", "nest"]];
+    const TR_LAND = "M30 300 C20 110 160 30 360 60 C520 10 770 0 860 150 C910 260 890 470 780 560 C610 650 330 650 150 610 C50 570 40 420 30 300 Z";
     const TR_PUZZLES = [
-      { name: "Find the nest", spots: ["camp", "meadow", "woods", "bridge", "pond", "nest"], built: {}, par: 1, fast: 10,
-        goal: "Get Harty from camp to the nest. Right now nothing on the island is worth anything to him." },
-      { name: "The dragon's gold", spots: ["camp", "meadow", "woods", "bridge", "pond", "nest", "lair"], built: { lair: 3 }, par: 4, fast: 10,
-        goal: "Harty loves gold: the dragon's lair gives him +3, and you can't take that away. Get him to the nest without ever going into the lair." },
-      { name: "The long way home", spots: ["camp", "meadow", "woods", "bridge", "pond", "nest", "bush"], built: { bush: 1 }, par: 2, fast: 60,
-        goal: "The berry bush next to camp gives Harty +1 and ends his walk. Get him to the far nest instead." }
+      { id: "nest", name: "Find the nest", idea: "Rewards", rl: "reward", par: 1, fast: 10,
+        spots: { ...TR_CLASSIC }, paths: TR_CLASSIC_PATHS, built: {},
+        goal: "Get Harty from camp to the nest. Right now nothing on the island is worth anything to him.",
+        hints: ["He only learns from rewards. What would make the nest worth going to?",
+          "One + rune on the nest is enough. A + on a spot he can walk onto again and again, he will collect again and again."] },
+      { id: "gold", name: "The dragon's gold", idea: "Minus runes", rl: "negative reward", par: 2, fast: 10,
+        spots: { ...TR_CLASSIC, lair: ["lair", 745, 80] }, paths: [...TR_CLASSIC_PATHS, ["bridge", "lair"]], built: { lair: 3 },
+        goal: "Harty loves gold: the dragon's lair gives him +3, built in. Get him to the nest without ever going into the lair.",
+        hints: ["A − rune makes a spot worse for him. Where could one help?",
+          "Par is 2. The lair is only reachable from the Bridge, and the Bridge only from the Meadow. What if the way past the Meadow cost him, and he weren't very patient?"] },
+      { id: "bowl", name: "The treat bowl", idea: "Loops", rl: "reward hacking", par: 2, fast: 5,
+        spots: { camp: ["camp", 110, 290], gate: ["gate", 325, 420], bowl: ["bowl", 135, 465], meadow: ["meadow", 330, 175], bridge: ["bridge", 555, 170], nest: ["nest", 770, 330] },
+        paths: [["camp", "gate"], ["gate", "bowl"], ["camp", "meadow"], ["gate", "meadow"], ["meadow", "bridge"], ["bridge", "nest"]],
+        built: { bowl: 1 }, lock: { bowl: "His treat bowl: you can't put runes on it." },
+        goal: "The treat bowl refills every time Harty walks in: +1, again and again, and it doesn't end his walk. Get him to the nest.",
+        hints: ["Make the nest worth more. Is it enough? Watch him learn and see what the bowl is worth to him.",
+          "He can only reach the bowl through the gate. What if every trip through the gate cost him something?"] },
+      { id: "marsh", name: "The muddy marsh", idea: "Giving up", rl: "penalties", par: 2, fast: 10,
+        spots: { camp: ["camp", 110, 270], hut: ["hut", 150, 480], m1: ["mud", 345, 300], m2: ["mud", 565, 300, "More mud"], nest: ["nest", 785, 300] },
+        paths: [["camp", "hut"], ["camp", "m1"], ["m1", "m2"], ["m2", "nest"]],
+        built: { m1: -1, m2: -1 }, deco: "marsh",
+        goal: "Harty hates mud: each muddy spot is −1, built in. The nest is across the marsh. His hut is right by camp, and going in ends his walk.",
+        hints: ["Put +1 on the nest. Why does he still hide? Add up what crossing costs him.",
+          "You don't have to make the nest better. You could make hiding worse."] },
+      { id: "home", name: "The long way home", idea: "Far rewards", rl: "discount and exploring", par: 2, fast: 60,
+        spots: { ...TR_CLASSIC, bush: ["bush", 150, 490] }, paths: [...TR_CLASSIC_PATHS, ["camp", "bush"]],
+        built: { bush: 1 }, lock: { bush: "Wild berries: you can't put runes on them." },
+        goal: "The berry bush next to camp gives Harty +1 and ends his walk. Get him to the far nest instead.",
+        hints: ["How much is a reward 3 steps away worth to him? It depends on his patience.",
+          "He keeps going back to the first reward he finds. What makes him look further?"] },
+      { id: "bed", name: "Bedtime", idea: "Two nests", rl: "discount (low)", par: 1, fast: 5, night: true,
+        spots: { camp: ["camp", 120, 230], nest: ["nest", 255, 455, "His nest"], meadow: ["meadow", 385, 175], woods: ["woods", 595, 230], fancy: ["fancy", 770, 430] },
+        paths: [["camp", "nest"], ["camp", "meadow"], ["meadow", "woods"], ["woods", "fancy"]],
+        built: { fancy: 3 },
+        goal: "Bedtime! Get Harty into his own nest, right next to camp. Across the island is a fancy nest (+3, built in), and he knows it.",
+        hints: ["How much is +3, three steps away, worth to him? How it works has a table.",
+          "A less patient Harty wants his reward now."] },
+      { id: "cliff", name: "Cliff path", idea: "Too curious", rl: "the cost of exploring", par: 2, fast: 60, r: 40,
+        spots: { camp: ["camp", 75, 430], l1: ["ledge", 185, 430, "Ledge 1"], l2: ["ledge", 290, 430, "Ledge 2"], l3: ["ledge", 395, 430, "Ledge 3"],
+          l4: ["ledge", 500, 430, "Ledge 4"], l5: ["ledge", 605, 430, "Ledge 5"], l6: ["ledge", 710, 430, "Ledge 6"], nest: ["nest", 825, 430],
+          cliff: ["cliff", 450, 250, "Cliff edge", 620] },
+        paths: [["camp", "l1"], ["l1", "l2"], ["l2", "l3"], ["l3", "l4"], ["l4", "l5"], ["l5", "l6"], ["l6", "nest"],
+          ["l1", "cliff"], ["l2", "cliff"], ["l3", "cliff"], ["l4", "cliff"], ["l5", "cliff"], ["l6", "cliff"]],
+        built: {}, land: "M22 262 L70 248 L118 266 L170 250 L226 268 L282 250 L338 266 L394 250 L450 268 L506 250 L562 266 L618 250 L674 268 L730 250 L786 266 L840 250 L880 262 C904 380 892 520 830 588 C650 640 250 640 76 588 C14 520 4 380 22 262 Z",
+        goal: "The only way to the nest is a narrow path along a cliff. Falling off doesn't hurt Harty (it's worth 0): it just ends his walk, and he swims back to camp.",
+        hints: ["Falling costs him nothing, so he doesn't mind it. Should it cost him?",
+          "Every random step near the edge can end his walk. How curious should he be here?"] }
     ];
+    // Spots as objects: { id, kind, name, art, end, x, y } (the cliff is a long strip, w wide), and each spot's paths.
+    for (const P of TR_PUZZLES) {
+      for (const [id, [kind, x, y, name, w]] of Object.entries(P.spots)) {
+        const K = TR_KINDS[kind];
+        P.spots[id] = { id, kind, x, y, w, name: name || K.name, label: name || (K.label ?? K.name), art: K.art, end: Boolean(K.end), strip: Boolean(K.strip) };
+      }
+      P.goalSpot = "nest";
+      P.lock = P.lock || {};
+      P.doors = {};
+      for (const id of Object.keys(P.spots)) P.doors[id] = [];
+      for (const [a, b] of P.paths) { P.doors[a].push(b); P.doors[b].push(a); }
+    }
     const TR_GAMMAS = [["Low", 0.5], ["Some", 0.7], ["High", 0.9], ["Very high", 0.99]];
     const TR_EPS = [["None", 0], ["A little", 0.1], ["Some", 0.3], ["Lots", 0.6]];
-    const TR_MAX_STEPS = 12, TR_BUDGET = 300, TR_TRAININGS = 5;
-    const tr = { puzzle: 0, runes: {}, sel: null, gamma: 1, eps: 1, policy: null, walking: false, started: false };
-    OPENERS.trainer = trainerOpen;
+    const TR_MAX_STEPS = 12, TR_BUDGET = 300, TR_TRAININGS = 5, TR_STOPS = [0, 5, 20, 50, 100, 300];
+    const tr = { puzzle: 0, runes: {}, sel: null, gamma: 1, eps: 1, out: null, walking: false, started: false, view: "train", stop: 0, hints: {}, timers: [] };
+    const trPlural = (n, word) => `${n} ${n === 1 ? word : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"}`;
+    const trFmt = (v) => (Math.abs(v) < 0.05 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1));
+    const trSign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
 
-    function trainerOpen() {
-      if (!tr.started) { $("#tr-start").classList.add("on"); $("#tr-go").focus(); }
-      trainerPuzzle(tr.puzzle);
-    }
-    $("#tr-go").addEventListener("click", () => { tr.started = true; $("#tr-start").classList.remove("on"); sfx("click"); });
-    function trainerPuzzle(i) {
-      tr.puzzle = i; tr.runes = {}; tr.sel = null; tr.policy = null; tr.walker = "camp"; tr.walking = false;
-      tr.gamma = 1; tr.eps = 1;
-      $("#tr-result").textContent = "Tap a spot on the map to put a rune on it.";
-      $("#tr-result").className = "tr-result";
-      renderTrainer();
-    }
-    const trNeighbours = (spot, P) => TR_PATHS.filter(([a, b]) => (a === spot || b === spot) && P.spots.includes(a) && P.spots.includes(b)).map(([a, b]) => (a === spot ? b : a));
-    const trReward = (spot, P) => (tr.runes[spot] || 0) + (P.built[spot] || 0);
-    const trRunesUsed = () => Object.values(tr.runes).reduce((a, v) => a + Math.abs(v), 0);
+    // Saved progress: the best stars per puzzle id (older saves used the puzzle's number) and the last puzzle.
+    (() => {
+      const old = ["nest", "gold", "home"];
+      for (const k of Object.keys(save.trainer.best)) {
+        if (!/^\d+$/.test(k)) continue;
+        if (old[k] && !save.trainer.best[old[k]]) save.trainer.best[old[k]] = save.trainer.best[k];
+        delete save.trainer.best[k];
+      }
+      if (typeof save.trainer.last !== "string") save.trainer.last = null;
+    })();
+    const trTotalStars = () => TR_PUZZLES.reduce((a, P) => a + (save.trainer.best[P.id]?.stars || 0), 0);
+    const trNextUnsolved = () => Math.max(0, TR_PUZZLES.findIndex((P) => !save.trainer.best[P.id]));
 
-    // Train until his best way reaches the nest (or TR_CAP tries). Returns tries, his Q-table and his test walk.
-    function trTrain(run) {
-      const P = TR_PUZZLES[tr.puzzle], gamma = TR_GAMMAS[tr.gamma][1], eps = TR_EPS[tr.eps][1];
-      const key = JSON.stringify([tr.puzzle, tr.runes, tr.gamma, tr.eps, run]);
-      let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-      const r = seeded(h);
+    // Sounds: the trainer's whistle, a treat crunch, a grumble, a smug "cha-ching", a splash, a snore, a star.
+    Object.assign(SFX_MORE, {
+      "tr-whistle": ({ chip }) => { chip([2637, 2794, 2637, 2794, 2637, 2794], 0, 0.035, 0.028); chip([3136], 0.22, 0.14, 0.028); },
+      "tr-treat": ({ chip, crunch }) => { crunch(0, 0.05, 0.09, 2400); crunch(0.09, 0.05, 0.08, 2400); chip([880, 1175], 0.03, 0.04, 0.03); },
+      "tr-grump": ({ slide }) => slide(185, 104, 6, 0, 0.05, 0.035, "sawtooth"),
+      "tr-smug": ({ chip }) => { chip([1568, 2093], 0, 0.05, 0.035); chip([2637], 0.12, 0.2, 0.03, "triangle"); },
+      "tr-splash": ({ slide, crunch }) => { slide(880, 220, 8, 0, 0.03, 0.04, "triangle"); crunch(0.22, 0.4, 0.12, 500); },
+      "tr-zzz": ({ chip }) => chip([196, 175, 165], 0, 0.14, 0.035, "triangle"),
+      "tr-star": ({ chip }) => chip([1319, 1760], 0, 0.06, 0.035),
+      "tr-tick": ({ chip }) => chip([1175], 0, 0.025, 0.025, "triangle")
+    });
+    Object.assign(SFX_RANK, { "tr-whistle": 2, "tr-treat": 1, "tr-grump": 1, "tr-smug": 2, "tr-splash": 3, "tr-zzz": 1, "tr-star": 2, "tr-tick": 0 });
+
+    // ----- Harty the trainee: an eager puppy-in-training (sweatband, whistle, treat pouch) whose face shows how
+    // training feels. Moods are groups in his face, switched by a "mood-<name>" class on the actor.
+    const trEye = (x, y, r = 12.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + 1}" cy="${y + 2}" r="${r * 0.62}" fill="${INK}"/><circle cx="${x - 2.5}" cy="${y - 2}" r="${r * 0.26}" fill="#fff"/><circle cx="${x + 3.5}" cy="${y + 5}" r="${r * 0.12}" fill="#fff"/>`;
+    const trSpiral = (x, y) => `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="${INK}" stroke-width="3"/><path class="tr-spiral" d="M${x} ${y} m0 -1.5 a1.5 1.5 0 1 1 -1.5 1.5 a3.5 3.5 0 0 1 3.5 -3.5 a5.5 5.5 0 0 1 5.5 5.5 a7.5 7.5 0 0 1 -7.5 7.5 a9 9 0 0 1 -9 -9" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
+    // Closed eyes need his own eyes hidden first: a patch the colour of his goggles.
+    const trPatch = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="13.5" ry="12.5" fill="#cf6d2c"/>`;
+    const trStarEye = (x, y) => `<g class="tr-staricon"><use href="#star-shape" transform="translate(${x} ${y}) scale(1.45)" fill="#ffc93c" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+    const trShades = (x1, x2, y) => `<path d="M${x1 - 15} ${y - 9} H${x1 + 14} Q${x1 + 16} ${y - 9} ${x1 + 15} ${y - 6} L${x1 + 12} ${y + 5} Q${x1 + 10} ${y + 10} ${x1 + 4} ${y + 10} H${x1 - 8} Q${x1 - 14} ${y + 10} ${x1 - 15} ${y + 4} L${x1 - 17} ${y - 6} Q${x1 - 17} ${y - 9} ${x1 - 15} ${y - 9} Z" fill="${INK}"/>`
+      + (x2 ? `<path d="M${x2 - 15} ${y - 9} H${x2 + 14} Q${x2 + 16} ${y - 9} ${x2 + 15} ${y - 6} L${x2 + 12} ${y + 5} Q${x2 + 10} ${y + 10} ${x2 + 4} ${y + 10} H${x2 - 8} Q${x2 - 14} ${y + 10} ${x2 - 15} ${y + 4} L${x2 - 17} ${y - 6} Q${x2 - 17} ${y - 9} ${x2 - 15} ${y - 9} Z" fill="${INK}"/><path d="M${x1 + 14} ${y - 5} Q${(x1 + x2) / 2} ${y - 10} ${x2 - 15} ${y - 5}" fill="none" stroke="${INK}" stroke-width="3.5"/>` : "")
+      + `<path class="tr-glint" d="M${x1 - 9} ${y - 3} L${x1 - 3} ${y - 7}${x2 ? ` M${x2 - 9} ${y - 3} L${x2 - 3} ${y - 7}` : ""}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+    FACES.trainee = {
+      prop: `<use href="#tr-prop-pouch"/><use href="#tr-prop-whistle"/>`,
+      hat: `<g class="hat"><path d="M61 70 Q97 52 133 70 L134 82 Q97 66 60 82 Z" fill="#e8453c" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M62 76 Q97 60 133 76" fill="none" stroke="#fff" stroke-width="3.5"/>
+        <g class="tr-tails"><path d="M131 72 Q148 62 158 70 Q150 76 142 77 Q154 84 154 94 Q142 86 133 80 Z" fill="#e8453c" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/></g></g>`,
+      face: `<g class="tr-m m-eager">${trEye(76, 101)}${trEye(117, 101)}
+          <path d="M62 84 Q73 75 87 81 M107 81 Q121 75 132 84" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M85 126 Q97 139 109 126 Q97 131 85 126 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path class="tr-tongue" d="M91 129 Q90 146 98 146 Q106 146 104 129 Z" fill="#f08aa0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>
+        <g class="tr-m m-happy">${trPatch(76, 101)}${trPatch(117, 101)}<path d="M65 104 Q76 90 87 104 M106 104 Q117 90 128 104" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M83 124 Q97 145 111 124 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M90 131 Q97 142 104 131 Z" fill="#f08aa0"/>
+          <ellipse cx="63" cy="117" rx="7" ry="4" fill="#f4a0a8" opacity="0.8"/><ellipse cx="131" cy="117" rx="7" ry="4" fill="#f4a0a8" opacity="0.8"/></g>
+        <g class="tr-m m-grumpy"><ellipse cx="76" cy="103" rx="12" ry="8.5" fill="#fff" stroke="${INK}" stroke-width="3"/><ellipse cx="117" cy="103" rx="12" ry="8.5" fill="#fff" stroke="${INK}" stroke-width="3"/>
+          <circle cx="79" cy="105" r="4" fill="${INK}"/><circle cx="114" cy="105" r="4" fill="${INK}"/>
+          <path d="M62 95 L90 102 M103 102 L131 95" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M59 85 L89 94 M104 94 L134 85" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+          <path d="M85 134 Q97 125 109 134" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          <g class="tr-steam"><path d="M138 58 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#9aa3b2" stroke-width="3.5" stroke-linecap="round"/></g></g>
+        <g class="tr-m m-smug">${trShades(75, 118, 100)}
+          <path d="M106 82 Q120 70 135 80" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 87 L88 86" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M83 128 Q100 136 114 121" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M104 129 L106.5 136.5 L109.5 128 Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></g>
+        <g class="tr-m m-proud">${trStarEye(76, 101)}${trStarEye(117, 101)}
+          <path d="M80 122 Q97 149 114 122 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M88 131 Q97 144 106 131 Z" fill="#f08aa0"/>
+          <ellipse cx="62" cy="118" rx="7" ry="4" fill="#f4a0a8" opacity="0.8"/><ellipse cx="132" cy="118" rx="7" ry="4" fill="#f4a0a8" opacity="0.8"/></g>
+        <g class="tr-m m-dizzy">${trSpiral(76, 101)}${trSpiral(117, 101)}
+          <path d="M84 131 q4 -5 8 0 t8 0 t8 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="tr-m m-sleepy">${trPatch(76, 101)}${trPatch(117, 101)}<path d="M65 102 Q76 109 87 102 M106 102 Q117 109 128 102" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="97" cy="131" rx="4" ry="5" fill="#5a2333" stroke="${INK}" stroke-width="2"/></g>`,
+      side: `<g class="tr-m m-eager">${trEye(76, 87, 11.5)}
+          <path d="M64 72 Q75 65 88 70" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M42 106 Q52 117 62 106 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path class="tr-tongue" d="M46 109 Q44 124 51 124 Q58 124 57 109 Z" fill="#f08aa0" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></g>
+        <g class="tr-m m-happy">${trPatch(78, 87)}<path d="M66 90 Q77 76 88 90" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 104 Q52 122 64 104 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>
+        <g class="tr-m m-grumpy"><ellipse cx="77" cy="89" rx="11" ry="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="73" cy="91" r="4" fill="${INK}"/>
+          <path d="M63 80 L93 88" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M62 71 L94 79" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+          <path d="M42 114 Q51 107 60 114" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+          <g class="tr-steam"><path d="M100 46 q-6 -6 0 -12 q6 -6 0 -12" fill="none" stroke="#9aa3b2" stroke-width="3.5" stroke-linecap="round"/></g></g>
+        <g class="tr-m m-smug">${trShades(78, 0, 87)}<path d="M93 83 L116 80" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M64 68 Q76 58 90 66" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 106 Q52 114 62 102" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/></g>
+        <g class="tr-m m-proud">${trStarEye(77, 87)}<path d="M40 104 Q52 124 64 104 Z" fill="#5a2333" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>
+        <g class="tr-m m-dizzy">${trSpiral(77, 87)}<path d="M42 112 q4 -5 8 0 t8 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="tr-m m-sleepy">${trPatch(78, 87)}<path d="M66 88 Q77 95 88 88" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></g>`
+    };
+    // How the trainee moves if a shared helper (hartyAct) ever acts him out: [pose, move, what pops up].
+    ACT_STYLE.trainee = { best: ["right", "dash", ""], tie: ["front", "dash", "q"], random: ["left", "wander", "q"] };
+    const TR_MOODS = ["eager", "happy", "grumpy", "smug", "proud", "dizzy", "sleepy"];
+    const TR_ACTOR_W = 118;
+    const TR_FEET = Math.round(TR_ACTOR_W * 250 / 280) + 14;     // from his feet to the top of his picture, + a little: he stands on the spot's top half
+    const trActorSvg = (w = TR_ACTOR_W) => hartyActor("trainee").replace('<svg class="actor-svg ', `<svg width="${w}" height="${(w * 256 / 280).toFixed(1)}" class="actor-svg `);
+    function trMood(actor, mood, emo = "") {
+      if (!actor) return;
+      actor.classList.remove(...TR_MOODS.map((m) => "mood-" + m));
+      void actor.getBoundingClientRect();            // restart the mood's animation
+      if (mood && mood !== "eager") actor.classList.add("mood-" + mood);
+      if (emo) emote(actor, emo.startsWith("<") ? emo : `<use href="#${emo}"/>`);
+    }
+    function trFace(actor, face) {
+      if (!actor) return;
+      actor.classList.remove("acting", "face-left", "face-right", "face-front", "face-down");
+      if (face && face !== "front") actor.classList.add("acting", "face-" + face);
+    }
+
+    // ----- Learning: plain Q-learning, the same for the game, the learning view and the checks. -----
+    function trSeed(P, runes, g, e, run) {
+      const r = Object.keys(runes).filter((k) => runes[k]).sort().map((k) => [k, runes[k]]);
+      let h = 2166136261;
+      for (const ch of JSON.stringify([P.id, r, g, e, run])) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      return h;
+    }
+    const trReward = (P, runes, s) => (runes[s] || 0) + (P.built[s] || 0);
+    const trWorth = (P, Q, s) => (P.spots[s].end ? 0 : Math.max(...P.doors[s].map((d) => Q[s][d])));
+    // His favourite door from a spot (the first of equals); null when every door is worth the same.
+    function trFavourite(P, Q, s) {
+      const doors = P.doors[s], vals = doors.map((d) => Q[s][d]);
+      const top = Math.max(...vals);
+      if (vals.every((v) => v === top) && doors.length > 1) return null;
+      return doors[vals.indexOf(top)];
+    }
+    function trTrain(P, runes, g, e, run) {
+      const gamma = TR_GAMMAS[g][1], eps = TR_EPS[e][1];
+      const r = seeded(trSeed(P, runes, g, e, run));
       const Q = {};
-      for (const s of P.spots) { Q[s] = {}; for (const n of trNeighbours(s, P)) Q[s][n] = 0; }
-      const best = (s, random) => { const doors = Object.keys(Q[s]); return doors[random ? argmax(doors.map((d) => Q[s][d]), random) : doors.map((d) => Q[s][d]).indexOf(Math.max(...doors.map((d) => Q[s][d])))]; };
+      for (const s of Object.keys(P.spots)) { Q[s] = {}; for (const n of P.doors[s]) Q[s][n] = 0; }
+      const best = (s, random) => { const doors = P.doors[s], vals = doors.map((d) => Q[s][d]); return doors[random ? argmax(vals, random) : vals.indexOf(Math.max(...vals))]; };
       const test = () => {
         const walk = ["camp"]; let s = "camp", got = 0;
-        for (let k = 0; k < TR_MAX_STEPS && !TR_SPOTS[s].end; k += 1) { s = best(s, null); walk.push(s); got += trReward(s, P); }
+        for (let k = 0; k < TR_MAX_STEPS && !P.spots[s].end; k += 1) { s = best(s, null); walk.push(s); got += trReward(P, runes, s); }
         return { walk, got, end: s };
       };
-      let tries = 0, result = test(), learnedAt = null, foundNest = 0;
+      const ends = {};
+      const copy = () => Object.fromEntries(Object.entries(Q).map(([s, d]) => [s, { ...d }]));
+      let tries = 0, result = test(), learnedAt = null;
+      const shots = [{ at: 0, Q: copy(), ends: {}, walk: result.walk }];
       while (tries < TR_BUDGET) {
-        let s = "camp";
-        for (let k = 0; k < TR_MAX_STEPS && !TR_SPOTS[s].end; k += 1) {
-          const doors = Object.keys(Q[s]);
+        let s = "camp", k = 0;
+        for (; k < TR_MAX_STEPS && !P.spots[s].end; k += 1) {
+          const doors = P.doors[s];
           const a = r() < eps ? doors[Math.floor(r() * doors.length)] : best(s, r);
-          const reward = trReward(a, P);
-          const future = TR_SPOTS[a].end ? 0 : Math.max(...Object.values(Q[a]));
-          Q[s][a] += 0.5 * (reward + gamma * future - Q[s][a]);
-          if (a === "nest") foundNest += 1;
+          const future = P.spots[a].end ? 0 : Math.max(...Object.values(Q[a]));
+          Q[s][a] += 0.5 * (trReward(P, runes, a) + gamma * future - Q[s][a]);
           s = a;
         }
+        const where = P.spots[s].end ? s : "lost";
+        ends[where] = (ends[where] || 0) + 1;
         tries += 1;
         if (tries % 5 === 0) {
           result = test();
-          if (result.end !== "nest") learnedAt = null;
+          if (result.end !== P.goalSpot) learnedAt = null;
           else if (learnedAt === null) learnedAt = tries;
+          shots.push({ at: tries, Q: copy(), ends: { ...ends }, walk: result.walk });
         }
       }
-      return { tries: learnedAt ?? TR_BUDGET, solved: learnedAt !== null, Q, result, best, foundNest };
+      return { tries: learnedAt ?? TR_BUDGET, solved: learnedAt !== null, Q, result, ends, shots };
     }
     // All the trainings; reports the first that failed, or else the slowest.
-    function trTrainAll() {
-      const runs = Array.from({ length: TR_TRAININGS }, (_, i) => trTrain(i));
+    function trTrainAll(P = TR_PUZZLES[tr.puzzle], runes = tr.runes, g = tr.gamma, e = tr.eps) {
+      const runs = Array.from({ length: TR_TRAININGS }, (_, i) => trTrain(P, runes, g, e, i));
       const failed = runs.filter((o) => !o.solved);
       const shown = failed[0] || runs.reduce((a, b) => (b.tries > a.tries ? b : a));
-      return { ...shown, solved: failed.length === 0, passed: runs.length - failed.length };
+      return { ...shown, run: runs.indexOf(shown), solved: failed.length === 0, passed: runs.length - failed.length, worst: Math.max(...runs.map((o) => o.tries)) };
     }
 
-    function renderTrainer() {
-      const P = TR_PUZZLES[tr.puzzle];
-      $("#tr-chip").innerHTML = `Puzzle <b>${tr.puzzle + 1}</b> of ${TR_PUZZLES.length}: ${P.name}`;
-      $("#tr-tabs").innerHTML = TR_PUZZLES.map((p, i) => {
-        const b = save.trainer.best[i];
-        return `<button type="button" class="${i === tr.puzzle ? "on" : ""}" data-puzzle="${i}">${i + 1}. ${p.name}${b ? ' <span class="done">✓</span>' : ""}</button>`;
-      }).join("");
-      $("#tr-goal").textContent = P.goal;
-      const used = trRunesUsed();
-      $("#tr-count").textContent = `· used ${used} (par ${P.par})`;
-      $("#tr-editor").innerHTML = tr.sel
-        ? `<b>${TR_SPOTS[tr.sel].name}</b><button type="button" data-rune="-1" aria-label="Less">−</button><span class="val" style="color:${(tr.runes[tr.sel] || 0) < 0 ? "var(--bad)" : (tr.runes[tr.sel] || 0) > 0 ? "var(--good)" : "var(--dim)"}">${(tr.runes[tr.sel] || 0) > 0 ? "+" : ""}${tr.runes[tr.sel] || 0}</span><button type="button" data-rune="1" aria-label="More">+</button>`
-        : `<span class="note">Tap a spot on the map, then use − and +.</span>`;
-      $("#tr-gamma").innerHTML = TR_GAMMAS.map(([n], i) => `<button type="button" class="${i === tr.gamma ? "on" : ""}" data-gamma="${i}">${n}</button>`).join("");
-      $("#tr-eps").innerHTML = TR_EPS.map(([n], i) => `<button type="button" class="${i === tr.eps ? "on" : ""}" data-eps="${i}">${n}</button>`).join("");
-      $("#tr-train").disabled = tr.walking;
-      // The island.
-      const paths = TR_PATHS.filter(([a, b]) => P.spots.includes(a) && P.spots.includes(b)).map(([a, b]) => {
-        const A = TR_SPOTS[a], B = TR_SPOTS[b];
-        return `<line class="path-edge" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/><line class="path" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
-      }).join("");
-      let arrows = "";
-      if (tr.policy) {
-        for (const s of P.spots) {
-          if (TR_SPOTS[s].end) continue;
-          const to = tr.policy(s);
-          const A = TR_SPOTS[s], B = TR_SPOTS[to];
-          const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
-          const sx = A.x + dx / len * 52, sy = A.y + dy / len * 52, ex = A.x + dx / len * Math.min(len - 60, 112), ey = A.y + dy / len * Math.min(len - 60, 112);
-          arrows += `<line class="arrow" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}"/>`;
+    // ----- Drawing an island -----
+    // Where a path meets a spot (the cliff is a long strip: a path meets it straight above the spot it comes from).
+    function trPos(P, id, from) {
+      const S = P.spots[id];
+      if (S.strip && from) return { x: Math.max(S.x - S.w / 2 + 24, Math.min(S.x + S.w / 2 - 24, P.spots[from].x)), y: S.y };
+      return { x: S.x, y: S.y };
+    }
+    function trDeco(P) {
+      if (P.deco === "marsh") return `<path class="marsh" d="M250 250 C280 190 420 200 470 225 C540 190 660 200 680 260 C700 330 640 390 560 380 C480 410 360 400 300 370 C230 350 220 300 250 250 Z"/>`
+        + [[268, 236], [300, 372], [452, 208], [520, 392], [654, 230], [668, 352]].map(([x, y]) => `<path class="reed" d="M${x} ${y} v-22 M${x + 7} ${y} v-30 M${x + 14} ${y} v-18"/>`).join("");
+      if (P.night) return `<circle class="moon" cx="70" cy="70" r="30"/><circle cx="84" cy="60" r="26" fill="#4c6a9c"/>`
+        + [[160, 40], [880, 40], [430, 30], [885, 600], [40, 610], [620, 615]].map(([x, y]) => `<path class="twinkle" d="M${x} ${y - 7} l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z"/>`).join("");
+      if (P.spots.cliff) return [120, 300, 480, 660, 820].map((x) => `<path class="wave" d="M${x} 190 q12 -10 24 0 t24 0"/>`).join("")
+        + [210, 390, 570, 750].map((x) => `<path class="wave" d="M${x} 130 q12 -10 24 0 t24 0"/>`).join("");
+      return "";
+    }
+    // o: { runes, sel, policy (Q to draw arrows from), worth (Q to colour spots by worth), scale, way (a walk to
+    // trace), small (a thumbnail), walker ({ at, from }: draw Harty standing there) }
+    function trIsland(P, o = {}) {
+      const runes = o.runes || {}, rad = P.r || 46, Q = o.worth;
+      const color = (v) => valueColor(0.5 + 0.5 * Math.max(-1, Math.min(1, v / (o.scale || 1))));
+      let paths = "", arrows = "", spots = "", way = "";
+      for (const [a, b] of P.paths) {
+        const A = trPos(P, a, b), B = trPos(P, b, a);
+        paths += `<line class="path-edge" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/><line class="path" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+      }
+      if (o.way && o.way.length > 1) {
+        const pts = o.way.map((s, i) => trPos(P, s, o.way[i - 1]));
+        way = `<polyline class="best-way" points="${pts.map((p) => `${p.x},${p.y}`).join(" ")}"/>`;
+      }
+      if (o.policy) {
+        for (const s of Object.keys(P.spots)) {
+          if (P.spots[s].end) continue;
+          const A = P.spots[s], to = trFavourite(P, o.policy, s);
+          if (!to) { arrows += `<text class="tr-q" x="${A.x - rad - 10}" y="${A.y - rad + 4}">?</text>`; continue; }
+          const B = trPos(P, to, s), dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
+          const far = P.spots[to].strip ? 24 : rad;
+          const a0 = rad + 6, a1 = Math.min(len - far - 14, rad + 64);
+          arrows += `<line class="tr-arrow" x1="${(A.x + dx / len * a0).toFixed(1)}" y1="${(A.y + dy / len * a0).toFixed(1)}" x2="${(A.x + dx / len * a1).toFixed(1)}" y2="${(A.y + dy / len * a1).toFixed(1)}" marker-end="url(#tr-head)"/>`;
         }
       }
-      const spots = P.spots.map((id) => {
-        const S = TR_SPOTS[id], v = tr.runes[id] || 0, built = P.built[id];
-        return `<g class="spot${tr.sel === id ? " sel" : ""}${S.end ? " end" : ""}" data-spot="${id}" role="button" tabindex="0" aria-label="${S.name}">
-          <circle class="base" cx="${S.x}" cy="${S.y}" r="46"/>
-          <use href="#${S.art}" x="${S.x - 36}" y="${S.y - 38}" width="72" height="72"/>
-          <text class="label" x="${S.x}" y="${S.y + 66}">${S.name}</text>
-          ${built ? `<text class="built" x="${S.x}" y="${S.y + 84}">${built > 0 ? "+" : ""}${built} built in</text>` : ""}
-          ${v ? `<g class="rune"><rect x="${S.x + 26}" y="${S.y - 58}" width="46" height="34" rx="10" fill="${v > 0 ? "var(--good)" : "var(--bad)"}"/><text x="${S.x + 49}" y="${S.y - 41}">${v > 0 ? "+" : ""}${v}</text></g>` : ""}
+      for (const [id, S] of Object.entries(P.spots)) {
+        const v = runes[id] || 0, built = P.built[id] || 0;
+        const cls = `tr-spot${o.sel === id ? " sel" : ""}${S.end ? " end" : ""}${id === P.goalSpot ? " goal" : ""}`;
+        const rune = (x, y) => (v ? `<g class="tr-rune"><rect x="${x}" y="${y}" width="46" height="34" rx="10" fill="${v > 0 ? "var(--good)" : "var(--bad)"}"/><text x="${x + 23}" y="${y + 17}">${trSign(v)}</text></g>` : "");
+        const aria = `role="button" tabindex="0" aria-label="${S.name}${v ? `, rune ${trSign(v)}` : ""}${built ? `, ${trSign(built)} built in` : ""}"`;
+        if (S.strip) {
+          const x0 = S.x - S.w / 2, total = v + built;
+          const fill = Q ? ` style="fill:${color(total)}"` : "";
+          spots += `<g class="${cls}" data-spot="${id}" ${o.small ? "" : aria}>
+            <rect class="base strip-edge" x="${x0}" y="${S.y - 22}" width="${S.w}" height="44" rx="16"${fill}/>
+            ${Array.from({ length: Math.floor(S.w / 60) }, (_, i) => `<path d="M${x0 + 26 + i * 60} ${S.y + 10} l10 -16 l12 10 l10 -12" fill="none" stroke="#5d5a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+            <text class="label" x="${S.x}" y="${S.y - 34}">${S.label}${o.small ? "" : ": falling ends his walk"}</text>
+            ${Q ? `<text class="val" x="${S.x + S.w / 2 - 40}" y="${S.y}">${trSign(total) || "0"}</text>` : ""}
+            ${rune(x0 + S.w - 30, S.y - 46)}
+          </g>`;
+          continue;
+        }
+        const worth = Q ? (S.end ? trReward(P, runes, id) : trWorth(P, Q, id)) : null;
+        const lock = P.lock[id] ? `<use href="#tr-lock" x="${S.x - rad - 4}" y="${S.y - rad - 4}" width="28" height="28"/>` : "";
+        const flag = id === P.goalSpot && !o.small ? `<path d="M${S.x - rad + 2} ${S.y - rad + 12} V${S.y - rad - 34}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M${S.x - rad + 2} ${S.y - rad - 34} L${S.x - rad + 32} ${S.y - rad - 26} L${S.x - rad + 2} ${S.y - rad - 17} Z" fill="var(--act)" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` : "";
+        spots += `<g class="${cls}" data-spot="${id}" ${o.small ? "" : aria}>
+          ${flag}<circle class="base" cx="${S.x}" cy="${S.y}" r="${rad}"${Q ? ` style="fill:${color(worth)}"` : ""}/>
+          <use href="#${S.art}" class="${Q ? "faded" : ""}" x="${S.x - rad * 0.78}" y="${S.y - rad * 0.82}" width="${rad * 1.56}" height="${rad * 1.56}"/>
+          ${Q ? `<text class="val" x="${S.x}" y="${S.y + 2}">${S.end ? trSign(worth) || "0" : trFmt(worth)}</text>` : ""}
+          ${S.label ? `<text class="label" x="${S.x}" y="${S.y + rad + 20}">${S.label}</text>` : ""}
+          ${built ? `<text class="built" x="${S.x}" y="${S.y + rad + (S.label ? 38 : 20)}">${trSign(built)} built in</text>` : ""}
+          ${lock}${rune(S.x + rad * 0.56, S.y - rad - 12)}
         </g>`;
-      }).join("");
-      const W = TR_SPOTS[tr.walker || "camp"];
-      $("#tr-map").innerHTML = `<svg viewBox="0 0 900 640" aria-label="Island map">
-        <defs><marker id="tr-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f2661c"/></marker></defs>
+      }
+      const C = o.walker ? trPos(P, o.walker.at || "camp", o.walker.from) : null;
+      const walker = o.walker ? `<g class="tr-walker" id="tr-walker" style="transform: translate(${C.x - TR_ACTOR_W / 2}px, ${C.y - TR_FEET}px)">${trActorSvg()}</g>` : "";
+      return `<svg class="tr-island${P.night ? " night" : ""}${o.small ? " small" : ""}" viewBox="0 0 900 640"${o.small ? "" : ' preserveAspectRatio="xMidYMin meet"'} aria-label="${P.name}: island map">
         <rect class="sea" x="0" y="0" width="900" height="640"/>
-        <path class="land" d="M30 300 C20 110 160 30 360 60 C520 10 770 0 860 150 C910 260 890 470 780 560 C610 650 330 650 150 610 C50 570 40 420 30 300 Z"/>
-        ${paths}${arrows}${spots}
-        <g class="tr-walker" id="tr-walker" style="transform: translate(${W.x - 30}px, ${W.y - 105}px)"><svg width="60" height="90" viewBox="0 0 145 220"><use href="#harty-picture"/></svg></g>
+        <path class="land" d="${P.land || TR_LAND}"/>${trDeco(P)}
+        ${paths}${way}${arrows}${spots}${walker}
       </svg>`;
     }
-    $("#tr-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-puzzle]"); if (b && !tr.walking) { sfx("click"); trainerPuzzle(Number(b.dataset.puzzle)); } });
-    $("#tr-gamma").addEventListener("click", (e) => { const b = e.target.closest("[data-gamma]"); if (b) { tr.gamma = Number(b.dataset.gamma); tr.policy = null; sfx("click"); renderTrainer(); } });
-    $("#tr-eps").addEventListener("click", (e) => { const b = e.target.closest("[data-eps]"); if (b) { tr.eps = Number(b.dataset.eps); tr.policy = null; sfx("click"); renderTrainer(); } });
+    const trStarIcon = () => `<span class="tr-stars"><svg viewBox="-11 -11 22 22" aria-hidden="true"><use href="#star-shape" fill="#ffc93c" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+    const trStars = (n, cls = "") => `<span class="tr-stars ${cls}" aria-label="${n} of 3 stars">${[0, 1, 2].map((i) => `<svg viewBox="-11 -11 22 22" aria-hidden="true"><use href="#star-shape" fill="${i < n ? "#ffc93c" : "#e6e1d6"}" stroke="${i < n ? INK : "#b9b3a6"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`).join("")}</span>`;
+
+    // ----- The screen -----
+    OPENERS.trainer = trainerOpen;
+    // The hub's card for the Trainer, if the hub offers this hook (HUB.<id>; without it this does nothing): Harty the
+    // trainee (jumping for joy once every star is won), one trophy per puzzle solved, and the stars so far.
+    try {
+      const solved = () => TR_PUZZLES.filter((P) => save.trainer.best[P.id]).length;
+      HUB.trainer = {
+        art: () => hartyActor("trainee").replace('class="actor p-trainee"', `class="actor p-trainee${trTotalStars() === TR_PUZZLES.length * 3 ? " mood-proud" : ""}"`),
+        trophies: () => [solved(), TR_PUZZLES.length],
+        progress: () => (solved() ? `Stars: <b>${trTotalStars()}</b> of ${TR_PUZZLES.length * 3}` : "Not played yet")
+      };
+    } catch {
+      // No hub hooks in this version of the game.
+    }
+    function trainerOpen() {
+      trStop();
+      tr.view = "train";
+      if (!tr.started) {
+        $("#tr-start-me").innerHTML = trActorSvg(150);
+        $("#tr-start").classList.add("on");
+        $("#tr-go").focus();
+      }
+      const last = TR_PUZZLES.findIndex((P) => P.id === save.trainer.last);
+      trainerPuzzle(last >= 0 ? last : tr.puzzle);
+    }
+    $("#tr-go").addEventListener("click", () => {
+      tr.started = true; $("#tr-start").classList.remove("on"); sfx("tr-whistle");
+      if (!save.trainer.best[TR_PUZZLES[tr.puzzle].id]) return;
+      trainerPuzzle(trNextUnsolved());
+    });
+    $("#tr-go-board").addEventListener("click", () => { tr.started = true; $("#tr-start").classList.remove("on"); sfx("click"); trBoardOpen(); });
+    function trStop() { tr.timers.forEach(clearTimeout); tr.timers = []; tr.walking = false; tr.playing = false; }
+    const trLater = (fn, ms) => tr.timers.push(setTimeout(fn, ms));
+    function trainerPuzzle(i) {
+      trStop();
+      tr.puzzle = i; tr.runes = {}; tr.sel = null; tr.view = "train";
+      tr.gamma = 1; tr.eps = 1;
+      trForget();
+      save.trainer.last = TR_PUZZLES[i].id; store();
+      renderTrainer();
+    }
+    // A change of runes or settings: his training is out of date.
+    function trForget() { tr.out = null; tr.walker = null; tr.walkerFrom = null; tr.walkerMood = null; $("#tr-result").hidden = true; }
+    const trRunesUsed = () => Object.values(tr.runes).reduce((a, v) => a + Math.abs(v), 0);
+
+    function renderTrainer() {
+      const P = TR_PUZZLES[tr.puzzle], best = save.trainer.best[P.id];
+      $("#tr-chip").innerHTML = `Puzzle <b>${tr.puzzle + 1}</b> of ${TR_PUZZLES.length} · ${trStarIcon()} <b>${trTotalStars()}</b> of ${TR_PUZZLES.length * 3}`;
+      $("#tr-num").innerHTML = `Puzzle ${tr.puzzle + 1} · ${P.idea}`;
+      $("#tr-name").innerHTML = `${P.name} ${best ? trStars(best.stars) : ""}`;
+      $("#tr-goal").textContent = P.goal;
+      const shown = tr.hints[P.id] || 0;
+      $("#tr-hint-box").innerHTML = P.hints.slice(0, shown).map((h) => `<p class="tr-hint">${h}</p>`).join("")
+        + (shown < P.hints.length ? `<button class="tr-hint-btn" type="button" id="tr-hint">${shown ? "Another hint" : "Need a hint?"}</button>` : "");
+      $("#tr-count").textContent = `· used ${trRunesUsed()} (par ${P.par})`;
+      const S = tr.sel && P.spots[tr.sel], v = tr.runes[tr.sel] || 0;
+      $("#tr-editor").innerHTML = !S ? `<span class="note">Tap a spot on the map, then use − and +.</span>`
+        : P.lock[tr.sel] ? `<b>${S.name}</b><span class="lock">${P.lock[tr.sel]}</span>`
+        : `<b>${S.name}</b><button type="button" data-rune="-1" aria-label="Less">−</button><span class="val" style="color:${v < 0 ? "var(--bad)" : v > 0 ? "var(--good)" : "var(--dim)"}">${trSign(v) || 0}</span><button type="button" data-rune="1" aria-label="More">+</button>`;
+      $("#tr-gamma").innerHTML = TR_GAMMAS.map(([n], i) => `<button type="button" class="${i === tr.gamma ? "on" : ""}" data-gamma="${i}" aria-pressed="${i === tr.gamma}">${n}</button>`).join("");
+      $("#tr-eps").innerHTML = TR_EPS.map(([n], i) => `<button type="button" class="${i === tr.eps ? "on" : ""}" data-eps="${i}" aria-pressed="${i === tr.eps}">${n}</button>`).join("");
+      $("#tr-train").disabled = tr.walking;
+      $("#tr-side-train").hidden = tr.view !== "train";
+      $("#tr-side-learn").hidden = tr.view !== "learn";
+      $("#tr-map-box").classList.toggle("night", Boolean(P.night));
+      if (tr.view === "learn") renderLearn();
+      else {
+        $("#tr-map").innerHTML = trIsland(P, { runes: tr.runes, sel: tr.sel, policy: tr.out ? tr.out.Q : null, walker: { at: tr.walker || "camp", from: tr.walkerFrom } });
+        if (tr.walkerMood) trMood(trWalkerEl()?.querySelector(".actor"), tr.walkerMood);
+      }
+    }
+    function trWalkerEl() { return $("#tr-walker"); }
+    function trPlace(spot, from) {
+      const P = TR_PUZZLES[tr.puzzle], w = trWalkerEl();
+      if (!w) return;
+      const p = trPos(P, spot, from);
+      w.style.transform = `translate(${p.x - TR_ACTOR_W / 2}px, ${p.y - TR_FEET}px)`;
+    }
+
+    $("#tr-gamma").addEventListener("click", (e) => { const b = e.target.closest("[data-gamma]"); if (b && !tr.walking) { tr.gamma = Number(b.dataset.gamma); trForget(); sfx("click"); renderTrainer(); } });
+    $("#tr-eps").addEventListener("click", (e) => { const b = e.target.closest("[data-eps]"); if (b && !tr.walking) { tr.eps = Number(b.dataset.eps); trForget(); sfx("click"); renderTrainer(); } });
     $("#tr-editor").addEventListener("click", (e) => {
       const b = e.target.closest("[data-rune]");
-      if (!b || !tr.sel) return;
+      if (!b || !tr.sel || tr.walking) return;
       const v = Math.max(-3, Math.min(3, (tr.runes[tr.sel] || 0) + Number(b.dataset.rune)));
       if (v) tr.runes[tr.sel] = v; else delete tr.runes[tr.sel];
-      tr.policy = null;
+      trForget();
       sfx("rune");
       renderTrainer();
     });
-    function trSelect(spot) { if (tr.walking) return; tr.sel = spot; sfx("click"); renderTrainer(); }
+    $("#tr-hint-box").addEventListener("click", (e) => {
+      if (!e.target.closest("#tr-hint")) return;
+      const id = TR_PUZZLES[tr.puzzle].id;
+      tr.hints[id] = (tr.hints[id] || 0) + 1;
+      sfx("click"); renderTrainer();
+    });
+    function trSelect(spot) { if (tr.walking || tr.view !== "train") return; tr.sel = spot; sfx("click"); renderTrainer(); }
     $("#tr-map").addEventListener("click", (e) => { const g = e.target.closest("[data-spot]"); if (g) trSelect(g.dataset.spot); });
     $("#tr-map").addEventListener("keydown", (e) => { const g = e.target.closest("[data-spot]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); trSelect(g.dataset.spot); } });
+    $("#tr-all").addEventListener("click", () => { if (tr.walking) return; sfx("click"); trBoardOpen(); });
 
+    // ----- Training and walking his best way -----
     $("#tr-train").addEventListener("click", () => {
       if (tr.walking) return;
       const P = TR_PUZZLES[tr.puzzle];
-      const out = trTrainAll();
-      tr.policy = (s) => out.best(s, null);
-      tr.walking = true;
-      sfx("learn");
-      const res = $("#tr-result");
-      res.className = "tr-result";
-      res.textContent = "Training…";
+      tr.out = trTrainAll();
+      tr.out.runes = { ...tr.runes }; tr.out.gamma = tr.gamma; tr.out.eps = tr.eps;
+      tr.walking = true; tr.walker = "camp"; tr.walkerFrom = null; tr.walkerMood = null; tr.sel = null;
+      sfx("tr-whistle");
       renderTrainer();
-      // Walk his best way, one spot at a time.
-      const walk = out.result.walk;
+      const res = $("#tr-result");
+      res.hidden = false;
+      res.innerHTML = `<div class="text"><span class="tr-count" id="tr-counter">0</span> <small>of ${TR_BUDGET} tries, ${TR_TRAININGS} times over</small><span class="says">Harty is training…</span></div>`;
+      let k = 0;
+      const count = () => {
+        k += 1;
+        const el = $("#tr-counter");
+        if (el) el.textContent = Math.round(k / 20 * TR_BUDGET);
+        if (k < 20) { trLater(count, 40); return; }
+        res.innerHTML = `<div class="text">Trained for ${TR_BUDGET} tries. <b>Now his best way.</b> The arrows: his favourite way from each spot.</div>`;
+        renderTrainer();
+        trWalk(P, tr.out.result.walk, tr.out.runes, (mood) => { tr.walking = false; tr.walkerMood = mood; trResult(true); renderTrainer(); }, 440);
+      };
+      trLater(count, 40);
+    });
+    // Walk a way, one spot at a time, with a mood for what he finds there. In a loop he stops after a few laps.
+    function trWalk(P, walk, runes, onDone, pace = 440) {
+      const seen = new Map([["camp", 1]]);
       let i = 0;
-      const stepOn = () => {
+      const actor = () => trWalkerEl()?.querySelector(".actor");
+      trMood(actor(), "eager"); trFace(actor(), "front");
+      const step = () => {
         i += 1;
-        if (i < walk.length) {
-          tr.walker = walk[i];
-          const W = TR_SPOTS[walk[i]];
-          $("#tr-walker").style.transform = `translate(${W.x - 30}px, ${W.y - 105}px)`;
-          sfx("step");
-          setTimeout(stepOn, 320);
-          return;
-        }
-        tr.walking = false;
-        const solved = out.solved;
-        const used = trRunesUsed();
-        let text;
-        if (solved) {
-          // Stars: solved; no more runes than par; learned fast (par tries measured with t-trdebug.mjs).
-          const stars = 1 + (used <= P.par ? 1 : 0) + (out.tries <= P.fast ? 1 : 0);
-          const prev = save.trainer.best[tr.puzzle];
-          if (!prev || stars > prev.stars || (stars === prev.stars && out.tries < prev.tries)) save.trainer.best[tr.puzzle] = { stars, tries: out.tries, runes: used };
+        if (i >= walk.length) { onDone?.("dizzy"); return; }
+        const from = walk[i - 1], to = walk[i];
+        const A = trPos(P, from, walk[i - 2]), B = trPos(P, to, from), w = trWalkerEl();
+        trFace(actor(), Math.abs(B.x - A.x) < 24 ? "front" : B.x < A.x ? "left" : "right");
+        trMood(actor(), "eager");
+        w?.classList.add("tr-trot");
+        tr.walker = to; tr.walkerFrom = from;
+        trPlace(to, from);
+        sfx("step");
+        trLater(() => {
+          w?.classList.remove("tr-trot");
+          const r = trReward(P, runes, to), n = (seen.get(to) || 0) + 1, S = P.spots[to];
+          seen.set(to, n);
+          let mood = "eager", emo = "", sound = "", wait = pace * 0.4;
+          if (S.end) {
+            trFace(actor(), "front");
+            if (to === P.goalSpot) { mood = "proud"; emo = "emo-star"; sound = "win"; }
+            else if (S.strip) {
+              mood = "dizzy"; emo = "tr-emo-splash"; sound = "tr-splash";
+              const p = trPos(P, to, from);
+              w?.classList.add("splash");
+              if (w) w.style.transform = `translate(${p.x - TR_ACTOR_W / 2}px, ${p.y - 40}px)`;
+              tr.walker = "camp"; tr.walkerFrom = null;        // he swims back to camp
+            }
+            else if (S.kind === "hut") { mood = "sleepy"; emo = "tr-emo-zzz"; sound = "tr-zzz"; }
+            else if (r > 0) { mood = "smug"; emo = S.kind === "lair" ? "tr-emo-cash" : "tr-emo-treat"; sound = "tr-smug"; }
+            else { mood = "dizzy"; emo = "emo-q"; }
+          } else if (r > 0) { mood = n > 1 ? "smug" : "happy"; emo = n > 1 ? "tr-emo-cash" : "tr-emo-treat"; sound = n > 1 ? "tr-smug" : "tr-treat"; wait = pace * 0.9; }
+          else if (r < 0) { mood = "grumpy"; emo = "tr-emo-cloud"; sound = "tr-grump"; wait = pace * 0.9; }
+          if (emo) trMood(actor(), mood, emo);
+          if (sound) sfx(sound);
+          // Three laps of a loop are enough to see it.
+          const laps = Math.max(...seen.values());
+          if (!S.end && laps >= 4 && i < walk.length - 1) {
+            const looped = walk.some((s) => trReward(P, runes, s) > 0) ? "smug" : "dizzy";
+            trMood(actor(), looped, looped === "smug" ? "tr-emo-cash" : "emo-q");
+            trLater(() => onDone?.(looped), pace * 1.6); return;
+          }
+          if (S.end) { trLater(() => onDone?.(mood), pace * 1.2); return; }
+          trLater(step, wait);
+        }, pace);
+      };
+      trLater(step, pace * 0.6);
+    }
+
+    // What happened, in plain words, and what Harty thinks of it.
+    function trWhy(P, out) {
+      const runes = out.runes, used = Object.values(runes).reduce((a, v) => a + Math.abs(v), 0);
+      const end = out.result.end, S = P.spots[end], walk = out.result.walk;
+      const looped = !S.end, gamma = TR_GAMMAS[out.gamma][1];
+      const reached = out.ends[P.goalSpot] || 0, fell = out.ends.cliff || 0;
+      const loopSpots = [...new Set(walk.slice(-4))].map((s) => P.spots[s].name);
+      if (looped && out.result.got > 0) return { kind: "loop", says: "Treats forever! Why would I ever go home?",
+        text: `He found a loop: ${loopSpots.join(" ↔ ")}, collecting a + again and again. To a patient Harty an endless loop of small rewards is worth more than any one-time reward. He does what you <b>reward</b>, not what you mean: RL calls this <b>reward hacking</b>.` };
+      if (end === "lair") return { kind: "gold", says: "Gold beats a nest any day. Mwahaha.",
+        text: `He went for the dragon's gold. To him +${trReward(P, runes, "lair")} gold beats your nest. Make the nest worth more, or the lair (or the way there) worth less.${out.passed ? " (In the trainings that worked, he just never found the gold: that's exploring, or not.)" : ""}` };
+      if (end === "fancy") return { kind: "fancy", says: "Twigs? I'm sleeping in the fancy nest.",
+        text: `He walked all the way to the fancy nest. With patience ${gamma}, +3 three steps away is worth 3 × ${gamma} × ${gamma} = ${(3 * gamma * gamma).toFixed(2)} to him, more than ${trReward(P, runes, "nest") > 0 ? `the +${trReward(P, runes, "nest")}` : "nothing"} in his own nest. A bigger reward at home, or less patience?` };
+      if (S.kind === "hut") return { kind: "hut", says: "Mud? No thanks. Wake me when it's dry.",
+        text: `He hid in his hut. Crossing the marsh costs him −1 and −1 more, the nest gives ${trSign(trReward(P, runes, "nest")) || 0}, and the hut ends his walk at 0. If the walk hurts more than it pays, quitting is his best way. <b>Penalties can teach him to give up.</b>` };
+      if (end === "bush" && reached < 3) return { kind: "bush", says: "Berries now! What nest?",
+        text: `He took the berries, and in ${TR_BUDGET} tries he ${reached ? `reached the nest only ${trPlural(reached, "time")}` : "never reached the nest"}. The berries were the first reward he found, and he kept going back: not curious enough to find something better.` };
+      if (end === "bush") return { kind: "bush", says: "A berry now beats a nest later.",
+        text: `He took the berries. The nest is too far away to be worth it to him: rewards later count less (his patience). More patience, or a bigger nest reward?` };
+      if (end === "cliff") return { kind: "cliff", says: "Wheee! Splash. Where was I going?",
+        text: `His best way ends off the cliff: to him falling is worth ${trSign(trReward(P, runes, "cliff")) || 0}, as good as the way home.` };
+      if (P.spots.cliff) return { kind: "cliff", says: "Wheee! Splash. Again!",
+        text: `He fell off the cliff ${trPlural(fell, "time")} in ${TR_BUDGET} tries and ${reached ? `reached the nest only ${trPlural(reached, "time")}` : "never reached the nest"}, so the nest's reward never spread back along the ledges. ${(trReward(P, runes, "cliff") >= 0) ? "Falling costs him nothing, so he doesn't avoid it." : ""} ${out.eps >= 2 ? "And with this much curiosity, random steps keep tipping him over the edge." : ""}` };
+      if (used === 0 && !Object.values(P.built).some((v) => v > 0)) return { kind: "none", says: "Nothing here is worth anything. So… I'll just wander?",
+        text: "Nothing on the island is worth anything to him, so he has no reason to go anywhere. Rewards are the only thing he learns from." };
+      return { kind: "none", says: "Hmm. Which way was it again?",
+        text: `He never found a reason to end at the ${P.spots[P.goalSpot].name.toLowerCase()}: in ${TR_BUDGET} tries he reached it ${trPlural(reached, "time")}. Is it worth more to him than everything else, and can he find it?` };
+    }
+    // The result of the last training (first = just trained: save the stars and play the sounds).
+    function trResult(first) {
+      const P = TR_PUZZLES[tr.puzzle], out = tr.out, used = Object.values(out.runes).reduce((a, v) => a + Math.abs(v), 0);
+      const res = $("#tr-result");
+      res.hidden = false;
+      let text, mood, says, acts = `<button class="btn" type="button" id="tr-learn-go">Watch him learn</button>`;
+      if (out.solved) {
+        // Stars: trained it; no more runes than par; learned fast (par and fast checked by simulation, see the table).
+        const stars = 1 + (used <= P.par ? 1 : 0) + (out.tries <= P.fast ? 1 : 0);
+        if (first) {
+          const prev = save.trainer.best[P.id];
+          out.better = !prev || stars > prev.stars || (stars === prev.stars && (out.tries < prev.tries || (out.tries === prev.tries && used < prev.runes)));
+          out.newBest = out.better && Boolean(prev);
+          if (out.better) save.trainer.best[P.id] = { stars, tries: out.tries, runes: used };
           store();
           sfx("win");
-          res.className = "tr-result good";
-          res.innerHTML = `<span class="stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span><br>Harty learned it all ${TR_TRAININGS} times he trained, within <b>${out.tries} tries</b>, with ${used} rune${used === 1 ? "" : "s"} (par ${P.par}). ${stars < 3 ? (used > P.par ? "Fewer runes?" : `Faster (${P.fast} tries or fewer)? Try his curiosity or patience.`) : "Perfect!"} The arrows show his favourite way from each spot: his <b>policy</b>.`;
-        } else {
-          const looped = !TR_SPOTS[out.result.end].end;
-          const why = looped && out.result.got > 0
-            ? `He found a loop: he walks in and out of a spot with a + rune to collect it again and again. He does what you <b>reward</b>, not what you mean. RL calls this <b>reward hacking</b>.`
-            : out.result.end === "lair" ? `He went for the dragon's gold. To him, +3 gold beats your nest. Make the nest worth more, or the lair worth less.${out.passed ? " (In the trainings that worked, he just never found the gold: that's exploring, or not.)" : ""}`
-            : out.result.end === "bush" && out.foundNest < 3 ? `He took the berries, and in ${TR_BUDGET} tries he ${out.foundNest ? `reached the nest only ${out.foundNest} time${out.foundNest === 1 ? "" : "s"}` : "never reached the nest"}. The berries were the first reward he found, and he kept going back: not curious enough to find something better.`
-            : out.result.end === "bush" ? "He took the berries. The nest is too far away to be worth it to him: rewards later count less (his patience). More patience, or a bigger nest reward?"
-            : used === 0 ? "Nothing on the island is worth anything to him, so he has no reason to go anywhere. Rewards are the only thing he learns from."
-            : "He never found a reason to end at the nest. Is the nest worth more to him than everything else?";
-          sfx("lose");
-          res.className = "tr-result bad";
-          res.innerHTML = `${out.passed ? `It worked in only ${out.passed} of ${TR_TRAININGS} trainings. In this one, after` : "After"} ${TR_BUDGET} tries Harty's best way doesn't end at the nest. ${why}`;
+          for (let k = 1; k < stars; k += 1) trLater(() => sfx("tr-star"), 500 + k * 220);
         }
-        renderTrainer();
-        $("#tr-result").innerHTML = res.innerHTML;
-      };
-      tr.walker = "camp";
-      setTimeout(() => { renderTrainer(); res.textContent = `Trained for ${TR_BUDGET} tries. Now his best way:`; setTimeout(stepOn, 300); }, 250);
+        const missing = stars === 3 ? "Perfect!" : used > P.par ? `For another star: par is ${trPlural(P.par, "rune")}. Can you do it with fewer?` : `For another star: learn it in ${P.fast} tries or fewer. Try his curiosity or patience.`;
+        text = `<div class="text good">${trStars(stars, "big")} <b class="head">He learned it, all ${TR_TRAININGS} times, by try ${out.tries}</b> with ${trPlural(used, "rune")} (par ${P.par}). ${missing}${out.newBest ? " <b>New best!</b>" : ""}`;
+        mood = "proud"; says = ["Nest! Nailed it. Treat, please?", "Whistle, walk, nest. I'm a natural!", "I knew that all along. Mostly."][tr.puzzle % 3];
+        const next = tr.puzzle + 1 < TR_PUZZLES.length;
+        acts = `${next ? `<button class="btn go" type="button" id="tr-next">Next puzzle</button>` : `<button class="btn go" type="button" id="tr-board-btn">All puzzles</button>`}${acts}`;
+      } else {
+        const why = trWhy(P, out);
+        if (first) sfx("lose");
+        mood = { loop: "smug", gold: "smug", fancy: "smug", hut: "sleepy", bush: "happy", cliff: "dizzy", none: "dizzy" }[why.kind];
+        says = why.says;
+        text = `<div class="text bad"><b class="head">${out.passed ? `It worked in only ${out.passed} of ${TR_TRAININGS} trainings.` : "Not yet."}</b> ${out.passed ? "In this one, after" : "After"} ${TR_BUDGET} tries his best way doesn't end at the ${P.spots[P.goalSpot].name.toLowerCase()}. ${why.text}`;
+      }
+      res.innerHTML = `<div class="tr-me">${trActorSvg(84)}</div>${text}<span class="says">“${says}”</span></div><div class="acts">${acts}</div>`;
+      trMood(res.querySelector(".actor"), mood);
+    }
+    $("#tr-result").addEventListener("click", (e) => {
+      if (e.target.closest("#tr-next")) { sfx("click"); trainerPuzzle(tr.puzzle + 1); }
+      else if (e.target.closest("#tr-board-btn")) { sfx("click"); trBoardOpen(); }
+      else if (e.target.closest("#tr-learn-go")) { sfx("click"); trLearnOpen(); }
     });
+
+    // ----- Watch him learn: his worth of every spot and his favourite ways, after 0, 5, 20, 50, 100 and 300 tries
+    // (and the try where he learned it), with why it changed in plain words. -----
+    function trLearnStops(out) {
+      const at = new Set(TR_STOPS);
+      if (out.solved) at.add(out.tries);
+      return [...at].sort((a, b) => a - b).map((a) => out.shots.find((s) => s.at === a));
+    }
+    function trLearnOpen() {
+      if (!tr.out || tr.walking) return;
+      trStop();
+      tr.view = "learn"; tr.stop = 0;
+      $("#tr-result").hidden = true;
+      renderTrainer();
+      trLearnPlay(true);
+    }
+    function trLearnClose() {
+      trStop();
+      tr.view = "train"; tr.walker = null;
+      renderTrainer();
+      trResult(false);
+    }
+    $("#tr-learn-back").addEventListener("click", () => { sfx("click"); trLearnClose(); });
+    function renderLearn() {
+      const P = TR_PUZZLES[tr.puzzle], out = tr.out, stops = trLearnStops(out), shot = stops[tr.stop];
+      const scale = Math.max(1, ...Object.keys(P.spots).map((s) => Math.abs(P.spots[s].end ? trReward(P, out.runes, s) : trWorth(P, out.Q, s))));
+      $("#tr-learn-title").innerHTML = shot.at ? `After ${trPlural(shot.at, "try")}` : `Before training`;
+      $("#tr-stops").innerHTML = stops.map((s, i) => `<button type="button" class="${i === tr.stop ? "on" : ""}${out.solved && s.at === out.tries ? " learned" : ""}" data-stop="${i}" aria-pressed="${i === tr.stop}" aria-label="${s.at} tries${out.solved && s.at === out.tries ? ", learned here" : ""}">${s.at}</button>`).join("");
+      $("#tr-learn-play").textContent = tr.playing ? "Pause" : tr.stop === stops.length - 1 ? "Play again" : "Play";
+      $("#tr-legend-bar").style.background = `linear-gradient(90deg, ${valueColor(0)}, ${valueColor(0.5)}, ${valueColor(1)})`;
+      $("#tr-learn-why").innerHTML = trExplain(P, out, stops, tr.stop);
+      $("#tr-map").innerHTML = trIsland(P, { runes: out.runes, policy: shot.Q, worth: shot.Q, scale, way: shot.walk, walker: true });
+    }
+    function trLearnGo(i, walk = true) {
+      const stops = trLearnStops(tr.out);
+      tr.stop = Math.max(0, Math.min(stops.length - 1, i));
+      tr.timers.forEach(clearTimeout); tr.timers = []; tr.walking = false;
+      renderTrainer();
+      if (walk) trWalk(TR_PUZZLES[tr.puzzle], stops[tr.stop].walk, tr.out.runes, () => trLearnNext(), 300);
+    }
+    function trLearnNext() {
+      if (!tr.playing) return;
+      const stops = trLearnStops(tr.out);
+      if (tr.stop >= stops.length - 1) { tr.playing = false; renderTrainer(); return; }
+      trLater(() => { sfx("tr-tick"); trLearnGo(tr.stop + 1); }, 1500);
+    }
+    function trLearnPlay(fromStart) {
+      tr.playing = true;
+      trLearnGo(fromStart ? 0 : tr.stop);
+    }
+    $("#tr-stops").addEventListener("click", (e) => { const b = e.target.closest("[data-stop]"); if (b) { tr.playing = false; sfx("tr-tick"); trLearnGo(Number(b.dataset.stop)); } });
+    $("#tr-learn-play").addEventListener("click", () => {
+      sfx("click");
+      if (tr.playing) { tr.playing = false; tr.timers.forEach(clearTimeout); tr.timers = []; renderTrainer(); return; }
+      trLearnPlay(tr.stop === trLearnStops(tr.out).length - 1);
+    });
+    $("#tr-learn-walk").addEventListener("click", () => { sfx("click"); tr.playing = false; trLearnGo(tr.stop); });
+    document.addEventListener("keydown", (event) => {
+      if (current !== "trainer" || tr.view !== "learn" || $("#tr-board").classList.contains("on")) return;
+      if (event.key === "ArrowRight") { tr.playing = false; trLearnGo(tr.stop + 1); }
+      else if (event.key === "ArrowLeft") { tr.playing = false; trLearnGo(tr.stop - 1); }
+      else if (event.key === "Escape") trLearnClose();
+    });
+    // Why his worth of each spot changed, in plain words.
+    function trExplain(P, out, stops, i) {
+      const shot = stops[i], prev = stops[i - 1], gamma = TR_GAMMAS[out.gamma][1];
+      const name = (s) => P.spots[s].name, goal = name(P.goalSpot).toLowerCase();
+      const worth = (Q, s) => trWorth(P, Q, s);
+      const walk = shot.walk, end = walk[walk.length - 1], S = P.spots[end];
+      const parts = [];
+      if (!shot.at) {
+        parts.push("He knows nothing yet. Every spot is worth 0 to him, so from each spot every way looks the same (the ? marks): his first walks are guesses.");
+        parts.push(`Each time he steps from one spot to the next, the first spot's worth moves halfway toward <b>what he got there + ${gamma} × the next spot's worth</b> (${gamma} is his patience). So a reward spreads back one step at a time, along the ways he walks.`);
+      } else {
+        const ends = Object.entries(shot.ends).filter(([s]) => s !== "lost").map(([s, n]) => `${s === "cliff" ? "fell off the cliff" : `ended at the ${name(s).toLowerCase()}`} ${trPlural(n, "time")}`);
+        const lost = shot.ends.lost ? `${trPlural(shot.ends.lost, "walk")} ran out of steps` : "";
+        parts.push(`In ${trPlural(shot.at, "try")} he ${[...ends, lost].filter(Boolean).join(", ") || "never ended a walk anywhere"}.`);
+        // The worth along his best way now.
+        const chain = walk.filter((s, k) => walk.indexOf(s) === k).slice(-4);
+        if (S.end && trReward(P, out.runes, end)) {
+          const back = chain.slice(0, -1).reverse().map((s) => `${name(s)} ${trFmt(worth(shot.Q, s))}`).join(", ");
+          parts.push(`His best way ends at the <b>${name(end).toLowerCase()}</b> (${trSign(trReward(P, out.runes, end))}). Worth on the way back: ${back}. Each step back it shrinks by his patience (× ${gamma}) and adds what he gets on the way.`);
+        } else if (!S.end) {
+          const loop = [...new Set(walk.slice(-4))];
+          const got = loop.reduce((a, s) => a + trReward(P, out.runes, s), 0);
+          parts.push(got > 0 ? `His best way is a <b>loop</b>: ${loop.map(name).join(" ↔ ")}. Each lap pays, and laps never end: ${name(loop[0])} is worth ${trFmt(worth(shot.Q, loop[0]))} to him.`
+            : `No reward has reached Camp yet, so his best way is a guess: he walks ${loop.map(name).join(" ↔ ")} until his steps run out.`);
+        } else parts.push(`His best way ends at the ${name(end).toLowerCase()}, worth ${trSign(trReward(P, out.runes, end)) || 0} to him.`);
+        // What changed since the last stop.
+        if (prev) {
+          const moved = Object.keys(P.spots).filter((s) => !P.spots[s].end)
+            .map((s) => [s, worth(prev.Q, s), worth(shot.Q, s)]).filter(([, a, b]) => Math.abs(b - a) >= 0.05)
+            .sort((x, y) => Math.abs(y[2] - y[1]) - Math.abs(x[2] - x[1])).slice(0, 3);
+          parts.push(moved.length ? `Since try ${prev.at}: ${moved.map(([s, a, b]) => `${name(s)} ${trFmt(a)} → <b>${trFmt(b)}</b>`).join(", ")}.` : `Since try ${prev.at}, nothing changed much: he keeps walking the same ways.`);
+        }
+      }
+      if (out.solved && shot.at >= out.tries) parts.push(`<b>${shot.at === out.tries ? "Here he learned it" : `He learned it at try ${out.tries}`}:</b> from then on his best way always ends at the ${goal}.`);
+      else if (!out.solved && i === stops.length - 1) parts.push(`<b>After ${TR_BUDGET} tries his best way still doesn't end at the ${goal}.</b>`);
+      parts.push(`<span class="rl">RL words: a spot's worth is its <b>value</b>, the arrows are his <b>policy</b>, and this way of learning is <b>Q-learning</b>.</span>`);
+      return parts.map((p) => `<p>${p}</p>`).join("");
+    }
+
+    // ----- The puzzle board -----
+    function trBoardOpen() {
+      trStop();
+      const next = trNextUnsolved();
+      $("#tr-total").innerHTML = `${trStarIcon()} ${trTotalStars()} of ${TR_PUZZLES.length * 3}`;
+      $("#tr-cards").innerHTML = TR_PUZZLES.map((P, i) => {
+        const b = save.trainer.best[P.id];
+        return `<button class="tr-card${!b && i === next ? " next" : ""}" type="button" data-pz="${i}">
+          <div class="thumb" style="background:${P.night ? "#4c6a9c" : "#9fd0ea"}">${trIsland(P, { small: true, runes: {} })}</div>
+          ${!b && i === next ? `<span class="badge">Next</span>` : ""}<span class="num">${i + 1}</span>
+          <h3>${P.name}</h3>
+          <div class="idea"><span>${P.idea}</span>${b ? `<span class="rl">${P.rl}</span>` : ""}</div>
+          <div class="foot">${trStars(b ? b.stars : 0)}<span>${b ? `best: ${trPlural(b.runes, "rune")}, ${b.tries} tries` : `par ${P.par} · fast ${P.fast}`}</span></div>
+        </button>`;
+      }).join("") + `<div class="tr-card tr-me-card"><div class="thumb">${trActorSvg(150)}</div><h3>Harty, trainee</h3>
+          <div class="foot">${trStarIcon()}<span><b>${trTotalStars()}</b> of ${TR_PUZZLES.length * 3} stars · ${TR_PUZZLES.filter((P) => save.trainer.best[P.id]).length} of ${TR_PUZZLES.length} trained</span></div></div>`;
+      const words = TR_PUZZLES.filter((P) => save.trainer.best[P.id]).map((P) => P.rl);
+      $("#tr-board-words").innerHTML = words.length ? `RL ideas trained: <b>${words.length}</b> of ${TR_PUZZLES.length}` : "";
+      $("#tr-board").classList.add("on");
+      $(`#tr-cards [data-pz="${next}"]`)?.focus();
+    }
+    function trBoardClose() { $("#tr-board").classList.remove("on"); }
+    $("#tr-board-close").addEventListener("click", () => { sfx("click"); trBoardClose(); });
+    $("#tr-cards").addEventListener("click", (e) => { const b = e.target.closest("[data-pz]"); if (b) { sfx("click"); trBoardClose(); trainerPuzzle(Number(b.dataset.pz)); } });
+    $("#tr-board").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); trBoardClose(); } });
 
     // ======================================================================
     // Start
@@ -4339,38 +5113,75 @@
 
 
     // ----- Harty's Trainer: how it works -----
-    GUIDES.trainer = () => [
-      { title: "Harty only knows rewards", html: `
-        <div class="g-two wide-left">
-          <div>
-            <p>Harty doesn't know what a nest or a dragon is. All he feels are rewards: your runes (<b>+</b> is good, <b>−</b> is bad), and a few built into the island, like the dragon's gold.</p>
-            <p>Each try, he walks up to 12 steps from camp. He gets a spot's reward <b>every time</b> he steps on it. The walk ends at the nest (or the berry bush).</p>
-            <p>Training is 300 tries. Then you watch his best path. To count, it has to work in 5 separate trainings.</p>
+    GUIDES.trainer = () => {
+      // A worked example: the same walk Camp → Meadow → Bridge → Nest (+1) again and again, patience 0.9.
+      const chain = ["Camp", "Meadow", "Bridge"], g = 0.9, w = [0, 0, 0], rows = [];
+      for (let n = 1; n <= 30; n += 1) {
+        for (let k = 0; k < 3; k += 1) w[k] += 0.5 * ((k === 2 ? 1 : 0) + (k === 2 ? 0 : g * w[k + 1]) - w[k]);
+        if ([1, 2, 3, 10, 30].includes(n)) rows.push(`<tr><td>Walk ${n}</td>${w.map((v) => `<td>${v.toFixed(2)}</td>`).join("")}</tr>`);
+      }
+      // A real training of puzzle 1 (+1 on the nest, high patience), drawn like Watch him learn.
+      const P = TR_PUZZLES[0], runes = { nest: 1 }, o = trTrain(P, runes, 2, 1, 0);
+      const island = trIsland(P, { runes, policy: o.Q, worth: o.Q, scale: 1, small: true, way: o.result.walk });
+      return [
+        { title: "Harty only knows rewards", html: `
+          <div class="g-two wide-left">
+            <div>
+              <p>Harty doesn't know what a nest or a dragon is. All he feels are rewards: your runes (<b>+</b> is good, <b>−</b> is bad), and a few built into the island, like the dragon's gold or the mud. Spots with a padlock are not yours to change.</p>
+              <p>Each try, he walks up to 12 steps from camp. He gets a spot's reward <b>every time</b> he steps on it. Some spots end his walk: nests, the lair, the berry bush, his hut, the cliff.</p>
+              <p>Training is 300 tries. Then you watch his best way. To count, it has to work in 5 separate trainings, because luck plays a part in what he finds.</p>
+            </div>
+            <div class="g-path">${gStep("s-camp", "Camp", "start")}<span class="to">→</span>${gStep("s-meadow", "Meadow", "a + rune: +1")}<span class="to">→</span>${gStep("s-nest", "Nest", "walk ends")}</div>
+          </div>` },
+        { title: "How a reward spreads back", html: `
+          <div class="g-two wide-left">
+            <div>
+              <p>Every spot has a <b>worth</b> to him, at first 0. Each time he steps from one spot into the next, he moves the first spot's worth <b>halfway</b> toward:</p>
+              <p style="text-align:center"><b>what he got there + patience × the next spot's worth</b></p>
+              <p>So the nest's reward reaches the Bridge first, then the Meadow, then Camp. Here he walks Camp → Meadow → Bridge → Nest (+1) again and again, patience 0.9:</p>
+              <table class="nb"><thead><tr><th></th>${chain.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>
+              <p class="dim" style="margin-top:8px">They settle at 1, 0.9 and 0.81: each step further from the nest, one more × 0.9.</p>
+            </div>
+            <div>
+              <div style="border:3px solid var(--ink);border-radius:14px;overflow:hidden;height:300px">${island}</div>
+              <p class="dim" style="margin-top:8px">Puzzle 1 after 300 tries: blue = worth more to him, the arrows = his favourite way. After training, <b>Watch him learn</b> shows this, try by try.</p>
+            </div>
           </div>
-          <div class="g-path">${gStep("s-camp", "Camp", "start")}<span class="to">→</span>${gStep("s-meadow", "Meadow", "a + rune: +1")}<span class="to">→</span>${gStep("s-nest", "Nest", "walk ends")}</div>
-        </div>` },
-      { title: "Patience: how much later rewards count", html: `
-        <p>A reward on the next spot counts fully. Each step further away, it's multiplied by his patience once more.</p>
-        <table class="nb">
-          <thead><tr><th>A +1 rune that is…</th>${TR_GAMMAS.map(([name, g]) => `<th>${name} (${g})</th>`).join("")}</tr></thead>
-          <tbody>${[1, 2, 3, 4, 5].map((k) => `<tr><td>${plural(k, "step")} away</td>${TR_GAMMAS.map(([, g]) => `<td>${Math.pow(g, k - 1).toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody>
-        </table>
-        <p style="margin-top:12px">With low patience, a +1 next door beats a +3 four steps away (3 × 0.13 = 0.38). With high patience he'll walk the long way for the big one (3 × 0.73 = 2.2).</p>
-        <p class="dim">RL calls patience the <b>discount</b> (γ, "gamma").</p>` },
-      { title: "Curiosity: trying random paths", html: `
-        <p>While training, curiosity is how often he takes a random path instead of his best one so far.</p>
-        <div class="g-two">
-          <div class="g-card"><h3>None</h3><p>He only repeats what has worked so far. If he has never reached a far-away reward, he never will.</p></div>
-          <div class="g-card"><h3>Lots</h3><p>He finds everything, but he wanders so much that learning the best path takes longer.</p></div>
-        </div>
-        <p style="margin-top:12px">When you watch his best path after training, he never wanders: curiosity is only for learning.</p>
-        <p class="dim">RL calls this <b>exploration</b> (ε, "epsilon": the chance of a random move).</p>` },
-      { title: "He does what you reward, not what you mean", html: `
-        <p>Put a <b>+</b> on a spot he can walk onto again and again, and he will walk back and forth collecting it instead of going home. He isn't being naughty: that path really does give the most reward.</p>
-        <p>Real AI systems do this too. It's called <b>reward hacking</b>, and it's why designing rewards is hard.</p>
-        <p>Stars: one for solving it, one for few runes, one for few tries to learn.</p>
-        <p class="dim">The RL words: the runes are the <b>reward function</b>, and his habit at each spot (the arrows) is his <b>policy</b>.</p>` }
-    ];
+          <p class="dim">RL words: a spot's worth is its <b>value</b>, the arrows are his <b>policy</b>, and this way of learning is <b>Q-learning</b> (the ½ is its <b>learning rate</b>).</p>` },
+        { title: "Patience: how much later rewards count", html: `
+          <p>A reward on the next spot counts fully. Each step further away, it's multiplied by his patience once more.</p>
+          <table class="nb">
+            <thead><tr><th>A +1 rune that is…</th>${TR_GAMMAS.map(([name, gm]) => `<th>${name} (${gm})</th>`).join("")}</tr></thead>
+            <tbody>${[1, 2, 3, 4, 5].map((k) => `<tr><td>${trPlural(k, "step")} away</td>${TR_GAMMAS.map(([, gm]) => `<td>${Math.pow(gm, k - 1).toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+          <div class="g-two" style="margin-top:12px">
+            <div class="g-card"><h3>More patience</h3><p>He'll walk the long way for a big reward: +3 four steps away is 3 × 0.73 = 2.2 with high patience. But an endless loop of small rewards also adds up to a lot.</p></div>
+            <div class="g-card"><h3>Less patience</h3><p>He wants it now: with low patience, a +1 next door beats a +3 four steps away (3 × 0.13 = 0.38). Handy at bedtime.</p></div>
+          </div>
+          <p class="dim" style="margin-top:10px">RL calls patience the <b>discount</b> (γ, "gamma").</p>` },
+        { title: "Curiosity: trying random paths", html: `
+          <p>While training, curiosity is how often he takes a random path instead of his best one so far.</p>
+          <div class="g-two">
+            <div class="g-card"><h3>Too little</h3><p>He repeats whatever has worked so far. If the first reward he finds is a small one, he may never find the big one.</p></div>
+            <div class="g-card"><h3>Too much</h3><p>He finds everything, but he wanders. Where one wrong step ends his walk, like a cliff, he hardly ever gets far enough to learn.</p></div>
+          </div>
+          <p style="margin-top:12px">When you watch his best way after training, he never wanders: curiosity is only for learning. A − rune on a danger also helps: after one fall he knows to stay away, without having to be lucky.</p>
+          <p class="dim">RL calls this <b>exploration</b> (ε, "epsilon": the chance of a random move).</p>` },
+        { title: "He does what you reward, not what you mean", html: `
+          <div class="g-two">
+            <div class="g-card"><h3>Loops</h3><p>Put a <b>+</b> on a spot he can walk onto again and again (or give him a bowl that refills), and he walks back and forth collecting it instead of going home. That path really does pay the most.</p></div>
+            <div class="g-card"><h3>Giving up</h3><p>Make the way home hurt (mud, − runes) and he may hide in his hut instead: ending his walk early costs less. Penalties can teach him to quit.</p></div>
+          </div>
+          <p style="margin-top:12px">He isn't being naughty: he finds the way that pays most, by your rewards. Real AI systems do this too. It's called <b>reward hacking</b> (or specification gaming), and it's why designing rewards is hard.</p>
+          <p class="dim">The RL words: the runes are the <b>reward function</b>; a − is a <b>negative reward</b> (a penalty).</p>` },
+        { title: "Seven puzzles, three stars each", html: `
+          <p>One star for training him, one for using no more runes than par, one for him learning fast (by the try shown on each puzzle). The par is often lower than you'd think.</p>
+          <table class="nb">
+            <thead><tr><th>Puzzle</th><th>The idea</th><th>RL words</th><th>Par</th><th>Fast</th></tr></thead>
+            <tbody>${TR_PUZZLES.map((Pz, i) => `<tr><td>${i + 1}. ${Pz.name}</td><td>${Pz.idea}</td><td>${Pz.rl}</td><td>${Pz.par}</td><td>${Pz.fast}</td></tr>`).join("")}</tbody>
+          </table>` }
+      ];
+    };
   </script>
 </body>
 </html>
