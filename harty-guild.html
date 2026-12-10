@@ -121,6 +121,11 @@
     .trial .btn { margin: 4px 16px 0; }
     .hub-foot { margin-top: 14px; font-size: 14px; color: var(--dim); display: flex; justify-content: space-between; }
 
+    /* ----- Sound and Music switches (renderSoundButtons adds a Music one next to every Sound one) ----- */
+    .music-btn .music-off { display: none; }
+    .music-btn[aria-pressed="false"] .music-off { display: inline; }
+    .music-btn[aria-pressed="false"], .sound-btn[aria-pressed="false"] { color: var(--dim); }
+
     /* ----- Loot Hunt ----- */
     .lh-body { display: grid; grid-template-columns: 292px 1fr; gap: 24px; flex: 1; min-height: 0; margin-top: 8px; }
     .lh-side { display: flex; flex-direction: column; gap: 16px; }
@@ -1165,18 +1170,256 @@
         // No sound on this computer: everything works the same.
       }
     }
+    // ----------------------------------------------------------------------
+    // Background music: short chip loops, one per screen, played by the booth game's music engine (startMusic,
+    // scheduleMusic and pulseWave, copied from harty-maze-builder.html). The tunes are written here note by note
+    // and copy no game's songs. Music has its own channel, quieter than the effects, and starts only after the
+    // first click or key (browsers don't allow sound before that). It follows the screen: when `current` changes,
+    // the new screen's loop starts at the next note (the old one fades out), so show() needs no music code.
+    // A trial may add its own loop in its own section: SONGS.<screen id> = { ... } with these fields:
+    //   bpm; chords: one per bar (8 eighth notes), [bass, ...chord] as MIDI notes (60 = middle C);
+    //   melody: eighth notes, null = rest (a note is held over the rests after it); lead: "triangle", "square"
+    //   or a pulse width (0.125 thin, 0.25 bright); vol: lead volume; stac: short notes; echo: a quiet repeat
+    //   3 eighths later; wobble: vibrato; swing: 0 to 0.3; arp: chord notes per eighth (0, 1 or 2), up: their
+    //   octave shift; bass: "bounce", "beat", "drive", "drone" or "walk"; drums: 8-step patterns ("x" hit, "o" soft).
+    // ----------------------------------------------------------------------
+    const SONGS = {
+      // The guild hall: calm, a slow tune with an echo, like a big stone hall. F major.
+      hub: { bpm: 84, lead: "triangle", vol: 0.05, echo: true, arp: 1, bass: "beat",
+        drums: { kick: "x.......", hat: "..o...o." },
+        chords: [[41, 57, 60, 65], [38, 57, 62, 65], [46, 58, 62, 65], [48, 55, 60, 64]],
+        melody: [
+          69, null, 72, null, 77, null, 76, 74,   72, null, null, null, 69, null, 74, null,
+          70, null, 74, null, 77, null, 74, null,   72, null, null, null, null, null, 67, null,
+          69, null, 72, null, 77, null, 79, 81,   77, null, 74, null, 69, null, 74, null,
+          74, null, 72, 70, 69, null, 67, null,   64, null, 67, null, 72, null, null, null] },
+      // Loot Hunt: bright and bouncy, off on an adventure. G major.
+      loot: { bpm: 132, lead: 0.25, vol: 0.022, arp: 2, bass: "bounce",
+        drums: { kick: "x...x...", snare: "....x...", hat: ".x.x.x.x" },
+        chords: [[43, 55, 59, 62], [40, 55, 59, 64], [36, 55, 60, 64], [38, 54, 57, 62]],
+        melody: [
+          74, null, 79, null, 78, 79, 81, null,   79, null, 76, null, 71, null, 74, 76,
+          72, null, 76, null, 79, null, 76, 72,   74, null, null, 78, 81, null, 78, null,
+          79, 78, 79, 81, 83, null, 79, null,   76, null, 79, null, 76, 74, 71, null,
+          72, 74, 76, null, 72, null, 69, null,   74, null, 69, 71, 74, null, null, null] },
+      // Deep Dive: tense, a creeping tune over a driving bass and a heartbeat. A minor.
+      dive: { bpm: 112, lead: 0.125, vol: 0.02, arp: 1, bass: "drive",
+        drums: { kick: "x..x....", hat: "..o...o." },
+        chords: [[45, 57, 60, 64], [45, 57, 60, 64], [41, 57, 60, 65], [40, 56, 59, 64]],
+        melody: [
+          69, null, null, 72, 71, null, null, null,   69, null, null, 72, 74, null, 72, null,
+          72, null, null, 77, 76, null, null, null,   71, null, 68, null, 64, null, null, null,
+          76, null, 77, null, 76, null, 72, null,   69, null, 72, null, 76, null, 81, null,
+          77, null, 76, null, 74, null, 72, null,   71, null, 72, null, 71, null, 68, null] },
+      // Dungeon in the Dark: spooky, a wobbly ghost tune with an echo, slow drips of notes high up. D minor.
+      dungeon: { bpm: 72, lead: "triangle", vol: 0.05, wobble: true, echo: true, arp: 1, up: 12, bass: "drone",
+        drums: { kick: "x.......", hat: "......o." },
+        chords: [[38, 50, 53, 57], [39, 51, 55, 58], [38, 50, 53, 57], [37, 49, 52, 55]],
+        melody: [
+          74, null, null, null, 77, null, 81, null,   82, null, null, 79, 75, null, null, null,
+          74, null, 77, 76, 77, null, 81, null,   79, null, 76, null, 73, null, null, null,
+          69, null, 70, null, 69, null, null, null,   67, null, 70, null, 75, null, null, null,
+          74, 72, 70, 69, 70, null, 74, null,   73, null, null, null, null, null, null, null] },
+      // Harty's Trainer: playful, short swung notes and a walking bass. C major.
+      trainer: { bpm: 126, lead: 0.125, vol: 0.024, stac: true, swing: 0.2, arp: 1, bass: "walk",
+        drums: { kick: "x...x...", snare: "..x...x.", hat: "oooooooo" },
+        chords: [[48, 60, 64, 67], [45, 61, 64, 67], [50, 60, 65, 69], [43, 59, 62, 65]],
+        melody: [
+          67, null, 72, 72, 76, null, 72, null,   73, null, 76, null, 79, 76, 73, null,
+          74, null, 77, 74, 81, null, 77, null,   79, 77, 74, 71, 67, null, null, null,
+          76, null, 79, null, 84, null, 79, null,   81, null, 79, 76, 73, null, 76, null,
+          77, 76, 74, null, 77, null, 74, null,   71, null, 74, null, 72, null, null, null] }
+    };
+    const MUSIC_VOLUME = 0.5;            // the music's level; the effects play at 1 (sound.master)
+    const music = { on: true, started: false, timer: null, next: 0, step: 0, song: "", gain: null, bus: null, waves: {}, noise: null, notes: 0 };
+    const midi = (note) => 440 * Math.pow(2, (note - 69) / 12);
+    function startMusic() {
+      if (!music.on || music.timer !== null) return;
+      try {
+        const context = audio();
+        if (music.gain === null) {
+          music.gain = context.createGain();
+          music.gain.connect(context.destination);
+        }
+        music.gain.gain.cancelScheduledValues(context.currentTime);
+        music.gain.gain.setValueAtTime(0.0001, context.currentTime);
+        music.gain.gain.exponentialRampToValueAtTime(MUSIC_VOLUME, context.currentTime + 1.5);   // fade in
+        music.next = context.currentTime + 0.1;
+        music.started = true;
+        music.timer = setInterval(scheduleMusic, 120);
+        scheduleMusic();
+      } catch {
+        // No sound on this computer.
+      }
+    }
+    function stopMusic() {
+      if (music.timer === null) return;
+      clearInterval(music.timer);
+      music.timer = null;
+      const context = sound.context;
+      if (context && music.gain) music.gain.gain.setTargetAtTime(0.0001, context.currentTime, 0.2);
+    }
+    // A pulse wave that is "on" for duty of each cycle (0.25 = the thin, bright sound of old consoles).
+    function pulseWave(context, duty) {
+      const real = new Float32Array(32);
+      const imag = new Float32Array(32);
+      for (let n = 1; n < 32; n += 1) {
+        real[n] = Math.sin(2 * Math.PI * n * duty) / (Math.PI * n);
+        imag[n] = (1 - Math.cos(2 * Math.PI * n * duty)) / (Math.PI * n);
+      }
+      return context.createPeriodicWave(real, imag);
+    }
+    // A new loop: the old one fades out on its own little channel, the new one starts from its first note.
+    function switchSong(context, key) {
+      const old = music.bus;
+      if (old) {
+        old.gain.setTargetAtTime(0.0001, context.currentTime, 0.05);
+        setTimeout(() => old.disconnect(), 4000);
+      }
+      music.bus = context.createGain();
+      music.bus.connect(music.gain);
+      music.song = key;
+      music.step = 0;
+      music.next = Math.max(music.next, context.currentTime + 0.05);
+    }
+    // Notes are put in place a little ahead of time, so the beat stays steady.
+    function scheduleMusic() {
+      const context = sound.context;
+      const key = SONGS[current] ? current : "hub";
+      if (key !== music.song) switchSong(context, key);
+      const song = SONGS[music.song];
+      const eighth = 60 / song.bpm / 2;
+      if (!music.noise) {
+        music.noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+        const data = music.noise.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      }
+      const out = music.bus;
+      // One chip note: a sharp start, held, then a quick fade (no long ring, like a console voice).
+      const note = (frequency, when, length, volume, wave, wobble = false) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const soften = context.createBiquadFilter();
+        soften.type = "lowpass";
+        soften.frequency.value = 3400;
+        if (typeof wave === "number") oscillator.setPeriodicWave(music.waves[wave] || (music.waves[wave] = pulseWave(context, wave)));
+        else oscillator.type = wave;
+        oscillator.frequency.value = frequency;
+        if (wobble) {
+          const lfo = context.createOscillator();
+          const depth = context.createGain();
+          lfo.frequency.value = 5;
+          depth.gain.value = frequency * 0.015;
+          lfo.connect(depth).connect(oscillator.frequency);
+          lfo.start(when);
+          lfo.stop(when + length + 0.02);
+        }
+        gain.gain.setValueAtTime(0.0001, when);
+        gain.gain.exponentialRampToValueAtTime(volume, when + 0.004);
+        gain.gain.setValueAtTime(volume, when + length * 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+        oscillator.connect(soften).connect(gain).connect(out);
+        oscillator.start(when);
+        oscillator.stop(when + length + 0.02);
+        music.notes += 1;
+      };
+      // A short burst from the noise channel, for the drums.
+      const drum = (when, length, volume, type, frequency) => {
+        const source = context.createBufferSource();
+        source.buffer = music.noise;
+        const filter = context.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = frequency;
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(volume, when);
+        gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+        source.connect(filter).connect(gain).connect(out);
+        source.start(when, Math.random() * 0.5, length + 0.02);
+      };
+      const drums = song.drums || {};
+      const hit = (pattern, step) => (pattern ? { x: 1, o: 0.5 }[pattern[step % 8]] || 0 : 0);
+      while (music.next < context.currentTime + 0.4) {
+        const step = music.step;
+        const at = music.next + (step % 2 ? (song.swing || 0) * eighth : 0);
+        const [bass, ...chord] = song.chords[Math.floor(step / 8) % song.chords.length];
+        const melody = song.melody[step];
+        if (melody) {                                                                                       // the tune
+          let held = 1;
+          while (held < 4 && song.melody[(step + held) % song.melody.length] === null) held += 1;
+          const length = song.stac ? eighth * 0.55 : eighth * held * 0.92;
+          note(midi(melody), at, length, song.vol, song.lead, song.wobble);
+          if (song.echo) note(midi(melody), at + eighth * 3, length, song.vol * 0.3, song.lead, song.wobble);
+        }
+        const arp = song.arp || 0;                                                                          // the arpeggio
+        for (let k = 0; k < arp; k += 1) note(midi(chord[(step * arp + k) % chord.length] + (song.up || 0)), at + k * eighth / arp, eighth / arp * 0.9, 0.006, "square");
+        if (song.bass === "bounce") note(midi(bass + (step % 2 ? 12 : 0)), at, eighth * 0.85, 0.035, "triangle");   // the bass
+        else if (song.bass === "drive") note(midi(bass), at, eighth * 0.6, 0.032, "triangle");
+        else if (song.bass === "beat" && step % 4 === 0) note(midi(bass), at, eighth * 3.2, 0.04, "triangle");
+        else if (song.bass === "drone" && step % 8 === 0) note(midi(bass), at, eighth * 7.6, 0.035, "triangle");
+        else if (song.bass === "walk" && step % 2 === 0) note(midi(bass + [0, 7, 12, 7][(step / 2) % 4]), at, eighth * 1.2, 0.035, "triangle");
+        const kick = hit(drums.kick, step);
+        if (kick) {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = "triangle";
+          oscillator.frequency.setValueAtTime(150, at);
+          oscillator.frequency.exponentialRampToValueAtTime(45, at + 0.08);
+          gain.gain.setValueAtTime(0.06 * kick, at);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.1);
+          oscillator.connect(gain).connect(out);
+          oscillator.start(at);
+          oscillator.stop(at + 0.12);
+        }
+        const snare = hit(drums.snare, step);
+        if (snare) drum(at, 0.09, 0.018 * snare, "bandpass", 1800);
+        const hat = hit(drums.hat, step);
+        if (hat) drum(at, 0.025, 0.006 * hat, "highpass", 7500);
+        music.next += eighth;
+        music.step = (step + 1) % song.melody.length;
+      }
+    }
+
+    // Sound and Music switches. Every top bar has both: the Music one is added next to each Sound one here, so the
+    // trials' headers don't need it. This browser remembers them (their own key, apart from the saved progress).
+    const AUDIO_KEY = "harty-guild-audio";
+    try {
+      const stored = JSON.parse(localStorage.getItem(AUDIO_KEY) || "null");
+      if (stored) { sound.on = stored.sound !== false; music.on = stored.music !== false; }
+    } catch { /* private window: both start on */ }
+    function storeAudio() { try { localStorage.setItem(AUDIO_KEY, JSON.stringify({ sound: sound.on, music: music.on })); } catch { /* not saved */ } }
+    const MUSIC_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="music-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     function renderSoundButtons() {
       $$(".sound-btn").forEach((b) => {
+        if (!b.nextElementSibling?.classList.contains("music-btn")) b.insertAdjacentHTML("afterend", `<button class="btn quiet music-btn" type="button">${MUSIC_ICON}<span>Music</span></button>`);
         b.querySelector("use").setAttribute("href", sound.on ? "#icon-sound" : "#icon-mute");
         b.querySelector("span").textContent = sound.on ? "Sound on" : "Sound off";
         b.setAttribute("aria-pressed", String(sound.on));
       });
+      $$(".music-btn").forEach((b) => {
+        b.querySelector("span").textContent = music.on ? "Music on" : "Music off";
+        b.setAttribute("aria-pressed", String(music.on));
+      });
     }
     document.addEventListener("click", (event) => {
-      if (!event.target.closest(".sound-btn")) return;
-      sound.on = !sound.on;
-      renderSoundButtons();
-      sfx("click");
+      if (event.target.closest(".sound-btn")) {
+        sound.on = !sound.on;
+        storeAudio();
+        renderSoundButtons();
+        sfx("click");
+      } else if (event.target.closest(".music-btn")) {
+        music.on = !music.on;
+        storeAudio();
+        renderSoundButtons();
+        sfx("click");
+        if (music.on) startMusic();
+        else stopMusic();
+      }
+    });
+    // The music starts with the first click or key press, and rests while the page is hidden.
+    for (const kind of ["pointerdown", "keydown"]) window.addEventListener(kind, () => { if (music.on) startMusic(); }, { capture: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopMusic();
+      else if (music.on && music.started) startMusic();
     });
 
     // ======================================================================
