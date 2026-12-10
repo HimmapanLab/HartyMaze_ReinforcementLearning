@@ -6926,7 +6926,7 @@
       };
       for (const slide of slides) slide.idea ??= IDEA_OF[slide.title];
       // One plain sentence under each picture: what it shows and what to notice.
-      const returnText = `The return adds up the rewards of one try. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
+      const returnText = `The picture: the treasure on move 4 = ${formatValue(DISCOUNT ** 3)}. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
       const EXPLAIN = {
         "Agent and environment": "Like a puppy learning tricks: Harty (the agent) tries a move, the maze (the environment) answers with a reward.",
         "Actions": maze.ice.size > 0
@@ -8061,7 +8061,7 @@
       },
       bellman: () => ({
         label: `A square's new value comes from its 4 neighbors: each one times ${DISCOUNT}, then the average of the 4.`,
-        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average")) + ideaNote(`example: each neighbor × ${DISCOUNT}, then the average`)
+        html: ideaRow(ideaPlus("average"), ideaGroup(ideaOp("="), "average of an example square")) + ideaNote(`example: each neighbor × ${DISCOUNT}, then the average`)
       }),
       sweeps: (c) => {
         const last = Math.min(8, c.walkerSweeps);
