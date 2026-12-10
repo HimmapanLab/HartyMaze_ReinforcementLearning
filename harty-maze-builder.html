@@ -6166,6 +6166,15 @@
         noReturn: true,
         todo: "Walk Harty around with the arrows, or tap a square next to him.",
         look: [["harty", "This is Harty: the agent."], ["#pad-box", "Move him with these arrows, or W A S D."]],
+        // The front door from the booth's "All chapters": Harty answers when a reward happens (night review 2026-12-11).
+        onHandMove: (move) => {
+          if (!move.done && move.reward < 0) hartySays(`Ouch, thorns: ${formatReward(move.reward)}! I can keep going.`);
+        },
+        onHandEnd: ({ outcome }) => hartySays({
+          treasure: `The treasure: ${formatReward(REWARD_TREASURE)}! That's my reward. Walk me again, or press Next.`,
+          hole: `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. Again?`,
+          out: "That's a lot of moves! Press Next when you're ready."
+        }[outcome]),
         text: "In reinforcement learning, a learner called the <b>agent</b> acts in an <b>environment</b>. Here Harty is the agent, and the maze is his environment. Each square he can stand on is a <b>state</b>.",
         show: () => markStates(maze)
       });
@@ -6184,10 +6193,12 @@
         title: "Rewards",
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
-        todo: `Find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
+        todo: `Watch Harty get a reward. Then find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
         look: () => [[maze.treasure, `${formatReward(REWARD_TREASURE)}: the treasure. The try ends.`], [[...maze.holes][0], `${formatReward(REWARD_HOLE)}: a hole. The try ends too.`]],
         text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for thorns (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
-        show: () => markRewards(maze)
+        show: () => markRewards(maze),
+        play: showFirstReward,
+        tools: [{ label: "Watch again", action: () => replay(showFirstReward) }]
       });
       add(1, {
         title: "The return",
@@ -8286,6 +8297,42 @@
     }
 
     // Chapter 1: Harty tries each action from his square: a lean where he can go, a bump where he can't.
+    // Chapter 1's "Rewards": Harty walks the fewest moves to a square that ends a try (a hole, or the
+    // treasure), so the class sees a reward happen on the second slide after "Actions".
+    function firstRewardWalk(maze) {
+      const way = new Map([[maze.start, null]]);
+      const queue = [maze.start];
+      while (queue.length > 0) {
+        const cell = queue.shift();
+        for (const action of ACTIONS) {
+          const step = sampleStep(maze, cell, action, null);
+          if (step.blocked || way.has(step.next)) continue;
+          way.set(step.next, { cell, action });
+          if (step.done) {
+            const actions = [];
+            for (let at = step.next; way.get(at) !== null; at = way.get(at).cell) actions.unshift(way.get(at).action);
+            const moves = [];
+            let from = maze.start;
+            for (const each of actions) { moves.push(sampleStep(maze, from, each, null)); from = moves[moves.length - 1].next; }
+            return { moves, outcome: outcomeOf(maze, moves) };
+          }
+          queue.push(step.next);
+        }
+      }
+      return null;
+    }
+
+    async function showFirstReward(play) {
+      const { maze } = play.run;
+      const attempt = firstRewardWalk(maze);
+      if (attempt === null) return;
+      await wait(play, 500);
+      await playAttempt(play, attempt, "Harty's moves", true, true);
+      hartySays(attempt.outcome === "treasure"
+        ? `The treasure: ${formatReward(REWARD_TREASURE)}! The best reward, and the try ends.`
+        : `Oops, a hole: ${formatReward(REWARD_HOLE)}, and my try is over. The treasure pays ${formatReward(REWARD_TREASURE)}.`);
+    }
+
     async function tryActions(play) {
       const { maze, runner } = play.run;
       await asDemo(play, async () => {
@@ -8746,6 +8793,7 @@
         showAttempt(name, mine.moves.length);
         // With a plan on the maze, Harty's thought shows what it says on his new square.
         const arrows = current.view.arrows;
+        slide.onHandMove?.(move);
         if (!move.done && arrows !== null && arrows[move.next]) think(runner, ARROWS[arrows[move.next]]);
         else if (!move.done && slide.thought) think(runner, slide.thought);
         else stopThinking(runner);
