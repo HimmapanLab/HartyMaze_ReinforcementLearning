@@ -3787,6 +3787,7 @@
       const piece = pieces.get(cell);
       if (piece === undefined) return;
       saveForUndo();
+      holding = null;      // before note(): the coach line must not describe the piece just removed
       if (piece.type === "portal") {
         for (const [key, end] of portalEnds(piece.pair)) {
           poof(key === cell && droppedAt !== null ? droppedAt : cellCenter(key), end);
@@ -3798,7 +3799,6 @@
         pieces.delete(cell);
         note(`${titleOf(piece.type)} removed.`);
       }
-      holding = null;
       refresh();
     }
 
