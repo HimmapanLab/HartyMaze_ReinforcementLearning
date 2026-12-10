@@ -197,6 +197,7 @@
     @keyframes lab-win { 25% { transform: translateY(-30%); } 50% { transform: none; } 70% { transform: translateY(-14%); } }
     /* "How to play": the basics, over the maze, before the first game. */
     .lab-intro { position: absolute; inset: 8% 10%; z-index: 7; display: grid; align-content: center; gap: 10px; padding: 18px 22px; border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); overflow: auto; }
+    .is-booth .lab-intro { touch-action: none; }   /* booth: a swipe on How to play moves Harty (the card never scrolls there) */
     .lab-intro h3 { margin: 0; font: 900 1.6rem var(--font-display); }
     .lab-intro ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .lab-intro li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; font: 600 1rem/1.35 var(--font-body); }
@@ -11389,13 +11390,15 @@
     labBoard.addEventListener("pointerup", (event) => {
       const press = labPress;
       labPress = null;
-      if (press === null || lab.intro || lab.over || lab.view === "harty" || lab.at === null) return;
+      if (press === null || lab.over || lab.view === "harty" || lab.at === null) return;
       const dx = event.clientX - press.x;
       const dy = event.clientY - press.y;
+      // A swipe moves Harty, even while How to play is up (it starts the game, like an arrow key).
       if (Math.hypot(dx, dy) >= 30) {
         moveHarty(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
         return;
       }
+      if (lab.intro) return;      // a tap on the card is for its button
       // A tap: which square, from where it is on the maze.
       const box = labBoard.getBoundingClientRect();
       const n = labWorld(lab.level).n;
