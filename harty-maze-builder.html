@@ -371,6 +371,7 @@
     .lab-panel .lesson-todo.is-end-lose { background: #f5a3a3; }
     /* While the result is open, its buttons are the ones to press: the card's own wait until it closes. */
     .lab.is-result-open .lab-panel .lesson-todo .next-action { display: none; }
+    .lab.is-result-open .lab-panel .lab-talk { display: none; }      /* the popup says it: one place, not four */
     .lab-side .value-legend { grid-template-columns: auto 1fr auto; grid-template-areas: "label label label" "low bar high"; margin: 0; row-gap: 4px; }
     .lab-side .value-legend > span:first-child { grid-area: label; }
     .lab-side .legend-bar { grid-area: bar; }
@@ -9897,10 +9898,8 @@
     // Only how far he is from the treasure shows, never where he is.
     function labRivalRun(world) {
       const steps = [];
-      // His run is one game with the ice's luck; the score to beat is his average (night 2026-12-11: the card
-      // said "His score: 0.21" while the stats said "Harty's average 0.17", with nothing to tie them together).
-      const average = world.values[world.start];
-      const toBeat = (total) => Math.abs(total - average) < 0.005 ? "" : ` His average, the score to beat: <b>${formatValue(average)}</b>.`;
+      // The end line says what happened to him this time, with no score: the result popup puts your score against his
+      // average (night 2026-12-11: a run's score beside the stats' average read as two different numbers to beat).
       let at = world.start;
       let total = 0;
       let weight = 1;
@@ -9915,8 +9914,8 @@
         const kind = world.at(out.next);
         const slipped = world.at(at) === "ice" && out.way !== action;
         const moves = steps.length + 1;
-        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.${toBeat(total)}`
-          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score this time: <b>${formatValue(total)}</b>.${toBeat(total)}`
+        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves.`
+          : kind === "hole" ? "Harty slipped into a hole this time! Even his best plan has bad luck."
           : kind === "spikes" && out.next !== at ? `Harty stepped on thorns (${formatReward(LAB_RULES.spikesReward)}).`
           : slipped ? "Harty slipped on the ice!" : "";
         steps.push({ cell: out.next, total, text, over: world.terminal(out.next) });
@@ -10558,17 +10557,11 @@
       const harty = lab.view === "harty";
       document.querySelector("#lab-where").textContent = lab.level === LAB_YOURS ? "Lab · Your maze" : `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
       // The panel: levels, the next step, the score, what happened, the floors.
-      const outcome = {
-        treasure: lab.luck !== null ? `★ A lucky win! Your keys average ${formatValue(lab.luck)} over ${LAB_LUCK_RUNS.toLocaleString("en")} games. Harty's way: ${formatValue(average)}.`
-          : lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
-          : lab.total >= average - 1e-9 ? `★ Level beaten! You matched Harty's score: ${formatValue(lab.total)}. You found the best route.`
-          : lab.beaten
-            ? `★ Level beaten! You took Harty's route exactly. The ice slipped you, so you scored ${formatValue(lab.total)} (he averages ${formatValue(average)}): that's luck, not you.`
-          : `The treasure, but not Harty's score: you ${formatValue(lab.total)}, Harty ${formatValue(average)}. There is a better route. Try again!`,
-        hole: lab.mimic ? `A mimic: ${formatValue(lab.total)}. Harty knows which chest is real: he learned it by trying. Now you know too. Try again!`
-          : `A hole: ${formatValue(lab.total)}. Harty scores ${formatValue(average)}, and his route stays away from it. Try again!`,
-        time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
-      }[lab.over];
+      // When a game ends, the result popup tells it all (night 2026-12-11, the director at 1470x956: the popup, this
+      // card, Harty's bubble and the race card all said the result). The card keeps a title, and its buttons.
+      const outcome = !lab.over ? null : lab.beaten ? (lab.luck !== null ? "★ A lucky win!" : "★ Level beaten!")
+        : lab.over === "treasure" ? "So close! Harty's score is still ahead." : lab.over === "time" ? "Out of moves!"
+        : lab.mimic ? "Game over: a mimic!" : "Game over: a hole!";
       const kindsHere = new Set(Object.values(world.kinds));
       if (world.mimics.size) kindsHere.add("mimic");
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
