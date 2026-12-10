@@ -192,7 +192,7 @@
     .lab-words { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
     .lab-word { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); color: #1d1a3b; font: 700 0.8rem/1.2 var(--font-body); }
     .lab-word.is-wide { grid-column: 1 / -1; }
-    .lab-word strong { display: block; font: 900 0.98rem/1.1 var(--font-display); }
+    .lab-word strong { display: block; color: #0f6b6b; font: 900 0.98rem/1.1 var(--font-display); }      /* same in both palettes: the tile is always white */
     .lab-word > svg, .lab-word-pic { flex: none; width: 30px; height: 30px; }
     .lab-word-pic { display: grid; place-items: center; border-radius: 7px; }
     .lab-word-pic.is-reward { gap: 2px; font: 900 0.62rem/1 var(--font-body); }
@@ -201,6 +201,13 @@
     .lab-word-pic.is-value { box-shadow: inset 0 0 0 2px #1d1a3b; }
     .lab-word-pic.is-policy { background: #f2661c; color: #fff; }
     .lab-word-pic.is-policy svg { width: 70%; height: 70%; }
+    .lab-learn-step { position: absolute; z-index: 4; left: 50%; top: 50%; width: 24%; height: 24%; translate: -50% -50%; border-radius: 50%; background: var(--harty); box-shadow: 0 0 0 2.5px #1d1a3b; pointer-events: none; }
+    .lab-learn-moves { position: relative; display: grid; gap: 4px; padding: 8px 12px; border-radius: 12px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); }
+    .lab-learn-moves h3 { margin: 0; font: 800 0.92rem var(--font-body); }
+    .lab-learn-moves h3 span { font-weight: 600; color: var(--chalk-dim); }
+    .lab-learn-bars { display: flex; align-items: flex-end; gap: 2px; height: 44px; border-bottom: 2px solid var(--rule); }
+    .lab-learn-bars i { flex: 1; max-width: 10px; border-radius: 2px 2px 0 0; }
+    .lab-learn-moves p { margin: 0; font-size: 0.86rem; }
     .lab-learn-wow { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); font-size: 0.86rem; line-height: 1.3; }
     /* A spotlight on the graph: Harty's note sits just above it, over the counts (no layout shift). */
     .lab-look-note { position: absolute; z-index: 9; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: #1d1a3b; font: 800 0.95rem/1.25 var(--font-body); text-align: left; box-shadow: 0 4px 0 var(--slate-deep); cursor: pointer; animation: lab-look-tag ease both; }
@@ -10556,7 +10563,18 @@
         say: "So in every square I take the move toward the best square. That's my plan!",
         text: () => `Now each square tells him a move: the one toward the best value. Nobody gave him these arrows. Together they are his plan: in reinforcement learning, a <b>policy</b>.` },
       { title: "Watch him follow it",
-        say: "Watch me go! Round the thorns you couldn't see.",
+        // What he says fits the level: thorns only where his route passes next to them (levels 2-5 have none there).
+        get say() {
+          const world = labWorld(lab.level);
+          const route = [...labWay(world)];
+          const near = (kind) => route.some((cell) => {
+            const [r, c] = cell.split(",").map(Number);
+            return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => world.at(`${rr},${cc}`) === kind);
+          });
+          return world.mimics.size ? "Watch me go! Straight to the real chest: I learned which one it is."
+            : near("spikes") ? "Watch me go! Round the thorns you couldn't see."
+            : "Watch me go! Nobody showed me this route. I found it by trying.";
+        },
         text: () => `He follows his arrows from the start. He learned it all by <b>trial and error</b>, from rewards alone. That's reinforcement learning: the same idea taught computers to beat the best players at Go. Want to see how?` }
     ];
 
@@ -10983,25 +11001,26 @@
     // Real Q-learning with chapter 8's rules (alpha, epsilon, the bump), every try from Harty's start square.
     // Squares stay dark until he steps on them; color = his best box there (max Q); arrow = his best move.
     // Beside the maze (2026-12-11, night): a graph of his plan's score after each batch of tries (policy
-    // evaluation of his arrows, labPlanScore), climbing to the best possible. From "1000 more tries" on, a grey
-    // line runs a copy of him that never explores, from the same knowledge and for the same number of tries:
-    // on the big maze it stays stuck (0 in 20 test runs reached the best; exploring: 13 in 20), so the visitor
-    // sees why he must explore. Both lines are real runs, never drawn by hand.
+    // evaluation of his arrows, labPlanScore), climbing to the best possible; shown from step 3. From "Let him
+    // explore" on, a grey line runs a copy of him that never explores, from the same knowledge and for the same
+    // number of tries: on the big maze it stays stuck (0 in 30 test runs reached the best; exploring: 30 in 30
+    // within 2000 tries), so the visitor sees why he must explore. Both lines are real runs, never drawn by hand.
+    // During the fast batches, orange dots on the maze show one real try per frame.
     // =====================================================================
     const LAB_LEARN = [
       { title: "He can't see the maze",
         say: "You can see this maze. To me it's all dark! Let me try once.",
-        text: () => `To Harty the maze is dark: he doesn't know where the treasure or the holes are. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. Press <b>Try once</b>.` },
+        text: () => `You see the whole maze. Harty sees none of it: no treasure, no holes. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} treasure, ${formatReward(REWARD_HOLE)} hole, ${formatReward(LAB_RULES.spikesReward)} thorns. Press <b>Try once</b>.` },
       { title: "Try, try again",
         say: "Each try teaches me a little. Watch the colors spread!",
-        text: () => `His first tries are random, and bad. But when a try reaches the treasure, the square he came from learns "good". Then the square before that. The good news spreads back, try after try. Press <b>100 tries</b>. Blue: good. Red: danger.` },
+        text: () => `His first tries are random. When one reaches the treasure, the square before it learns "good", then the one before that: the good news spreads back. Blue: good. Red: danger. ${lab.learn?.batches ? `Press <b>${labLearnBatch()} more tries</b>, or <b>Next</b>.` : `Press <b>${labLearnBatch()} tries</b>.`}` },
       { title: "Until he finds the way",
         say: "Let me keep going until my arrows lead to the treasure!",
         text: () => lab.learn?.bestYet
           ? `His plan now scores the best possible: no route does better. Press <b>Next</b>.`
           : lab.learn?.way
             ? `He found <i>a</i> way. Is it the best? If he only follows his arrows, he'll never know. He must <b>explore</b>: try moves he doesn't trust yet. Press <b>Let him explore</b>, and watch the graph.`
-            : `In every square, the arrow points to his best-looking move. Together the arrows are his plan. Press <b>Keep trying</b>: thousands of tries, in seconds, until they lead to the treasure.` },
+            : `In every square, the arrow points to his best-looking move. Together the arrows are his plan. Press <b>Keep trying</b>: thousands of tries, in seconds, until they lead to the treasure. Watch his plan's score on the right.` },
       { title: "The words for it",
         say: "Nobody showed me the way. I learned it all from rewards!",
         // Pictures, not a paragraph (KP: "less text, more pictures"): each word next to what it was on screen.
@@ -11014,6 +11033,10 @@
             `<span class="lab-word is-wide"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#dice-art"></use></svg><span><strong>Explore</strong>try something new, to find a better way</span></span>` +
           `</span>The same idea taught computers to beat the best players at Go.` }
     ];
+    // The "Try, try again" batch: 200 tries on an 8 x 8 maze, 100 on the smaller ones. On the big maze 100 tries
+    // found the treasure a median 5 times (none in 3 of 30 runs) and left ~5 squares blue; 200 tries: 58 finds and
+    // ~29 blue squares, so the good news visibly spreads back. The small mazes are all blue within 100 tries.
+    const labLearnBatch = () => labWorld(lab.level).n >= 8 ? 200 : 100;
     const labLearnZero = () => Object.fromEntries(ACTIONS.map((action) => [action, 0]));
     // His best move in a square (the first of equal ones, so the arrows don't flicker); null if nothing learned yet.
     function labLearnPick(boxes) {
@@ -11103,6 +11126,7 @@
       learn.busy = true;
       learn.walk = { path, i: 0, before };
       const pace = Math.max(50, Math.min(200, Math.round(4000 / path.length)));   // a long wander: faster, about 4 s
+      if (learn.tries === 1) labLook("harty", "Now you see what Harty sees: nothing yet!", Math.min(2600, path.length * pace));
       const tick = () => {
         if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
         if (learn.walk.i < path.length - 1) {
@@ -11139,11 +11163,12 @@
       learn.busy = true;
       learn.walkRun = (learn.walkRun ?? 0) + 1;
       learn.planAt = null;
-      learn.say = untilFound ? "Trying, trying, trying..." : "100 tries, here I go!";
+      learn.say = untilFound ? "Trying, trying, trying..." : `${total} tries, here I go!`;
       const frame = () => {
         if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
         const foundBefore = learn.found;
-        for (let i = 0; i < perFrame && done < total; i += 1, done += 1) labLearnTry(world, learn);
+        // The last try of each frame is drawn on the maze (orange dots): wandering at first, then straight runs.
+        for (let i = 0; i < perFrame && done < total; i += 1, done += 1) learn.flash = labLearnTry(world, learn).path;
         labLearnSample(world, learn);
         if (foundBefore === 0 && learn.found > 0) labLook(labCellOf(world, "treasure"), "Found the treasure! Now the good news can spread back from here.");
         const way = untilFound ? labLearnWay(world, learn) : null;
@@ -11153,13 +11178,14 @@
           return;
         }
         learn.busy = false;
+        learn.flash = null;
         learn.batches += 1;
         // Honest about it: on a big maze the first 100 tries often never reach the treasure.
         if (!untilFound) learn.say = learn.found === 0
           ? `No treasure yet in ${learn.tries} tries. See the dark squares go? I'm exploring. Press 100 more tries.`
           : `I've found the treasure ${learn.found === 1 ? "once" : `${learn.found} times`}! See the blue spread back from it?`;
         if (!untilFound) {
-          if (learn.found === 0) labLook("graph", "No treasure yet: every try fell in a hole or ran out of moves.");
+          if (learn.found === 0) labLook("harty", "No treasure yet: every try fell in a hole or ran out of moves.");
           else labLook(labLearnBestCell(world, learn), "Look: the blue starts next to the treasure.");
         }
         else if (way === null) learn.say = "Not yet! Press Keep trying again.";
@@ -11167,13 +11193,16 @@
           learn.way = way;
           learn.planScore = labPlanScore(world, learn);
           learn.bestYet = learn.planScore >= world.values[world.start] - 0.005;
-          learn.say = `Found it! After ${learn.tries.toLocaleString("en")} tries, my arrows lead to the treasure. My plan scores ${formatValue(learn.planScore)}.`;
+          learn.say = `Found it! After ${learn.tries.toLocaleString("en")} tries, my arrows lead to the treasure. My plan scores ${formatValue(learn.planScore)}${learn.bestYet ? ": the best possible!" : "."}`;
           sfx("star");
           labLearnWalk(world, way, token);
           labLook("harty", "His arrows now lead to the treasure. Watch him walk them!", way.length * 320 + 600);
           const jumped = `His score jumped to ${formatValue(learn.planScore)}: his arrows reach the treasure now!`;
           const triesThen = learn.tries;
-          setTimeout(() => { if (token === lab.learnRun && lab.view === "learn" && learn.tries === triesThen && !learn.busy) labLook("graph", jumped, 3200); }, way.length * 320 + 900);
+          // After his walk: first the bars (short and blue now), then the graph's jump; only if nothing happened since.
+          const still = () => token === lab.learnRun && lab.view === "learn" && learn.tries === triesThen && !learn.busy;
+          setTimeout(() => { if (still()) labLook("moves", "His last tries: short and blue. He learned!", 2800); }, way.length * 320 + 900);
+          setTimeout(() => { if (still()) labLook("graph", jumped, 3200); }, way.length * 320 + 3800);
         }
         renderLab();
         hartyVoice(learn.say);
@@ -11216,7 +11245,7 @@
       const frame = () => {
         if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
         const count = Math.min(40, total - done);
-        for (let i = 0; i < count; i += 1) labLearnTry(world, learn, LAB_BETTER_EXPLORE, LAB_BETTER_RATE);
+        for (let i = 0; i < count; i += 1) learn.flash = labLearnTry(world, learn, LAB_BETTER_EXPLORE, LAB_BETTER_RATE).path;
         labLearnGhostTries(world, learn, count);
         done += count;
         learn.way = labLearnWay(world, learn) ?? learn.way;
@@ -11227,6 +11256,7 @@
           return;
         }
         learn.busy = false;
+        learn.flash = null;
         const stuck = learn.ghost[learn.ghost.length - 1].s;
         // Only say "without exploring" when the copy really did worse in this run.
         const versus = stuck < learn.planScore - 0.005 ? ` Without exploring, I'd be stuck at ${formatValue(stuck)}.` : "";
@@ -11344,7 +11374,7 @@
       if (learn.look) { learn.look = null; if (act === "look") { renderLab(); return; } }
       if (act === "skip") labLearnSkip();
       else if (act === "once") labLearnOnce();
-      else if (act === "many") labLearnMany(100, false);
+      else if (act === "many") labLearnMany(labLearnBatch(), false);
       else if (act === "until") labLearnMany(DARK_UNTIL_LIMIT, true);
       else if (act === "more") labLearnBetter(2000);
       else if (act === "next" && !learn.busy) {
@@ -11369,24 +11399,22 @@
     // The graph beside the maze (see LEARN HOW): his plan's score after each batch of tries, the best possible
     // (dashed), and from "1000 more tries" on the copy that never explores (grey). x = tries, y = score.
     function labLearnGraphHtml(world, learn, look, lookTime) {
-      if (learn.tries === 0 || !learn.curve.length) return "";
+      // From step 3 on, where the plan is named (step 2 is about the colors); it still shows every point from try 0.
+      if (learn.step < 2 || learn.tries === 0 || !learn.curve.length) return "";
       const best = world.values[world.start];
       const scores = [...learn.curve, ...(learn.ghost ?? [])].map((point) => point.s);
-      const low = Math.max(-1, Math.min(0, ...scores));
-      const span = Math.max(0.05, best - low);
+      // From 0 (or the lowest score) up to the best; a built maze's best can be 0 or below, so keep a real range.
+      const low = Math.max(-1, Math.min(0, best, ...scores));
+      const high = Math.max(best, low + 0.05);
       const most = Math.max(100, learn.tries);
       const x = (tries) => (tries / most * 100).toFixed(2);
-      const y = (score) => (8 + (1 - (Math.min(best, Math.max(low, score)) - low) / span) * 84).toFixed(2);
+      const y = (score) => (8 + (1 - (Math.min(high, Math.max(low, score)) - low) / (high - low)) * 84).toFixed(2);
       const line = (list) => list.map((point) => `${x(point.t)},${y(point.s)}`).join(" ");
       const now = learn.curve[learn.curve.length - 1];
       const spot = look?.target === "graph";
-      const ending = { treasure: "found the treasure", hole: "fell in a hole", time: "no treasure" };
-      const last = learn.history[learn.history.length - 1];
-      const foot = learn.walk ? `This try: move <b>${learn.walk.i}</b>`
-        : learn.ghost ? `<span><span class="lab-learn-key"></span>exploring</span><span><span class="lab-learn-key is-ghost"></span>never exploring</span>`
-        : last ? `Last try: <b>${last.moves}</b> moves, ${ending[last.end]}` : "";
+      const keys = learn.ghost ? `<span><span class="lab-learn-key"></span>exploring</span><span><span class="lab-learn-key is-ghost"></span>never exploring</span>` : "";
       return `<section class="lab-learn-graph${spot ? " is-look" : ""}" aria-label="His plan's score after each try"${spot ? ` style="${lookTime}"` : ""}>` +
-        (spot ? `<button type="button" class="lab-look-note" data-learn="look" style="${lookTime}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${look.text}<span class="lab-look-x" aria-hidden="true">×</span></button>` : "") +
+        (spot ? labLookNote(look, lookTime) : "") +
         `<h3>His plan's score <b>${formatValue(now.s)}</b></h3>` +
         `<div class="lab-learn-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">` +
           (low < 0 ? `<line class="is-zero" x1="0" x2="100" y1="${y(0)}" y2="${y(0)}"/>` : "") +
@@ -11395,8 +11423,24 @@
           (learn.ghost ? `<polyline class="is-ghost" points="${line(learn.ghost)}"/>` : "") + `</svg>` +
           `<span class="lab-learn-zero" style="top: ${y(0)}%">0</span>` +
           `<i class="lab-learn-dot" style="left: ${x(now.t)}%; top: ${y(now.s)}%"></i></div>` +
-        `<p class="lab-learn-keys"><span><span class="lab-learn-key is-best"></span>best possible: ${formatValue(best)}</span>${learn.walk || !learn.ghost ? "" : foot}</p>` +
-        (learn.ghost && !learn.walk ? "" : `<p>${foot}</p>`) + `</section>`;
+        `<p class="lab-learn-keys"><span><span class="lab-learn-key is-best"></span>best possible: ${formatValue(best)}</span>${keys}</p></section>`;
+    }
+    // Harty's note for a spotlight on something beside the maze (the graph, the bars): just above it.
+    const labLookNote = (look, lookTime) => `<button type="button" class="lab-look-note" data-learn="look" style="${lookTime}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${look.text}<span class="lab-look-x" aria-hidden="true">×</span></button>`;
+    // One bar per try (the newest on the right): its height = its moves (up to 100), its color = how it ended.
+    // Short and blue = he has learned (KP's director walk, 2026-12-11: "the bar chart shrinking" is an aha).
+    function labLearnBarsHtml(learn, look, lookTime) {
+      if (learn.tries === 0 && !learn.walk) return "";
+      const shown = learn.history.slice(learn.walk ? -41 : -40, learn.walk ? -1 : undefined);
+      const color = { treasure: valueColor(1), hole: valueColor(-1), time: "var(--chalk-dim)" };
+      const ending = { treasure: "found the treasure", hole: "fell in a hole", time: "no treasure" };
+      const last = learn.walk ? null : learn.history[learn.history.length - 1];
+      const line = learn.walk ? `This try: move <b>${learn.walk.i}</b>` : last ? `Last try: <b>${last.moves}</b> moves, ${ending[last.end]}` : "";
+      const spot = look?.target === "moves";
+      return `<section class="lab-learn-moves${spot ? " is-look" : ""}" aria-label="Moves in each try"${spot ? ` style="${lookTime}"` : ""}>` +
+        (spot ? labLookNote(look, lookTime) : "") +
+        `<h3>Moves in each try <span>(up to 100)</span></h3>` +
+        `<div class="lab-learn-bars">${shown.map((each) => `<i style="height: ${Math.max(5, each.moves)}%; background: ${color[each.end]}"></i>`).join("")}</div><p>${line}</p></section>`;
     }
     function renderLabLearn() {
       const world = labWorld(lab.level);
@@ -11408,7 +11452,7 @@
       document.querySelector("#lab-where").textContent = `Lab · Watch Harty learn: ${labInfo(lab.level).name}`;
       const buttons = [
         button("once", "#icon-run", "Try once"),
-        button("many", "#icon-run", learn.batches ? "100 more tries" : "100 tries") + (learn.batches ? button("next", "#icon-run", "Next") : ""),
+        button("many", "#icon-run", learn.batches ? `${labLearnBatch()} more tries` : `${labLearnBatch()} tries`) + (learn.batches ? button("next", "#icon-run", "Next") : ""),
         learn.way ? (learn.bestYet ? "" : button("more", "#icon-dice", "Let him explore")) + button("next", "#icon-run", "Next") : button("until", "#icon-run", "Keep trying"),
         button("play", "#chapter-1", "Play it yourself") + button("course", "#icon-learn", "The full course")
       ][learn.step];
@@ -11420,7 +11464,10 @@
         `<div class="next-action">${buttons}</div></div>` +
         (learn.step < LAB_LEARN.length - 1 && !learn.bestYet ? `<button type="button" class="text-btn lab-learn-skip" data-learn="skip"${learn.busy ? " disabled" : ""}>Skip to the end ›</button>` : "");
       // The maze as Harty knows it.
-      const seen = (cell) => learn.walk ? learn.walk.before.has(cell) || learn.walk.path.slice(0, learn.walk.i + 1).includes(cell) : learn.seen.has(cell);
+      // Before his first try the visitor sees the whole maze (what Harty can't); Try once turns it dark.
+      const reveal = learn.tries === 0 && !learn.walk;
+      const seen = (cell) => reveal || (learn.walk ? learn.walk.before.has(cell) || learn.walk.path.slice(0, learn.walk.i + 1).includes(cell) : learn.seen.has(cell));
+      const flash = learn.busy && learn.flash ? new Set(learn.flash) : null;
       labBoard.classList.remove("is-shake");
       labBoard.classList.toggle("is-walk", learn.way !== null);
       let cells = "";
@@ -11444,6 +11491,7 @@
           (known && learn.step === 3 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}" style="animation: none">${formatReward(reward)}</span>` : "") +
           (known && learn.step >= 2 && pick && !world.terminal(cell) && kind !== "push" ? `<span class="lab-arrow">${labArrow(pick)}</span>` : "") +
           (known ? "" : `<span class="lab-dark">?</span>`) +
+          (flash?.has(cell) ? `<i class="lab-learn-step"></i>` : "") +
           `</div>`;
       }
       cells += labFrameHtml(world, (a, b) => seen(a) || seen(b));
@@ -11469,11 +11517,12 @@
       labBoard.innerHTML = cells;
       labSide.innerHTML =
         (learn.step >= 1 ? `<div class="value-legend"><span>What each square is worth to Harty (its value)</span><span>−1</span><span class="legend-bar"></span><span>+1</span></div>` : "") +
-        `<section class="lab-learn-count" aria-label="Harty's tries"><p><b>${learn.tries.toLocaleString("en")}</b>tries</p><p><b>${learn.found.toLocaleString("en")}</b>found the treasure</p></section>` +
+        `<section class="lab-learn-count" aria-label="Harty's tries"><p><b>${learn.tries.toLocaleString("en")}</b>${learn.tries === 1 ? "try" : "tries"}</p><p><b>${learn.found.toLocaleString("en")}</b>found the treasure</p></section>` +
         // How big that is: every move he walked, at one move a second for a person (shown once it is a lot).
         (learn.moves >= 3000 ? `<p class="lab-learn-wow"><b>${(Math.round(learn.moves / 1000) * 1000).toLocaleString("en")} moves</b> so far. At one move a second, that's ${learn.moves >= 7200 ? `${Math.round(learn.moves / 3600)} hours` : `${Math.round(learn.moves / 60)} minutes`} of walking for you!</p>` : "") +
+        labLearnBarsHtml(learn, look, lookTime) +
         labLearnGraphHtml(world, learn, look, lookTime) +
-        `<p class="idea-note" style="color: var(--chalk-dim)">Dark squares: places Harty has never stepped on.</p>` +
+        `<p class="idea-note" style="color: var(--chalk-dim)">${reveal ? "This is the maze as you see it. Harty sees none of it." : flash ? "Orange dots: the squares of one of his tries, right now." : "Dark squares: places Harty has never stepped on."}</p>` +
         `<button type="button" class="lesson-tool" data-learn="over"${learn.busy ? " disabled" : ""}>${icon("#icon-again")}Start over</button>`;
     }
 
