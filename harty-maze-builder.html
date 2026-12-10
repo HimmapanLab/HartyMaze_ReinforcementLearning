@@ -10502,11 +10502,11 @@
           const kinds = new Set(Object.values(world.kinds));
           const rewards = [`${formatReward(REWARD_TREASURE)} treasure`, kinds.has("hole") ? `${formatReward(REWARD_HOLE)} ${world.mimics.size ? "fake chest" : "hole"}` : "",
             kinds.has("spikes") ? `${formatReward(LAB_RULES.spikesReward)} thorns` : ""].filter(Boolean).join(", ");
-          return `Harty starts with <b>no map</b>. A step only gives him a <b>reward</b>: ${rewards}. Like a puppy getting a treat, or a "no!".`;
+          return `Harty starts with <b>no map</b>. Each step only gives a <b>reward</b>: ${rewards}. Like a treat, or a "no!", for a puppy.`;
         } },
       { title: "Good news spreads",
         say: "Watch my tries! Each time I find the treasure, the square before it learns.",
-        text: () => `He tries again and again (orange dots: his footsteps on one try). When a try reaches the treasure, the square he came from turns blue: a good place to be. Then the one before that. That's each square's <b>value</b>.` },
+        text: () => `Orange dots: one try. A try that finds the treasure turns the square before it blue, then the one before that. Blue: a good <b>value</b>.` },
       { title: "His plan",
         say: "In every square, I take the move toward the bluest square. That's my plan!",
         text: () => `Each arrow points to the best next square. Nobody gave him these arrows: they come from the values. Together they are his plan, a <b>policy</b>.` },
@@ -10524,7 +10524,7 @@
             : "Watch me go! Nobody showed me this route. I found it by trying.";
         },
         // After a game: your paw prints beside his route (the way you just missed, or matched).
-        text: () => `${lab.over && lab.trail.length ? "Paw prints: your way. Orange arrows: his." : "He follows his arrows from the start."} He found it with no map, by <b>trial and error</b>. The same idea taught computers to beat the best Go players.` }
+        text: () => `${lab.over && lab.trail.length ? "Paw prints: your way. Orange arrows: his." : "He follows his arrows from the start."} He learned it by <b>trial and error</b>. The same idea taught computers to beat the best Go players.` }
     ];
 
     function renderLab() {
@@ -10947,23 +10947,23 @@
     const LAB_LEARN = [
       { title: "He can't see the maze",
         say: "You can see this maze. To me it's all dark! Let me try once.",
-        text: () => `You see the whole maze. Harty sees none of it. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} treasure, ${formatReward(REWARD_HOLE)} hole, ${formatReward(LAB_RULES.spikesReward)} thorns. Press <b>Try once</b>: the maze goes dark, the way he sees it.` },
+        text: () => `You see the maze; Harty doesn't. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} treasure, ${formatReward(REWARD_HOLE)} hole, ${formatReward(LAB_RULES.spikesReward)} thorns. Press <b>Try once</b> to see it his way.` },
       { title: "Try, try again",
         say: "Each try teaches me a little. Watch the colors spread!",
-        text: () => `His first tries are random. When one reaches the treasure, the square he came from turns blue: a good place to be. Next time, the square before that. The blue spreads back. ${lab.learn?.batches ? `Press <b>${labLearnBatch()} more tries</b>, or <b>Next</b>.` : `Press <b>${labLearnBatch()} tries</b>.`}` },
+        text: () => `First tries are random. When one finds the treasure, the square before it turns blue (good), then the one before. ${lab.learn?.batches ? `Press <b>${labLearnBatch()} more tries</b>, or <b>Next</b>.` : `Press <b>${labLearnBatch()} tries</b>.`}` },
       { title: "Until he finds the way",
         say: "Let me keep going until my arrows lead to the treasure!",
         text: () => lab.learn?.bestYet
           ? `His plan now scores the best possible: no route does better. Press <b>Next</b>.`
           : lab.learn?.way
-            ? `He found <i>a</i> way, maybe not the best. If he only follows his arrows, he walks that same way forever. To find a better one, he must <b>explore</b>: try new moves on purpose. Press <b>Let him explore</b>.`
-            : `Each arrow is his best guess for that square (some are still wrong). Together they are his plan. Press <b>Keep trying</b>, and watch his plan's score: the ${formatReward(REWARD_TREASURE)}, shrunk a little by every move.` },
+            ? `He found <i>a</i> way. The best? Following only his arrows, he'd never find a better one. He must <b>explore</b>: try new moves on purpose.`
+            : `Each arrow: his best guess so far. Together: his plan. Press <b>Keep trying</b>. His plan's score (right) is the ${formatReward(REWARD_TREASURE)}, shrunk by every move.` },
       { title: "The words for it",
         say: "Nobody showed me the way: I learned it from rewards. Now race me!",
         // Pictures, not a paragraph (KP: "less text, more pictures"): each word next to what it was on screen.
         text: () => `You just watched <b>reinforcement learning</b>:` +
           `<span class="lab-words">` +
-            `<span class="lab-word"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span><strong>Agent</strong>Harty, the learner</span></span>` +
+            `<span class="lab-word"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span><strong>Agent</strong>the one who learns: Harty</span></span>` +
             `<span class="lab-word"><span class="lab-word-pic is-reward"><i>${formatReward(REWARD_TREASURE)}</i><i>${formatReward(REWARD_HOLE)}</i></span><span><strong>Reward</strong>what the maze pays</span></span>` +
             `<span class="lab-word"><span class="lab-word-pic is-value" style="background: linear-gradient(90deg, ${valueColor(-1)}, ${valueColor(0)}, ${valueColor(1)})"></span><span><strong>Value</strong>how good a square is: the colors</span></span>` +
             `<span class="lab-word"><span class="lab-word-pic is-policy">${labArrow("right")}</span><span><strong>Policy</strong>his plan: the arrows</span></span>` +
@@ -11266,7 +11266,7 @@
       const learn = lab.learn;
       const world = labWorld(lab.level);
       const hole = [...learn.seen].find((cell) => world.at(cell) === "hole");
-      const series = [["harty", "Harty: the agent."]];
+      const series = [["harty", "Harty: the agent, the one who learns."]];
       if (hole) series.push([hole, `${formatReward(REWARD_HOLE)}: a reward (a bad one).`]);
       series.push([labLearnBestCell(world, learn), "The color: this square's value."]);
       if (learn.way) series.push([learn.way[1], "The arrows: his policy."]);
