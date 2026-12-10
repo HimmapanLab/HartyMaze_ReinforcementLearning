@@ -153,7 +153,6 @@
     .lab-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; margin: 0; background: var(--floor); transition: background-color 300ms ease; }
     button.lab-cell { cursor: pointer; }
     /* Tour step 2: each square's color appears in order of its distance from the treasure. */
-    .lab-fog { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: lab-fog 500ms ease forwards; }
     /* Learn how: squares Harty has never stepped on stay dark; the tries he made so far. */
     .lab-dark { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; background: #1d1a3b; color: rgba(255, 255, 255, 0.22); font: 800 clamp(1.1rem, 2.6vw, 2.1rem) var(--font-display); }
     /* Where to look: a ring on one square (the rest of the maze dims) and Harty pointing at it, for a moment. */
@@ -213,8 +212,6 @@
     .lab-look-note { position: absolute; z-index: 9; left: 0; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: #1d1a3b; font: 800 0.95rem/1.25 var(--font-body); text-align: left; box-shadow: 0 4px 0 var(--slate-deep); cursor: pointer; animation: lab-look-tag ease both; }
     .lab-look-note svg { flex: none; width: 28px; height: 28px; }
     .lab-look-note .lab-look-x { margin-left: auto; color: #6b6880; font-size: 1.1rem; line-height: 1; }
-    @keyframes lab-fog { to { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .lab-fog { display: none; } }
     .lab-cell > svg { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; pointer-events: none; }
     .lab-cell > svg.is-fill { inset: 0; width: 100%; height: 100%; }
     .lab-cell > svg.is-faint { opacity: 0.4; }
@@ -265,15 +262,7 @@
     .lab-key-art { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--floor); }
     .lab-key-art svg { width: 30px; height: 30px; }
     .lab-key-wall { display: block; width: 26px; height: 6px; border-radius: 3px; background: #1d1a3b; }
-    .lab-tries { display: grid; gap: 6px; padding: 10px; border: 2px solid var(--rule); border-radius: 14px; }
-    .lab-tries h3 { margin: 0; font: 800 0.95rem var(--font-display); }
-    .lab-tries-map { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--floor); }
-    .lab-tries-map i { display: grid; place-items: center; transition: background-color 250ms ease; }
-    .lab-tries-map i svg { width: 80%; height: 80%; }
-    .lab-tries-dot { position: absolute; width: 9%; height: 9%; translate: -50% -50%; border: 2px solid var(--ink); border-radius: 50%; background: var(--harty); transition: left 60ms linear, top 60ms linear; }
-    .lab-tries p { margin: 0; color: var(--chalk-dim); font-size: 0.85rem; }
-    .lab-tries p b { color: var(--chalk); font: 900 1.05rem var(--font-display); }
-    .lab-tries .text-btn { justify-self: start; min-height: 32px; padding: 0; color: var(--accent-text); }
+    .lab-tries-again { align-self: flex-start; min-height: 32px; padding: 0; color: var(--accent-text); }
     .lab-board.is-walk .lab-cell:not(.is-way) .lab-arrow { opacity: 0.25; }
     .lab-board.is-walk .lab-cell.is-way .lab-arrow { background: var(--harty); }
     .lab-harty.is-tour.is-win svg { animation: lab-win 800ms ease; }
@@ -307,6 +296,9 @@
     .lab-race-key i.is-ai { background: var(--harty); }
     .lab-paw { position: absolute; z-index: 2; display: grid; place-items: center; pointer-events: none; color: var(--ink); }
     .lab-paw svg { width: 34%; height: 34%; }
+    /* The tour's last step, after a game: your paw prints beside his route, white and clear. */
+    .lab-board.is-walk .lab-paw { color: #fff; opacity: 1 !important; }
+    .lab-board.is-walk .lab-paw svg { width: 40%; height: 40%; filter: drop-shadow(0 0 1.2px #1d1a3b) drop-shadow(0 0 1.2px #1d1a3b); }
     .lab-board.is-shake { animation: lab-shake 420ms ease 260ms; }
     @keyframes lab-shake { 20% { translate: -6px 2px; } 40% { translate: 5px -2px; } 60% { translate: -4px 1px; } 80% { translate: 2px 0; } }
     .lab-confetti { position: absolute; z-index: 6; display: block; pointer-events: none; }
@@ -10377,36 +10369,30 @@
     }
     const labBeep = sfx;
 
-    // "Harty's tries": Q-learning on this level, many tries a second, on a small copy of the maze.
-    // Each square shows its best box (the same colors as the big maze); a dot is Harty on his
-    // current try. It stops after LAB_TRIES_SHOWN tries, when the colors look like the big maze's.
+    // Tour step 2, "Good news spreads back": real Q-learning on this level, painted on the maze itself. A square
+    // turns from floor to its value color once a try has stepped on it (blue: good, red: danger); a hole or thorns
+    // turn red once a try has fallen in or been stung. Orange dots: the squares of his latest try. Slow at first,
+    // then fast; it stops after LAB_TRIES_SHOWN tries, when the colors look like his finished values (step 3).
     const LAB_TRIES_SHOWN = 3000;
     let labTriesRun = 0;
     function labTries(world) {
       const run = ++labTriesRun;
-      const box = labSide.querySelector(".lab-tries-map");
-      if (!box) return;
-      const cells = [];
-      for (let r = 0; r < world.n; r += 1) for (let c = 0; c < world.n; c += 1) cells.push(`${r},${c}`);
-      box.innerHTML = cells.map((cell) => {
-        const kind = world.at(cell);
-        const art = kind === "treasure" || kind === "hole" ? `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg>` : "";
-        const [r, c] = cell.split(",").map(Number);
-        const wall = (other) => world.walls.has([cell, other].sort().join("|"));
-        const sides = [r > 0 && wall(`${r - 1},${c}`) ? "inset 0 2px 0 #1d1a3b" : "", r < world.n - 1 && wall(`${r + 1},${c}`) ? "inset 0 -2px 0 #1d1a3b" : "",
-          c > 0 && wall(`${r},${c - 1}`) ? "inset 2px 0 0 #1d1a3b" : "", c < world.n - 1 && wall(`${r},${c + 1}`) ? "inset -2px 0 0 #1d1a3b" : ""].filter(Boolean);
-        return `<i data-cell="${cell}" style="box-shadow: ${sides.join(", ") || "none"}">${art}</i>`;
-      }).join("") + '<b class="lab-tries-dot"></b>';
-      const square = new Map([...box.querySelectorAll("i")].map((element) => [element.dataset.cell, element]));
-      const dot = box.querySelector(".lab-tries-dot");
+      const tiles = [...labBoard.querySelectorAll(".lab-cell")];
+      if (tiles.length !== world.n * world.n) return;
+      const square = new Map(tiles.map((element, i) => [`${Math.floor(i / world.n)},${i % world.n}`, element]));
       const count = labSide.querySelector(".lab-tries-count");
       const found = labSide.querySelector(".lab-tries-found");
       const q = Object.fromEntries(world.states.map((cell) => [cell, { up: 0, down: 0, left: 0, right: 0 }]));
+      const seen = new Set();
+      const hurt = new Set();
       let tries = 0;
       let wins = 0;
+      let spotted = false;      // the first find and the start turning blue each get one spotlight
+      let reached = false;
       const one = () => {
         let at = world.states[Math.floor(Math.random() * world.states.length)];   // start anywhere: see every square
         const path = [at];
+        seen.add(at);
         for (let move = 0; move < 60; move += 1) {
           const row = q[at];
           const best = Math.max(...ACTIONS.map((a) => row[a]));
@@ -10419,8 +10405,16 @@
           row[action] += 0.3 * (aim - row[action]);
           at = out.next;
           path.push(at);
+          seen.add(at);
+          if (world.at(at) === "spikes" || (out.done && world.at(at) !== "treasure")) hurt.add(at);
           if (out.done) {
-            if (world.at(at) === "treasure") wins += 1;
+            if (world.at(at) === "treasure") {
+              wins += 1;
+              if (!spotted && path.length > 1) {
+                spotted = true;
+                labTourLook(path[path.length - 2], "Found it! This square learns: good way.", 2800);
+              }
+            }
             break;
           }
         }
@@ -10428,24 +10422,50 @@
         return path;
       };
       const frame = () => {
-        if (run !== labTriesRun || !box.isConnected) return;
+        if (run !== labTriesRun || !tiles[0].isConnected || lab.view !== "harty" || lab.tour !== 1) return;
         let path = [];
         const batch = tries < 20 ? 1 : tries < 200 ? 6 : 40;      // slow at first, then fast forward
         for (let i = 0; i < batch && tries < LAB_TRIES_SHOWN; i += 1) path = one();
-        for (const cell of world.states) square.get(cell).style.background = valueColor(Math.max(...ACTIONS.map((a) => q[cell][a])));
         for (const [cell, element] of square) {
           const kind = world.at(cell);
-          if (kind === "hole" || kind === "spikes") element.style.background = valueColor(kind === "hole" ? REWARD_HOLE : LAB_RULES.spikesReward);
+          const danger = { hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
+          const [r, c] = cell.split(",").map(Number);
+          element.style.background = hurt.has(cell) && danger !== undefined ? valueColor(danger)
+            : kind !== "spikes" && q[cell] && seen.has(cell) ? valueColor(Math.max(...ACTIONS.map((a) => q[cell][a])))
+            : (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
+          element.querySelector(".lab-learn-step")?.remove();
         }
-        const last = path[path.length - 1] ?? world.start;
-        const [r, c] = last.split(",").map(Number);
-        dot.style.left = `${(c + 0.5) / world.n * 100}%`;
-        dot.style.top = `${(r + 0.5) / world.n * 100}%`;
+        if (tries < LAB_TRIES_SHOWN) for (const cell of path) square.get(cell)?.insertAdjacentHTML("beforeend", '<i class="lab-learn-step"></i>');
+        if (!reached && q[world.start] && Math.max(...ACTIONS.map((a) => q[world.start][a])) > 0.05) {
+          reached = true;
+          labTourLook(world.start, "The good news reached his start!", 2800);
+        }
         count.textContent = tries.toLocaleString("en");
         found.textContent = wins.toLocaleString("en");
         if (tries < LAB_TRIES_SHOWN) setTimeout(frame, tries < 20 ? 220 : 60);
       };
       frame();
+    }
+    // Spotlights in the tour (as in Learn how): a ring on a square, the rest a little dimmed, and Harty's note.
+    // They go straight onto the maze, because a redraw would restart his walk; a redraw (a new step) clears them.
+    function labTourLook(cell, text, ms = 3000) {
+      labBoard.querySelectorAll(".lab-tour-look").forEach((element) => element.remove());
+      if (!cell || lab.view !== "harty" || view !== "lab") return;
+      const n = labWorld(lab.level).n;
+      const [r, c] = cell.split(",").map(Number);
+      const size = 100 / n;
+      const glow = size * 0.95;
+      const time = `animation-duration: ${ms}ms`;
+      const across = c >= n / 2 ? `right: ${(n - c - 1) * size}%` : `left: ${c * size}%`;
+      const upDown = r >= 2 ? `bottom: ${(n - r) * size + 1.5}%` : `top: ${(r + 1) * size + 1.5}%`;
+      labBoard.insertAdjacentHTML("beforeend",
+        `<span class="lab-look-dim lab-tour-look" style="background: radial-gradient(${glow}% ${glow}% at ${(c + 0.5) * size}% ${(r + 0.5) * size}%, transparent 80%, rgba(13, 10, 30, 0.45) 100%); ${time}"></span>` +
+        `<span class="lab-look lab-tour-look" style="left: ${c * size}%; top: ${r * size}%; width: ${size}%; height: ${size}%; ${time}"></span>` +
+        `<button type="button" class="lab-look-tag lab-tour-look" aria-label="${text} (tap to close)" style="${across}; ${upDown}; ${time}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${text}<span class="lab-look-x" aria-hidden="true">×</span></button>`);
+      const tag = labBoard.querySelector("button.lab-tour-look");
+      const close = () => { if (tag.isConnected) labBoard.querySelectorAll(".lab-tour-look").forEach((element) => element.remove()); };
+      tag.addEventListener("click", close);
+      setTimeout(close, ms + 60);
     }
     labSide.addEventListener("click", (event) => {
       if (event.target.closest("[data-tries]")) labTries(labWorld(lab.level));
@@ -10468,14 +10488,20 @@
       // learning isnt intuitive for someone who wouldnt know anything about ai"): he starts with no map, the good
       // news spreads back from the treasure (animated on the board), that gives his plan, he follows it.
       { title: "He starts with no map",
-        say: "You can see the whole maze. I couldn't! I only found out what a square does by stepping on it.",
-        text: () => `Harty starts with <b>no map</b>, and nobody tells him the way. When he steps somewhere, the maze only answers with a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. Like a puppy getting a treat, or a "no!".` },
-      { title: "The good news spreads back",
-        say: "Each time I found the treasure, I remembered the square I came from. Then the one before that...",
-        text: () => `He tries again and again. When a try finds the treasure, the square just before it learns "this way is good". Next time, the square before that. The good news spreads back to the start. The color shows what a square is worth to him: its <b>value</b>. Blue: good. Red: danger.` },
+        say: "You saw the whole maze. I saw nothing! I learned only from rewards.",
+        text: () => {
+          const world = labWorld(lab.level);
+          const kinds = new Set(Object.values(world.kinds));
+          const rewards = [`${formatReward(REWARD_TREASURE)} treasure`, kinds.has("hole") ? `${formatReward(REWARD_HOLE)} ${world.mimics.size ? "fake chest" : "hole"}` : "",
+            kinds.has("spikes") ? `${formatReward(LAB_RULES.spikesReward)} thorns` : ""].filter(Boolean).join(", ");
+          return `Harty starts with <b>no map</b>. A step only gives him a <b>reward</b>: ${rewards}. Like a puppy getting a treat, or a "no!".`;
+        } },
+      { title: "Good news spreads",
+        say: "Watch my tries! Each time I find the treasure, the square before it learns.",
+        text: () => `He tries again and again: the orange dots. When a try reaches the treasure, the square before it learns "good way", then the one before that. Blue: good. Red: danger. That's each square's <b>value</b>.` },
       { title: "His plan",
-        say: "So in every square I take the move toward the best square. That's my plan!",
-        text: () => `Now each square tells him a move: the one toward the best value. Nobody gave him these arrows. Together they are his plan: in reinforcement learning, a <b>policy</b>.` },
+        say: "In every square, I take the move toward the bluest square. That's my plan!",
+        text: () => `Each arrow points to the best next square. Nobody gave him these arrows: they come from the values. Together they are his plan, a <b>policy</b>.` },
       { title: "Watch him follow it",
         // What he says fits the level: thorns only where his route passes next to them (levels 2-5 have none there).
         get say() {
@@ -10489,32 +10515,9 @@
             : near("spikes") ? "Watch me go! Round the thorns you couldn't see."
             : "Watch me go! Nobody showed me this route. I found it by trying.";
         },
-        text: () => `He follows his arrows from the start. He learned it all by <b>trial and error</b>, from rewards alone. That's reinforcement learning: the same idea taught computers to beat the best players at Go. Want to see how?` }
+        // After a game: your paw prints beside his route (the way you just missed, or matched).
+        text: () => `${lab.over && lab.trail.length ? "Paw prints: your way. Orange arrows: his." : "He follows his arrows from the start."} He found it with no map, by <b>trial and error</b>. The same idea taught computers to beat the best Go players.` }
     ];
-
-    // How many moves each square is from the treasure (not through holes). Tour step 2 colors the squares in
-    // that order, so the visitor sees the good news spread back from the treasure to the start.
-    function labSpread(world) {
-      const far = {};
-      let goal = null;
-      for (let r = 0; r < world.n; r += 1) for (let c = 0; c < world.n; c += 1) if (world.at(`${r},${c}`) === "treasure") goal = `${r},${c}`;
-      if (goal === null) return far;
-      far[goal] = 0;
-      const queue = [goal];
-      while (queue.length) {
-        const cell = queue.shift();
-        if (world.at(cell) === "hole") continue;
-        const [r, c] = cell.split(",").map(Number);
-        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-          const rr = r + dr, cc = c + dc, other = `${rr},${cc}`;
-          if (rr < 0 || cc < 0 || rr >= world.n || cc >= world.n || far[other] !== undefined) continue;
-          if (world.walls.has([cell, other].sort().join("|"))) continue;
-          far[other] = far[cell] + 1;
-          queue.push(other);
-        }
-      }
-      return far;
-    }
 
     function renderLab() {
       if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
@@ -10590,8 +10593,6 @@
       labBoard.style.gridTemplateColumns = `repeat(${world.n}, minmax(0, 1fr))`;
       labBoard.classList.toggle("is-walk", harty && lab.tour === LAB_TOUR.length - 1);
       let cells = "";
-      const spread = harty && lab.tour === 1 ? labSpread(world) : null;
-      const spreadMost = spread ? Math.max(0, ...Object.values(spread)) + 1 : 0;
       for (let r = 0; r < world.n; r++) for (let c = 0; c < world.n; c++) {
         const cell = `${r},${c}`;
         const kind = world.at(cell);
@@ -10600,9 +10601,10 @@
         const shown = kind === "floor" || hidden ? null : disguised ? "treasure" : kind;
         const value = world.values[cell];
         const floor = (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
-        const colored = harty && lab.tour >= 1 && value !== undefined;      // values from step 2 on
-        // From step 2 on, danger is red: holes at -1 and thorns at their sting, so the picture shows it.
-        const danger = harty && lab.tour >= 1 ? { hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind] : undefined;
+        // Step 2 paints his tries live (labTries); from step 3 on, the finished values: danger red (holes at -1,
+        // thorns at their sting), the rest blue to red.
+        const colored = harty && lab.tour >= 2 && value !== undefined;
+        const danger = harty && lab.tour >= 2 ? { hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind] : undefined;
         const background = danger !== undefined ? valueColor(danger) : colored ? valueColor(value) : floor;
         const sides = [];
         if (harty && lab.picked === cell) sides.push("inset 0 0 0 5px var(--harty)");
@@ -10612,7 +10614,6 @@
         const reward = { treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
         cells += `<${tag} ${tag === "button" ? `type="button" data-cell="${cell}"` : 'role="img"'} class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${shown ? `, ${shown}` : ""}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
           (shown ? labArt(world, cell, shown, shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : "") : "") +
-          (spread && (colored || danger !== undefined) ? `<span class="lab-fog" style="background: ${floor}; animation-delay: ${(spread[cell] ?? spreadMost) * 220 + 400}ms"></span>` : "") +
           (harty && lab.tour === 0 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}">${formatReward(reward)}</span>` : "") +
           (harty && lab.tour >= 2 && value !== undefined && kind !== "push" ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
           `</${tag}>`;
@@ -10630,7 +10631,7 @@
         cells += `<span class="lab-harty ${lab.effect}${hop}" style="${place(lab.from ?? lab.at)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${lab.face && lab.effect !== "is-win" ? `harty-${lab.face}` : "piece-harty"}"></use></svg></span>`;
       }
       // Paw prints on the squares Harty has walked through, the newest the darkest.
-      if (!harty) lab.trail.forEach(({ cell, way }, i) => {
+      if (!harty || (lab.tour === LAB_TOUR.length - 1 && lab.over)) lab.trail.forEach(({ cell, way }, i) => {
         cells += `<span class="lab-paw" style="${place(cell)}; opacity: ${(0.25 + 0.6 * (i + 1) / lab.trail.length).toFixed(2)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${ANGLES_FOR_ICONS[way]}deg)"><use href="#fx-paw"></use></svg></span>`;
       });
       // The treasure: confetti.
@@ -10689,26 +10690,53 @@
         }));
       }
       if (!harty) lab.from = lab.at;
-      // The tour's last step: Harty walks his arrows from the start (each move as he means it).
+      // The tour's spotlights, on time with what each step shows (a new step or a redraw cancels them).
       const walk = ++lab.walk;
+      const later = (ms, then) => setTimeout(() => { if (walk === lab.walk && lab.view === "harty" && view === "lab") then(); }, ms);
+      const nextTo = (cell, kinds) => {
+        const [r, c] = cell.split(",").map(Number);
+        return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => rr >= 0 && cc >= 0 && rr < world.n && cc < world.n && kinds.includes(world.at(`${rr},${cc}`)));
+      };
+      if (harty && lab.tour === 0) {
+        // The rewards: something bad first (a fake chest, a hole or thorns), then the treasure.
+        const bad = [...world.mimics][0] ?? labCellOf(world, "hole") ?? labCellOf(world, "spikes");
+        if (bad) later(900, () => labTourLook(bad, world.mimics.has(bad) ? `A fake chest: ${formatReward(REWARD_HOLE)}. He learned that only by opening it!`
+          : world.at(bad) === "hole" ? `A hole: ${formatReward(REWARD_HOLE)}. He learned that only by falling in!` : `Thorns: ${formatReward(LAB_RULES.spikesReward)}. He learned that only by stepping on them!`, 3200));
+        later(bad ? 4500 : 900, () => labTourLook(labCellOf(world, "treasure"), `The treasure: ${formatReward(REWARD_TREASURE)}. But first he had to find it!`, 3200));
+      }
+      if (harty && lab.tour === 2) {
+        // A square of his route next to danger, where his arrow steers away (or else the start).
+        const near = [...labWay(world)].find((cell) => nextTo(cell, ["hole", "spikes"]));
+        later(900, () => labTourLook(near ?? world.start, near ? "Danger next door: his arrow points away from it." : "Follow the arrows from here: they lead to the treasure.", 3400));
+      }
+      // The tour's last step: Harty walks his arrows from the start (each move as he means it). After a game that
+      // ended in a hole, first where yours ended; when he gets there, his score against yours.
       if (harty && lab.tour === LAB_TOUR.length - 1) {
+        const fell = lab.over === "hole";
+        if (fell) later(300, () => labTourLook(lab.at, lab.mimic ? "Your game ended here: a fake chest." : "Your game ended here, in a hole.", 2400));
         let at = world.start;
         const stepOn = () => {
           if (walk !== lab.walk || view !== "lab") return;
           if (world.terminal(at)) {
             runner.classList.add("is-win");
+            if (lab.over) labTourLook(at, lab.total > average + 1e-9 ? "You beat my average: the ice was kind to you!"
+              : lab.total >= average - 1e-9 ? `My score: ${formatValue(average)}. Yours too: you found my way!`
+              : lab.beaten ? `You took my way! The ice slipped you to ${formatValue(lab.total)}: luck, not you.`
+              : `My way scores ${formatValue(average)}. Yours: ${formatValue(lab.total)}.`, 4500);
             return;
           }
           at = world.next(at, world.best[at]);
           runner.style.cssText = place(at);
           setTimeout(stepOn, 380);
         };
-        setTimeout(stepOn, 700);
+        setTimeout(stepOn, fell ? 2800 : 700);
       }
       // Beside the maze: the two views, the arrow pad, start again, the legend.
       labSide.innerHTML = harty
         ? (lab.tour >= 1 ? `<div class="value-legend"><span>What each square is worth to Harty (its value)</span><span>−1</span><span class="legend-bar"></span><span>+1</span></div>` : "") +
-          (lab.tour === 1 || lab.tour === 2 ? `<section class="lab-tries" aria-label="Harty's tries"><h3>Harty's tries</h3><div class="lab-tries-map" style="--n: ${world.n}"></div><p><b class="lab-tries-count">0</b> tries · <span class="lab-tries-found">0</span> found the treasure</p><button type="button" class="text-btn" data-tries="again">Watch again</button></section>` : "") +
+          (lab.tour === 1 ? `<section class="lab-learn-count" aria-label="Harty's tries"><p><b class="lab-tries-count">0</b>tries</p><p><b class="lab-tries-found">0</b>found the treasure</p></section>` +
+            `<p class="idea-note" style="color: var(--chalk-dim)">Orange dots: his latest try. Plain floor: not stepped on yet.</p>` +
+            `<button type="button" class="text-btn lab-tries-again" data-tries="again">Watch again</button>` : "") +
           (lab.tour === LAB_TOUR.length - 1 ? `<p class="idea-note" style="color: var(--chalk-dim)">Tap a square to see what can happen there.</p>` : "") +
           // From Learn how: a way to play on steps 1-3; step 4's card has "Your turn: play it" (no second button).
           (lab.fromLearn ? (lab.tour < LAB_TOUR.length - 1 ? `<button type="button" class="lesson-tool" data-lab="play">${icon("#chapter-1")}Play it yourself</button>` : "")
@@ -10727,7 +10755,7 @@
           for (const token of labSide.querySelectorAll(".lab-race-token")) token.style.left = `${(to[token.dataset.race] * 100).toFixed(1)}%`;
         }));
       }
-      if (harty && (lab.tour === 1 || lab.tour === 2)) labTries(world);
+      if (harty && lab.tour === 1) labTries(world);
       document.querySelector("#home-lab-stars").textContent = "★".repeat(lab.stars.filter(Boolean).length);
     }
 
