@@ -359,6 +359,14 @@
     .demo svg { width: 100%; height: auto; display: block; }
     .demo .g-row { justify-content: center; gap: 12px; }
     .demo-last { text-align: center; font-size: 16px; color: var(--dim); min-height: 24px; }
+    .g-path { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .g-path .step { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--wash); border-radius: 14px; padding: 10px 14px; min-width: 120px; }
+    .g-path .step svg { width: 70px; height: 70px; }
+    .g-path .step span { font-size: 15px; color: var(--dim); }
+    .g-path .to { font-size: 30px; font-weight: 800; color: var(--dim); }
+    .g-shrink { display: flex; align-items: flex-end; justify-content: center; gap: 30px; margin: 18px 0; }
+    .g-shrink div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .g-shrink span { font-size: 14px; color: var(--dim); }
     .plan { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; margin: 8px 0 4px; }
     .plan i { height: 18px; border-radius: 4px; border: 2px solid var(--ink); background: #e7eefb; }
     .plan i.try { background: #fdeec4; }
@@ -2796,6 +2804,126 @@
     fit();
     renderSoundButtons();
     show("hub");
+
+    // ======================================================================
+    // How it works: Deep Dive, Dungeon in the Dark, Harty's Trainer
+    // ======================================================================
+    const gSteps = (list) => `<ol class="g-steps">${list.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>`;
+    const gStep = (art, label, sub) => `<div class="step">${svgUse(art)}<b>${label}</b><span>${sub}</span></div>`;
+    GUIDES.dive = () => [
+      { title: "Dig deeper, or climb out?", html: `
+        <div class="g-two">
+          <div>
+            <p>Every floor you dig adds loot to your bag. But any floor can cave in, and then the whole bag is lost.</p>
+            <p>Deeper floors are riskier. How risky is secret, and new every dungeon. Your loot only counts once you climb out.</p>
+            <p><b>So every floor asks the same question: is the loot below worth the risk?</b></p>
+          </div>
+          <div class="g-card">
+            <table class="nb">
+              <thead><tr><th>Floor</th><th>Loot</th><th>Bag if you get here</th><th>Cave-in chance</th></tr></thead>
+              <tbody>${DV_LOOT.slice(1).map((l, i) => `<tr><td>${i + 1}</td><td>+${l}</td><td>${DV_BAG[i + 1]}</td><td><div class="rate"><div class="meter"><i style="width:${8 + i * 13}%;background:${valueColor(1 - i / 7)}"></i></div>?</div></td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </div>` },
+      { title: "What a floor is worth", html: `
+        <p>Standing on a floor with a bag can be worth more than the bag, if digging on is a good bet. A floor's worth is the better of two choices:</p>
+        ${gSteps(["<b>Climb out:</b> you get the bag.", "<b>Dig:</b> if the next floor holds, you stand on it with a bigger bag, and its worth."])}
+        <div class="g-two">
+          <div class="g-card"><h3>Floor 3, bag of 4</h3><p>Floor 4 adds 2 and caves in 20% of the time. Dig, then climb out: 80% × 6 = <b>4.8</b> on average. More than 4: <b>dig</b>.</p></div>
+          <div class="g-card"><h3>Floor 5, bag of 9</h3><p>Floor 6 adds 3 and caves in 40% of the time. Dig, then climb out: 60% × 12 = <b>7.2</b>. Less than 9: <b>climb out</b>.</p></div>
+        </div>
+        <p class="dim" style="margin-top:12px">The results screen works this out for the real chances, from the deepest floor up. RL calls a floor's worth the <b>value</b> of a state, and this way of working it out the <b>Bellman equation</b>.</p>` },
+      { title: "Why deep loot counts for less", html: `
+        <p>Loot 3 floors down only counts if you get past 3 cave-in chances. If each floor holds 80% of the time, a coin down there is worth 0.8 × 0.8 × 0.8, about half a coin, to you now.</p>
+        <div class="g-shrink">${[1, 0.8, 0.64, 0.51, 0.41].map((v, i) => `<div>${svgUse("coin")}<b>${v.toFixed(2)}</b><span>${i === 0 ? "in your bag" : `${i} floor${i > 1 ? "s" : ""} down`}</span></div>`).join("")}</div>
+        <p>RL calls this <b>discounting</b>: rewards further away count for less. In Deep Dive the discount is simply the chance of getting there.</p>`,
+        init: (root) => $$(".g-shrink svg", root).forEach((svg, i) => { const size = 56 * [1, 0.8, 0.64, 0.51, 0.41][i]; svg.style.width = svg.style.height = `${Math.max(18, size)}px`; }) },
+      { title: "How Harty learns from his dives", html: `
+        <div class="g-two wide-left">
+          <div>
+            <p>Nobody tells Harty the cave-in chances. For every floor he keeps one number: the average he finally banked, on the dives when he chose to dig there.</p>
+            ${gSteps(["On a floor: if that average is more than his bag, he digs. Otherwise he climbs out.",
+                      "After each dive, every floor where he dug adds what he banked in the end (0 if it caved in) to its average."])}
+          </div>
+          <div class="g-card"><h3>An example</h3><p>Say his guess for digging on floor 4 is 7 coins, counted like 2 dives. This dive he dug there and it caved in: (7 + 7 + 0) ÷ 3 ≈ <b>4.7</b>. That's less than the 6 in his bag on floor 4, so next time he climbs out there.</p></div>
+        </div>
+        <p class="dim">He starts from a guess taken from past dungeons, because 8 dives alone are far too few to learn from. Learning from how whole runs ended, like this, is called <b>Monte Carlo</b>.</p>` }
+    ];
+    GUIDES.dungeon = () => [
+      { title: "A dark dungeon, the same one 10 times", html: `
+        <div class="g-two">
+          <div>
+            <p>Each step, you pick one of the doors ahead. After 4 rooms you reach the stairs, and the run ends.</p>
+            <p>You only see a room once you've been in it. But it's the same dungeon all 10 runs, so what you learn carries over.</p>
+            <p class="dim">Harty explores the same dungeon, with the same luck in each room.</p>
+          </div>
+          <div class="g-card">
+            <table class="nb"><tbody>
+              <tr><td class="name">${svgUse("r-coins")}Coins</td><td>+2, 8 times in 10</td></tr>
+              <tr><td class="name">${svgUse("r-goblin")}Goblin</td><td>+4 or −3, half and half</td></tr>
+              <tr><td class="name">${svgUse("r-trap")}Trap</td><td>−3, 6 times in 10</td></tr>
+              <tr><td class="name">${svgUse("r-quiet")}Quiet</td><td>nothing</td></tr>
+              <tr><td class="name">${svgUse("r-key")}Key</td><td>nothing now, but it opens the chest</td></tr>
+              <tr><td class="name">${svgUse("t-loot")}Chest</td><td>+8, only if you have the key</td></tr>
+            </tbody></table>
+          </div>
+        </div>` },
+      { title: "The key pays later", html: `
+        <div class="g-path">${gStep("r-key", "Key", "0")}<span class="to">→</span>${gStep("r-quiet", "Quiet", "0")}<span class="to">→</span>${gStep("t-loot", "Chest", "+8")}</div>
+        <p style="margin-top:14px">Taking the key gives you nothing at the time. The payoff comes two rooms later. So which step earned the 8? Taking the key did, but nothing said so then.</p>
+        <p>You can work that out by thinking. Someone who only learns from what each room gives right away would decide the key is worthless.</p>
+        <p class="dim">RL calls a reward that comes later a <b>delayed reward</b>, and working out which step earned it <b>credit assignment</b>.</p>` },
+      { title: "How Harty learns: a score for every door", html: `
+        <div class="g-two wide-left">
+          <div>
+            <p>For each room, and each door out of it, Harty keeps a score: the loot he expects from that door to the stairs. With the key and without it count as different situations, with separate scores.</p>
+            ${gSteps(["Every score starts at 2: hopeful, so he tries things.",
+                      "1 step in 10 he picks a random door (exploring). Otherwise, the door with the best score.",
+                      "After each step: new score = old + half of (what he got + the best score in the next room − old)."])}
+          </div>
+          <div class="g-card"><h3>An example</h3><p>Door into the key room: score 2. He goes in and gets 0, but from there (now with the key) his best door scores 5. New score = 2 + ½ × (0 + 5 − 2) = <b>3.5</b>.</p><p>Run after run, the chest's 8 flows back, door by door, to the key.</p></div>
+        </div>
+        <p class="dim">This is <b>Q-learning</b>: Q is the score of taking a door in a room.</p>` },
+      { title: "Why you learn faster than Harty", html: `
+        <div class="g-two">
+          <div class="g-card"><h3>You: a map in your head</h3><p>See the key once and the chest once, and you can plan a path that takes both. A few runs are enough.</p></div>
+          <div class="g-card"><h3>Harty: scores only</h3><p>He has no map. He nudges one score at a time, a little each step, so he needs hundreds of runs.</p></div>
+        </div>
+        <p style="margin-top:14px">The results screen shows where Harty would get to after 300 more runs.</p>
+        <p class="dim">RL calls your way <b>model-based</b> (learn how the world works, then plan) and his way <b>model-free</b> (learn the scores directly). Model-free is slower, but it works even when the world is too big to map.</p>` }
+    ];
+    GUIDES.trainer = () => [
+      { title: "Harty only knows rewards", html: `
+        <div class="g-two wide-left">
+          <div>
+            <p>Harty doesn't know what a nest or a dragon is. All he feels are rewards: your runes (<b>+</b> is good, <b>−</b> is bad), and a few built into the island, like the dragon's gold.</p>
+            <p>Each try, he walks up to 12 steps from camp. He gets a spot's reward <b>every time</b> he steps on it. The walk ends at the nest (or the berry bush).</p>
+            <p>Training is 300 tries. Then you watch his best path. To count, it has to work in 5 separate trainings.</p>
+          </div>
+          <div class="g-path">${gStep("s-camp", "Camp", "start")}<span class="to">→</span>${gStep("s-meadow", "Meadow", "a + rune: +1")}<span class="to">→</span>${gStep("s-nest", "Nest", "walk ends")}</div>
+        </div>` },
+      { title: "Patience: how much later rewards count", html: `
+        <p>A reward on the next spot counts fully. Each step further away, it's multiplied by his patience once more.</p>
+        <table class="nb">
+          <thead><tr><th>A +1 rune that is…</th>${TR_GAMMAS.map(([name, g]) => `<th>${name} (${g})</th>`).join("")}</tr></thead>
+          <tbody>${[1, 2, 3, 4, 5].map((k) => `<tr><td>${plural(k, "step")} away</td>${TR_GAMMAS.map(([, g]) => `<td>${Math.pow(g, k - 1).toFixed(2)}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table>
+        <p style="margin-top:12px">With low patience, a +1 next door beats a +3 four steps away (3 × 0.13 = 0.38). With high patience he'll walk the long way for the big one (3 × 0.73 = 2.2).</p>
+        <p class="dim">RL calls patience the <b>discount</b> (γ, "gamma").</p>` },
+      { title: "Curiosity: trying random paths", html: `
+        <p>While training, curiosity is how often he takes a random path instead of his best one so far.</p>
+        <div class="g-two">
+          <div class="g-card"><h3>None</h3><p>He only repeats what has worked so far. If he has never reached a far-away reward, he never will.</p></div>
+          <div class="g-card"><h3>Lots</h3><p>He finds everything, but he wanders so much that learning the best path takes longer.</p></div>
+        </div>
+        <p style="margin-top:12px">When you watch his best path after training, he never wanders: curiosity is only for learning.</p>
+        <p class="dim">RL calls this <b>exploration</b> (ε, "epsilon": the chance of a random move).</p>` },
+      { title: "He does what you reward, not what you mean", html: `
+        <p>Put a <b>+</b> on a spot he can walk onto again and again, and he will walk back and forth collecting it instead of going home. He isn't being naughty: that path really does give the most reward.</p>
+        <p>Real AI systems do this too. It's called <b>reward hacking</b>, and it's why designing rewards is hard.</p>
+        <p>Stars: one for solving it, one for few runes, one for few tries to learn.</p>
+        <p class="dim">The RL words: the runes are the <b>reward function</b>, and his habit at each spot (the arrows) is his <b>policy</b>.</p>` }
+    ];
   </script>
 </body>
 </html>
