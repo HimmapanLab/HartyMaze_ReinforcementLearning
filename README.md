@@ -11,7 +11,7 @@ A reinforcement learning course for first-year university and high-school studen
 7. Learning from tries: no map; Monte Carlo, then TD learning
 8. Q-learning: a score for every move, learned in the dark
 
-Every chapter ends with a quick check and a recap. There is also a Lab (play against Harty on 3 levels with slippery ice and hidden spikes) and a "Words" glossary. Progress is saved in the browser; "Start over" on Home clears it.
+Every chapter ends with a quick check and a recap. There is also a Lab (play against Harty on 4 levels with slippery ice and hidden spikes) and a "Words" glossary. Progress is saved in the browser; "Start over" on Home clears it.
 
 The whole app is one file, `harty-maze-builder.html`. It needs no server and no internet: double-click it to open it.
 
@@ -25,7 +25,7 @@ In booth mode:
 
 - nothing is saved, so every visitor starts fresh;
 - after 90 seconds with no tap, click or key, a "Still there?" countdown starts, and after 10 more seconds the page goes back to Home as new (open dialogs close, the maze empties, the Lab goes back to level 1). It never interrupts while Harty is moving;
-- Home offers two buttons: "Learn how" (chapter 1) and "Play against Harty" (the Lab). After a Lab level, "Watch Harty learn it" opens chapter 8 on that same maze ("Learn until he finds it" does the many tries for you).
+- Home is one clear start: two big buttons, **Play** (the Lab's hardest level, "The big maze") and **Learn how** (chapter 1, on the 6 × 6 maze with ice and spikes), and one small link to all the chapters and the maze builder. After a Lab level, "Watch Harty learn it" opens chapter 8 on that same maze ("Learn until he finds it" does the many tries for you).
 
 The times are `BOOTH_IDLE_SECONDS` and `BOOTH_COUNTDOWN_SECONDS` at the top of the script. Switch off notifications (Do Not Disturb) for the day.
 
