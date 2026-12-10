@@ -9339,39 +9339,29 @@
     // the traps put where they matter, and checked with value iteration: Harty's best way is never the
     // obvious one.
     const LAB_LEVELS = [
-      // a 6 × 6 maze; two hidden thorns on the short way: Harty goes round (16 moves, not 10), average 0.21
-      { name: "Hidden thorns", about: "The short way looks clear. Is it?",
-        map: ["S...O.", "..O...", "......", ".X.X..", "......", ".....T"],
-        walls: [["0,0", "0,1"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,1", "1,2"],
-                ["1,2", "1,3"], ["1,3", "2,3"], ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
-                ["2,4", "2,5"], ["3,0", "3,1"], ["3,2", "4,2"], ["3,3", "3,4"], ["3,4", "4,4"], ["4,1", "4,2"],
-                ["4,3", "4,4"], ["4,5", "5,5"], ["5,1", "5,2"]] },
-      // a 6 × 6 maze; a corridor of ice with holes beside it (average 0.28)
-      { name: "Slippery ice", about: "An icy corridor beside holes. Cross it, or go round?",
-        map: ["S...O.", "......", "..IO..", "..IO..", "..I...", "O...OT"],
-        walls: [["0,0", "1,0"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,2", "1,3"],
-                ["1,3", "2,3"], ["1,4", "1,5"], ["2,0", "2,1"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
-                ["2,4", "3,4"], ["3,1", "3,2"], ["3,1", "4,1"], ["3,3", "4,3"], ["3,4", "4,4"], ["3,5", "4,5"],
-                ["4,0", "5,0"], ["4,4", "5,4"], ["5,3", "5,4"]] },
-      // a 7 × 7 maze; 2 hidden thorns on the short way, ice beside a hole on the other: Harty takes the ice
-      // (average 0.21; learned in the dark in 4 to 7 presses of 100 tries)
-      { name: "Ice and thorns", about: "Thorns on one way, ice beside a hole on the other.",
-        map: ["S......", "..OII..", "...I...", "..X....", "...XO..", "..O....", "......T"],
-        walls: [["0,3", "1,3"], ["0,5", "1,5"], ["1,1", "1,2"], ["1,2", "1,3"], ["1,2", "2,2"], ["1,4", "1,5"],
-                ["1,4", "2,4"], ["1,5", "2,5"], ["1,6", "2,6"], ["2,0", "3,0"], ["2,2", "2,3"], ["2,3", "3,3"],
-                ["2,4", "3,4"], ["2,5", "3,5"], ["3,1", "3,2"], ["3,4", "4,4"], ["3,5", "3,6"], ["4,0", "4,1"],
-                ["4,1", "5,1"], ["4,2", "4,3"], ["4,2", "5,2"], ["4,3", "4,4"], ["4,4", "5,4"], ["4,5", "4,6"],
-                ["5,0", "6,0"], ["5,1", "5,2"], ["5,2", "6,2"], ["5,3", "6,3"], ["5,5", "5,6"], ["6,4", "6,5"]] },
-      // an 8 × 8 maze with dead ends; Harty walks round 2 thorns and over the ice (average 0.17)
-      { name: "The big maze", about: "Dead ends, hidden thorns, ice and holes. The hardest one!",
-        map: ["SO......", "....O...", "O..X....", "..II....", "...I....", "...OX...", "........", ".......T"],
-        walls: [["0,0", "0,1"], ["0,1", "1,1"], ["0,2", "1,2"], ["0,4", "1,4"], ["0,5", "0,6"], ["1,0", "2,0"],
-                ["1,1", "2,1"], ["1,3", "1,4"], ["1,3", "2,3"], ["1,4", "1,5"], ["1,5", "2,5"], ["1,6", "2,6"],
-                ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "3,3"], ["2,4", "2,5"], ["2,6", "2,7"], ["3,1", "3,2"],
-                ["3,2", "4,2"], ["3,3", "3,4"], ["3,5", "3,6"], ["3,6", "4,6"], ["3,7", "4,7"], ["4,0", "4,1"],
-                ["4,1", "4,2"], ["4,1", "5,1"], ["4,3", "4,4"], ["4,3", "5,3"], ["4,4", "4,5"], ["4,5", "4,6"],
-                ["5,1", "6,1"], ["5,3", "5,4"], ["5,3", "6,3"], ["5,4", "5,5"], ["5,6", "5,7"], ["5,6", "6,6"],
-                ["6,0", "6,1"], ["6,2", "6,3"], ["6,4", "6,5"], ["6,5", "6,6"], ["7,1", "7,2"]] }
+      // Hand-designed (2026-12-10, KP: the generated mazes "look random, no idea" and were "too easy /
+      // boring"). Each level has ONE idea and a real choice between an obvious way and Harty's way.
+      // 1. The short road (6 x 6): the straight road along the top and right looks clear, but 2 hidden
+      //    thorns are on it. Harty takes the long snake through the middle.
+      { name: "The short road", about: "A clear road, or a long snake. Which way would Harty go?",
+        map: ["S..X..", "......", "......", ".....X", "......", ".....T"],
+        walls: [["0,1", "1,1"], ["0,2", "1,2"], ["0,3", "1,3"], ["0,4", "1,4"], ["1,4", "1,5"], ["2,4", "2,5"],
+                 ["3,4", "3,5"], ["4,4", "4,5"], ["2,0", "3,0"], ["2,1", "3,1"], ["2,2", "3,2"], ["2,3", "3,3"],
+                 ["4,1", "5,1"], ["4,2", "5,2"], ["4,3", "5,3"], ["4,4", "5,4"]] },
+      // 2. Thin ice (6 x 6): you can only step onto the ice at its edges, right beside the holes. A move
+      //    from ice slips 3 times in 10, so Harty steps to the middle of the ice at once and leaves from there.
+      { name: "Thin ice", about: "The only way is over the ice, between the holes. Where is it safe?",
+        map: ["S.....", "......", "OIIIIO", "OIIIIO", "......", ".....T"],
+        walls: [["1,2", "2,2"], ["1,3", "2,3"], ["3,1", "4,1"], ["3,4", "4,4"], ["0,2", "0,3"], ["5,1", "5,2"]] },
+      // 3. The big maze (8 x 8, the booth level): both ideas. The open road (top and right) has 2 hidden
+      //    thorns; inside, an ice room with holes on its left side, and a dead end below it.
+      { name: "The big maze", about: "The open road, or the ice room? Hidden thorns, holes and a dead end.",
+        map: ["S...X...", "........", "........", "OIIIIII.", "OIIIIIIX", "........", "........", ".......T"],
+        walls: [["0,1", "1,1"], ["0,2", "1,2"], ["0,3", "1,3"], ["0,4", "1,4"], ["0,5", "1,5"], ["0,6", "1,6"],
+                 ["1,6", "1,7"], ["2,6", "2,7"], ["3,6", "3,7"], ["4,6", "4,7"], ["5,6", "5,7"], ["6,6", "6,7"],
+                 ["2,0", "3,0"], ["2,2", "3,2"], ["2,3", "3,3"], ["2,4", "3,4"], ["2,6", "3,6"], ["4,0", "5,0"],
+                 ["4,1", "5,1"], ["4,2", "5,2"], ["4,5", "5,5"], ["4,6", "5,6"], ["6,4", "7,4"], ["6,5", "7,5"],
+                 ["6,6", "7,6"], ["6,3", "6,4"]] }
     ];
 
     const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
@@ -9480,6 +9470,13 @@
       if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
       if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
       if (events.length === 0) events.push({ text: `${ARROWS[out.way]} to ${labName(out.next)}.`, tone: "plain" });
+      // The live score (KP: "showing the player the live scoring of every move ... will help them understand
+      // how the ai does it"): Harty's score for the move just made (the return he expects after it), and his best.
+      const moveScore = world.score(world.values, here, action);
+      const bestScore = world.values[here];
+      const isBest = moveScore >= bestScore - 1e-9;
+      events.push({ text: `Move ${lab.moves + 1}: Harty scores ${ARROWS[action]} on ${labName(here)} at <b>${formatValue(moveScore)}</b>` +
+        (isBest ? " = his best move ✓" : `. His best there: <b>${formatValue(bestScore)}</b>`), tone: isBest ? "good" : "warn" });
       lab.total += lab.weight * out.reward;
       lab.weight *= DISCOUNT;
       lab.moves += 1;
@@ -10561,10 +10558,9 @@
     }
     function labStartTalk(level) {
       return [
-        "A maze! The short way looks clear... I know something you don't!",
-        "An icy corridor beside holes. On ice even I can't control where I slide!",
-        "Two ways through: one has thorns, one has ice beside a hole. Which would you take?",
-        "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
+        "That road looks so easy. Too easy? I know something you don't!",
+        "Holes on both sides of the ice, and ice slips 3 times in 10. Where would you cross?",
+        "My biggest maze: an open road and an ice room. I bet you can't match me..."
       ][level] ?? "Your turn! Get to the treasure. Can you match my score?";
     }
 
