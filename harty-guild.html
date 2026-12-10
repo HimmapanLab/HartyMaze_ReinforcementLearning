@@ -201,6 +201,31 @@
     .worth { display: flex; align-items: center; gap: 6px; }
     .worth .meter { width: 110px; height: 11px; border-radius: 6px; background: var(--wash); border: 1.5px solid var(--rule); overflow: hidden; }
     .worth .meter i { display: block; height: 100%; background: var(--good); }
+
+    /* ----- Dungeon in the Dark ----- */
+    .dg-body { display: grid; grid-template-columns: 292px 1fr; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
+    .dg-map { background: #2b2447; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); position: relative; }
+    .dg-map svg.map { width: 100%; height: 100%; display: block; }
+    .dg-map .edge { stroke: #5a4f7c; stroke-width: 5; stroke-linecap: round; }
+    .dg-map .edge.open { stroke: var(--act); stroke-dasharray: 2 12; animation: march 0.8s linear infinite; }
+    .dg-map .edge.walked { stroke: #b9acdd; }
+    @keyframes march { to { stroke-dashoffset: -14; } }
+    .room circle.base { fill: #1b1630; stroke: #5a4f7c; stroke-width: 4; }
+    .room.seen circle.base { fill: #f1ece0; stroke: var(--ink); }
+    .room.here circle.base { stroke: var(--gold); stroke-width: 8; }
+    .room.open { cursor: pointer; }
+    .room.open circle.base { stroke: var(--act); stroke-width: 7; }
+    .room.open:hover circle.base { fill: #fff1e6; }
+    .room text.q { fill: #8f84b5; font: 800 34px var(--font-display); text-anchor: middle; dominant-baseline: central; }
+    .room text.notes { fill: #e7e1f5; font: 700 15px var(--font-body); text-anchor: middle; }
+    .room text.name { fill: #e7e1f5; font: 700 13px var(--font-body); text-anchor: middle; opacity: 0.8; }
+    .dg-map .path-best { stroke: #8fb8ee; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.75; }
+    .dg-map .path-harty { stroke: #c4b5f0; stroke-width: 5; stroke-dasharray: 10 8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .dg-float { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 800; font-size: 26px; color: #fff; text-shadow: 0 2px 0 var(--ink), 0 0 6px var(--ink); pointer-events: none; animation: rise2 1.2s ease-out forwards; white-space: nowrap; }
+    @keyframes rise2 { from { opacity: 0; margin-top: 10px; } 15% { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -50px; } }
+    .keybox { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-top: 8px; }
+    .keybox svg { width: 34px; height: 34px; }
+    .keybox.no svg { opacity: 0.25; filter: grayscale(1); }
   </style>
 </head>
 <body>
@@ -310,6 +335,43 @@
         <path d="M26 96 V46 C26 30 36 20 50 20 C64 20 74 30 74 46 V96 Z" fill="#1d1a3b"/>
         <ellipse cx="42" cy="56" rx="4" ry="5" fill="#ffc93c"/><ellipse cx="58" cy="56" rx="4" ry="5" fill="#ffc93c"/>
         <path d="M14 60 H26 M74 60 H86 M14 78 H26 M74 78 H86 M20 42 H26 M74 42 H80" stroke="#1d1a3b" stroke-width="2.5"/>
+      </symbol>
+
+      <!-- Dungeon rooms. -->
+      <symbol id="r-coins" viewBox="0 0 100 100">
+        <use href="#coin" x="22" y="44" width="30" height="30"/><use href="#coin" x="46" y="44" width="30" height="30"/><use href="#coin" x="34" y="24" width="30" height="30"/>
+      </symbol>
+      <symbol id="r-goblin" viewBox="0 0 100 100">
+        <path d="M18 40 L32 48 M82 40 L68 48" stroke="#1d1a3b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M14 34 L34 46 L30 56 Z M86 34 L66 46 L70 56 Z" fill="#7fb04a" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="50" cy="54" r="22" fill="#8cc152" stroke="#1d1a3b" stroke-width="4"/>
+        <circle cx="42" cy="50" r="3.5" fill="#1d1a3b"/><circle cx="58" cy="50" r="3.5" fill="#1d1a3b"/>
+        <path d="M40 64 Q50 58 60 64" stroke="#1d1a3b" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M44 63 L46 67 L48 62 M52 62 L54 67 L56 63" fill="#fff" stroke="#1d1a3b" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="r-trap" viewBox="0 0 100 100">
+        <path d="M14 74 H86" stroke="#1d1a3b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M20 74 L28 40 L36 74 M38 74 L46 34 L54 74 M56 74 L64 40 L72 74 M70 74 L78 48 L84 74" fill="#cfd3de" stroke="#1d1a3b" stroke-width="3.5" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="r-quiet" viewBox="0 0 100 100">
+        <path d="M46 82 V50 H54 V82 Z" fill="#93592c" stroke="#1d1a3b" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M50 22 C60 32 62 40 56 48 H44 C38 40 40 32 50 22 Z" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M50 34 C54 38 54 42 52 46 H48 C46 42 46 38 50 34 Z" fill="#f2661c"/>
+      </symbol>
+      <symbol id="r-key" viewBox="0 0 100 100">
+        <circle cx="34" cy="50" r="14" fill="none" stroke="#1d1a3b" stroke-width="12"/>
+        <circle cx="34" cy="50" r="14" fill="none" stroke="#ffc93c" stroke-width="6"/>
+        <path d="M47 50 H84 M74 50 V62 M82 50 V60" stroke="#1d1a3b" stroke-width="10" stroke-linecap="round"/>
+        <path d="M47 50 H84 M74 50 V62 M82 50 V60" stroke="#ffc93c" stroke-width="4.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="r-door" viewBox="0 0 100 100">
+        <path d="M26 86 V40 C26 24 38 16 50 16 C62 16 74 24 74 40 V86 Z" fill="#a8743f" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M50 18 V86 M26 52 H74" stroke="#1d1a3b" stroke-width="2.5" opacity="0.5"/>
+        <circle cx="58" cy="60" r="3.5" fill="#ffc93c" stroke="#1d1a3b" stroke-width="2"/>
+      </symbol>
+      <symbol id="r-stairs" viewBox="0 0 100 100">
+        <path d="M18 82 H40 V66 H56 V50 H72 V34 H86" fill="none" stroke="#1d1a3b" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M76 22 L88 22 L88 34" fill="none" stroke="#2f6bb5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
       <symbol id="t-trainer" viewBox="0 0 100 100">
         <path d="M24 92 L30 22 Q50 8 70 22 L76 92 Z" fill="#9aa0b4" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/>
@@ -445,6 +507,53 @@
         </div>
       </div>
       <div class="overlay" id="dv-end"><div class="panel wide" id="dv-end-card"></div></div>
+    </section>
+
+    <!-- ================= TRIAL 3: DUNGEON IN THE DARK (small try-out) ================= -->
+    <section id="dungeon" class="screen" aria-label="Dungeon in the Dark">
+      <header class="top">
+        <button class="btn quiet" type="button" data-go="hub"><svg><use href="#icon-home"/></svg>Guild</button>
+        <h1>Dungeon in the Dark</h1>
+        <span class="chip" id="dg-chip"></span>
+        <span class="spacer"></span>
+        <button class="btn quiet sound-btn" type="button"><svg><use href="#icon-sound"/></svg><span>Sound</span></button>
+      </header>
+      <div class="dg-body">
+        <aside class="lh-side">
+          <div class="panel">
+            <div class="label">Your loot</div>
+            <div class="big"><svg><use href="#coin"/></svg><span id="dg-you">0</span></div>
+            <div class="label" style="margin-top:8px">This run: <b id="dg-run">0</b></div>
+            <div class="keybox" id="dg-key"><svg><use href="#r-key"/></svg><span></span></div>
+            <div class="label" style="margin-top:8px">Runs left: <b id="dg-left">10</b></div>
+          </div>
+          <div class="panel">
+            <div class="harty">
+              <svg class="face" viewBox="0 0 145 220" aria-hidden="true"><use href="#harty-picture"/></svg>
+              <div>
+                <div class="label">Harty's loot</div>
+                <div class="big"><svg><use href="#coin"/></svg><span id="dg-harty">0</span></div>
+              </div>
+            </div>
+            <div class="bubble" id="dg-say" style="margin-top:10px">…</div>
+          </div>
+          <button class="btn go big" type="button" id="dg-next" hidden>Next run</button>
+          <p class="note" id="dg-help">Pick one of the glowing rooms. Rooms you've been in stay drawn on your map.</p>
+        </aside>
+        <div class="dg-map" id="dg-map"></div>
+      </div>
+      <div class="overlay" id="dg-start">
+        <div class="panel">
+          <h2>Dungeon in the Dark</h2>
+          <ul class="rules">
+            <li><span class="n">1</span><span>Walk through 4 rooms from the door to the stairs. You only see a room once you're in it.</span></li>
+            <li><span class="n">2</span><span>Rooms hold coins, goblins, traps… and somewhere, a key and a locked chest.</span></li>
+            <li><span class="n">3</span><span>The same dungeon, 10 runs. Harty explores it too. Most loot over all 10 runs wins.</span></li>
+          </ul>
+          <div class="row"><button class="btn go big" type="button" id="dg-go">Enter the dungeon</button></div>
+        </div>
+      </div>
+      <div class="overlay" id="dg-end"><div class="panel wide" id="dg-end-card"></div></div>
     </section>
 
     <!--MORE-TRIALS-->
@@ -1174,6 +1283,315 @@
       $("#dv-end").classList.add("on");
       $("#dv-again").addEventListener("click", () => { sfx("click"); diveOpen(); });
       $("#dv-again").focus();
+    }
+
+    // ======================================================================
+    // TRIAL 3: DUNGEON IN THE DARK (small try-out): states, actions, delayed reward, Q-learning.
+    // 4 layers of 3 rooms; from a room you can go to the 2-3 rooms in front of it. Room contents are fixed for
+    // the dungeon (10 runs), outcomes are random (same luck: the k-th visit to a room gives the same result to
+    // whoever makes it). The key pays nothing itself; it opens the chest (+8) on the last layer: a delayed reward.
+    // Harty uses Q-learning: state = (room, has the key?), action = the next room, Q starts at 2 (a little
+    // optimistic, so he tries new doors), learning rate 0.5, explores 1 time in 10. Simulated over 5000
+    // dungeons (scratchpad dungeon-sim.mjs): he averages 34 loot in 10 runs vs 99 for the best plan, and needs
+    // about 200-400 runs to get within 10 % of it. People with a map in their head win here, and the
+    // results say why.
+    // ======================================================================
+    const DG_RUNS = 10, DG_W = 3, DG_L = 4, DG_ENT = 12;
+    const DG_ROOM = {
+      coins: { art: "r-coins", name: "Coins", ev: 1.6 },
+      goblin: { art: "r-goblin", name: "Goblin", ev: 0.5 },
+      trap: { art: "r-trap", name: "Trap", ev: -1.8 },
+      quiet: { art: "r-quiet", name: "Quiet", ev: 0 },
+      key: { art: "r-key", name: "Key", ev: 0 },
+      chest: { art: "t-loot", name: "Chest", ev: 0 }
+    };
+    const dgId = (k, j) => (k - 1) * DG_W + j;
+    const dgXY = (room) => (room === DG_ENT ? [70, 300] : [215 + Math.floor(room / DG_W) * 165, 110 + (room % DG_W) * 190]);
+    function dgNext(room) {
+      if (room === DG_ENT) return [0, 1, 2];
+      const k = Math.floor(room / DG_W) + 1, j = room % DG_W;
+      if (k === DG_L) return [];
+      const out = [];
+      for (let d = -1; d <= 1; d += 1) if (j + d >= 0 && j + d < DG_W) out.push(dgId(k + 1, j + d));
+      return out;
+    }
+    function dgOutcome(type, x, hasKey) {
+      if (type === "coins") return x < 0.8 ? 2 : 0;
+      if (type === "goblin") return x < 0.5 ? 4 : -3;
+      if (type === "trap") return x < 0.6 ? -3 : 0;
+      if (type === "chest") return hasKey ? 8 : 0;
+      return 0;
+    }
+    const dg = { playing: false };
+    OPENERS.dungeon = dungeonOpen;
+
+    function dungeonNew() {
+      dg.seed = newSeed();
+      const r = seeded(dg.seed);
+      const types = Array(12).fill("quiet");
+      types[dgId(1 + Math.floor(r() * 2), Math.floor(r() * 3))] = "key";
+      types[dgId(4, Math.floor(r() * 3))] = "chest";
+      for (const t of ["trap", "trap", "goblin", "goblin", "coins", "coins", "coins"]) {
+        let x; do { x = Math.floor(r() * 12); } while (types[x] !== "quiet");
+        types[x] = t;
+      }
+      dg.types = types;
+      dg.u = types.map(() => Array.from({ length: 40 }, () => r()));
+      dg.yv = types.map(() => 0); dg.hv = types.map(() => 0);
+      dg.seen = types.map(() => false);
+      dg.notes = types.map(() => []);
+      dg.hr = seeded(dg.seed ^ 0x27d4eb2f);
+      dg.Q = new Map();
+      dg.run = 0; dg.room = DG_ENT; dg.key = false; dg.runLoot = 0; dg.total = 0; dg.hTotal = 0;
+      dg.walked = []; dg.between = false; dg.over = false; dg.playing = false;
+    }
+    function dungeonOpen() {
+      dungeonNew();
+      dg.overlay = "";
+      $("#dg-next").textContent = "Next run";
+      $("#dg-next").onclick = null;
+      $("#dg-help").textContent = "Pick one of the glowing rooms. Rooms you've been in stay drawn on your map.";
+      $("#dg-say").textContent = "…";
+      renderDungeon();
+      $("#dg-end").classList.remove("on");
+      $("#dg-start").classList.add("on");
+      $("#dg-go").focus();
+    }
+    $("#dg-go").addEventListener("click", () => {
+      $("#dg-start").classList.remove("on");
+      dg.playing = true;
+      sfx("click");
+      $("#dg-say").textContent = "I don't have a map. I'll just score each door by what it got me, and keep fixing the scores.";
+      renderDungeon();
+    });
+
+    // Harty's Q-table: Q(room, key?, door). Missing entries start at 2.
+    const qKey = (room, key, door) => `${room}|${key ? 1 : 0}>${door}`;
+    const qGet = (Q, room, key, door) => (Q.has(qKey(room, key, door)) ? Q.get(qKey(room, key, door)) : 2);
+    function qBest(Q, room, key, r) {
+      const doors = dgNext(room);
+      const values = doors.map((d) => qGet(Q, room, key, d));
+      return doors[r ? argmax(values, r) : values.indexOf(Math.max(...values))];
+    }
+    function qUpdate(Q, room, key, door, reward, key2, alpha) {
+      const after = dgNext(door);
+      const future = after.length ? Math.max(...after.map((d) => qGet(Q, door, key2, d))) : 0;
+      const old = qGet(Q, room, key, door);
+      Q.set(qKey(room, key, door), old + alpha * (reward + future - old));   // nudge toward what he got + the best next score
+    }
+    function hartyRun() {
+      let room = DG_ENT, key = false, loot = 0;
+      while (dgNext(room).length) {
+        const doors = dgNext(room);
+        const door = dg.hr() < 0.1 ? doors[Math.floor(dg.hr() * doors.length)] : qBest(dg.Q, room, key, dg.hr);
+        const type = dg.types[door];
+        const reward = dgOutcome(type, dg.u[door][dg.hv[door]++], key);
+        const key2 = key || type === "key";
+        qUpdate(dg.Q, room, key, door, reward, key2, 0.5);
+        loot += reward; room = door; key = key2;
+      }
+      dg.hTotal += loot;
+      return loot;
+    }
+
+    function renderDungeon() {
+      $("#dg-chip").innerHTML = `Run <b>${Math.min(dg.run + 1, DG_RUNS)}</b> of ${DG_RUNS}`;
+      $("#dg-you").textContent = dg.total;
+      $("#dg-harty").textContent = dg.hTotal;
+      $("#dg-run").textContent = (dg.runLoot > 0 ? "+" : "") + dg.runLoot;
+      $("#dg-left").textContent = DG_RUNS - dg.run - (dg.between ? 1 : 0);
+      $("#dg-key").className = "keybox" + (dg.key ? "" : " no");
+      $("#dg-key span").textContent = dg.key ? "You have the key" : "No key";
+      $("#dg-next").hidden = !dg.between || dg.over;
+      const open = dg.playing && !dg.between ? dgNext(dg.room) : [];
+      const edges = [];
+      const line = (a, b, cls) => { const [x1, y1] = dgXY(a), [x2, y2] = dgXY(b); edges.push(`<line class="edge ${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`); };
+      for (const a of [DG_ENT, ...dg.types.keys()]) for (const b of dgNext(a)) {
+        const walked = dg.walked.some((w, i) => w === b && (dg.walked[i - 1] ?? DG_ENT) === a);
+        line(a, b, a === dg.room && open.includes(b) ? "open" : walked ? "walked" : "");
+      }
+      // The stairs out after the last layer.
+      for (let j = 0; j < DG_W; j += 1) { const [x, y] = dgXY(dgId(4, j)); edges.push(`<line class="edge" x1="${x}" y1="${y}" x2="830" y2="300"/>`); }
+      const rooms = dg.types.map((type, i) => {
+        const [x, y] = dgXY(i);
+        const seen = dg.seen[i] || dg.over;
+        const notes = dg.notes[i].slice(-4).map((v) => (v > 0 ? "+" + v : v === 0 ? "0" : "−" + -v)).join("  ");
+        return `<g class="room${seen ? " seen" : ""}${dg.room === i && !dg.between ? " here" : ""}${open.includes(i) ? " open" : ""}" data-room="${i}" ${open.includes(i) ? 'role="button" tabindex="0"' : ""} aria-label="${seen ? DG_ROOM[type].name : "Dark room"}">
+          <circle class="base" cx="${x}" cy="${y}" r="48"/>
+          ${seen ? `<use href="#${DG_ROOM[type].art}" x="${x - 34}" y="${y - 34}" width="68" height="68"/>` : `<text class="q" x="${x}" y="${y}">?</text>`}
+          ${seen ? `<text class="name" x="${x}" y="${y + 66}">${DG_ROOM[type].name}</text>` : ""}
+          ${notes ? `<text class="notes" x="${x}" y="${y + 84}">${notes}</text>` : ""}
+        </g>`;
+      }).join("");
+      const [ex, ey] = dgXY(DG_ENT);
+      $("#dg-map").innerHTML = `<svg class="map" viewBox="0 0 900 640" aria-label="Dungeon map">
+        ${edges.join("")}${dg.overlay || ""}
+        <g class="room seen${dg.room === DG_ENT && !dg.between ? " here" : ""}"><circle class="base" cx="${ex}" cy="${ey}" r="48"/><use href="#r-door" x="${ex - 34}" y="${ey - 34}" width="68" height="68"/><text class="name" x="${ex}" y="${ey + 66}">Door</text></g>
+        <g class="room seen"><circle class="base" cx="830" cy="300" r="48"/><use href="#r-stairs" x="796" y="266" width="68" height="68"/><text class="name" x="830" y="366">Stairs out</text></g>
+        ${rooms}
+      </svg>`;
+    }
+    function dgFloat(room, text) {
+      const [x, y] = dgXY(room);
+      const map = $("#dg-map"), box = map.getBoundingClientRect(), scale = box.width / map.offsetWidth;
+      const svg = map.querySelector("svg").getBoundingClientRect();
+      const k = Math.min(svg.width / 900, svg.height / 640) / scale;
+      const ox = (svg.width / scale - 900 * k) / 2, oy = (svg.height / scale - 640 * k) / 2;
+      const el = document.createElement("div");
+      el.className = "dg-float";
+      el.textContent = text;
+      el.style.left = ox + x * k + "px";
+      el.style.top = oy + (y - 40) * k + "px";
+      map.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+    function dungeonStep(door) {
+      if (!dg.playing || dg.between || !dgNext(dg.room).includes(door)) return;
+      const type = dg.types[door];
+      const reward = dgOutcome(type, dg.u[door][dg.yv[door]++], dg.key);
+      const hadKey = dg.key;
+      dg.key = dg.key || type === "key";
+      dg.walked.push(door);
+      dg.seen[door] = true;
+      dg.notes[door].push(reward);
+      dg.room = door; dg.runLoot += reward; dg.total += reward;
+      const said = type === "coins" ? (reward ? "+2 coins" : "Empty pile") : type === "goblin" ? (reward > 0 ? "Beat the goblin! +4" : "Goblin! −3")
+        : type === "trap" ? (reward ? "Trap! −3" : "Trap missed you") : type === "key" ? (hadKey ? "Another key? No." : "A key!")
+        : type === "chest" ? (reward ? "The chest opens! +8" : "Locked. No key…") : "Quiet room";
+      sfx(type === "chest" && reward ? "chest" : type === "key" && !hadKey ? "key" : reward > 0 ? "coin" : reward < 0 ? "miss" : "step");
+      renderDungeon();
+      dgFloat(door, said);
+      if (!dgNext(door).length) {
+        const h = hartyRun();
+        dg.between = true;
+        $("#dg-say").textContent = `My run ${dg.run + 1}: ${h >= 0 ? "+" : ""}${h}.` + (dg.run === 0 ? " I'm only starting to score the doors." : "");
+        $("#dg-help").textContent = `Run over: ${dg.runLoot >= 0 ? "+" : ""}${dg.runLoot}. Your map keeps what you found.`;
+        if (dg.run + 1 >= DG_RUNS) { dg.over = true; dg.playing = false; renderDungeon(); setTimeout(dungeonEnd, 1300); return; }
+        renderDungeon();
+        $("#dg-next").focus();
+      }
+    }
+    function dungeonNextRun() {
+      if (!dg.between || dg.over) return;
+      dg.run += 1; dg.room = DG_ENT; dg.key = false; dg.runLoot = 0; dg.walked = []; dg.between = false;
+      $("#dg-help").textContent = "Pick one of the glowing rooms.";
+      sfx("click");
+      renderDungeon();
+    }
+    $("#dg-next").addEventListener("click", dungeonNextRun);
+    $("#dg-map").addEventListener("click", (event) => {
+      const room = event.target.closest(".room.open");
+      if (room) dungeonStep(Number(room.dataset.room));
+    });
+    $("#dg-map").addEventListener("keydown", (event) => {
+      const room = event.target.closest(".room.open");
+      if (room && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); dungeonStep(Number(room.dataset.room)); }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (current === "dungeon" && event.key === "Enter" && dg.between && !dg.over && !event.target.closest(".room")) { event.preventDefault(); dungeonNextRun(); }
+    });
+
+    // The best plan (expected loot), worked back from the last layer over (room, key) states.
+    function dgPlan(pick) {
+      let room = DG_ENT, key = false, ev = 0;
+      const path = [DG_ENT];
+      while (dgNext(room).length) {
+        const door = pick(room, key);
+        const type = dg.types[door];
+        ev += type === "chest" ? (key ? 8 : 0) : DG_ROOM[type].ev;
+        key = key || type === "key"; room = door; path.push(door);
+      }
+      return { ev, path };
+    }
+    function dgBestPick() {
+      const memo = new Map();
+      const V = (room, key) => {
+        const k = room + "|" + key;
+        if (memo.has(k)) return memo.get(k);
+        const doors = dgNext(room);
+        let best = doors.length ? -Infinity : 0, door = null;
+        for (const d of doors) {
+          const t = dg.types[d];
+          const v = (t === "chest" ? (key ? 8 : 0) : DG_ROOM[t].ev) + V(d, key || t === "key").v;
+          if (v > best) { best = v; door = d; }
+        }
+        const out = { v: best, door };
+        memo.set(k, out);
+        return out;
+      };
+      return (room, key) => V(room, key).door;
+    }
+    function dgPathLine(path, cls) {
+      const pts = path.map((r) => dgXY(r).join(",")).concat("830,300").join(" ");
+      return `<polyline class="${cls}" points="${pts}"/>`;
+    }
+    function dungeonEnd() {
+      const won = dg.total > dg.hTotal, draw = dg.total === dg.hTotal;
+      save.dungeon.runs += 1; if (won) save.dungeon.wins += 1; store();
+      sfx(won ? "win" : draw ? "click" : "lose");
+      const best = dgPlan(dgBestPick());
+      const harty10 = dgPlan((room, key) => qBest(dg.Q, room, key, null));
+      // Let Harty keep practising 300 more runs in this dungeon (fresh luck), to show how slow learning without a map is.
+      const Q = new Map(dg.Q), r = seeded(dg.seed ^ 0x165667b1);
+      for (let i = 0; i < 300; i += 1) {
+        let room = DG_ENT, key = false;
+        while (dgNext(room).length) {
+          const doors = dgNext(room);
+          const door = r() < 0.2 ? doors[Math.floor(r() * doors.length)] : qBest(Q, room, key, r);
+          const type = dg.types[door];
+          const reward = dgOutcome(type, r(), key);
+          const key2 = key || type === "key";
+          qUpdate(Q, room, key, door, reward, key2, 0.1);
+          room = door; key = key2;
+        }
+      }
+      const harty310 = dgPlan((room, key) => qBest(Q, room, key, null));
+      const keyRoom = dg.types.indexOf("key"), chestRoom = dg.types.indexOf("chest");
+      const youChest = dg.notes[chestRoom].filter((v) => v > 0).length;
+      dg.overlay = dgPathLine(best.path, "path-best") + dgPathLine(harty310.path, "path-harty");
+      renderDungeon();
+      const f1 = (x) => (Math.round(x * 10) / 10).toString();
+      $("#dg-end-card").innerHTML = `
+        <div class="harty">${hartySvg()}<div style="flex:1">
+          <h2>${won ? "You beat Harty in the dark!" : draw ? "A draw!" : "Harty wins this dungeon"}</h2>
+          <div class="bubble">I learn without a map: after each step I nudge my score for that door toward "what I got + the best score from the next room". RL calls this <b>Q-learning</b>. It works, but slowly.</div>
+        </div></div>
+        <div class="score-row">
+          <div class="score${won ? " win" : ""}"><div class="label">You, 10 runs</div><div class="big">${svgUse("coin")}${dg.total}</div></div>
+          <div class="score${!won && !draw ? " win" : ""}"><div class="label">Harty, 10 runs</div><div class="big">${svgUse("coin")}${dg.hTotal}</div></div>
+          <div class="score"><div class="label">Best plan, on average</div><div class="big">${svgUse("coin")}${Math.round(best.ev * DG_RUNS)}</div></div>
+        </div>
+        <div class="two-col" style="grid-template-columns: 1.1fr 1fr">
+          <div><div class="label">What happened</div><ul class="lessons">
+            <li>The key paid nothing when you picked it up. It paid 8 at the chest, ${Math.floor(chestRoom / DG_W) - Math.floor(keyRoom / DG_W)} rooms later${youChest ? ` (you opened it ${youChest} time${youChest === 1 ? "" : "s"})` : " (you never opened it)"}. Which step earned a later reward? That's <b>credit assignment</b>; RL solves it by passing value back, so the key room becomes worth something because of where it leads.</li>
+            <li>You drew a map in your head and planned with it (<b>model-based</b>). Harty learns door by door with no map (<b>model-free</b>).</li>
+            <li>${harty10.ev >= best.ev - 0.05
+              ? `This dungeon was easy to learn: after 10 runs Harty's plan is already the best one (worth about <b>${f1(best.ev)}</b> a run). In most dungeons he needs 200-400 runs.`
+              : `So he's slow: his plan after 10 runs is worth about <b>${f1(harty10.ev)}</b> a run; after 300 more runs, <b>${f1(harty310.ev)}</b> (best: ${f1(best.ev)}).`} On the map: blue = best plan, purple dashes = Harty after 310 runs.</li>
+          </ul></div>
+          <div class="words">
+            <h3>The RL words</h3>
+            <p><b>State:</b> the room you're in, and whether you hold the key.</p>
+            <p><b>Action:</b> the door you take.</p>
+            <p><b>Q-value:</b> Harty's score for taking a door from a state.</p>
+            <p><b>Policy:</b> which door to take in each state. Yours was in your head; Harty's is his best-scored door.</p>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn go big" type="button" id="dg-map-btn">See the map</button>
+          <button class="btn" type="button" id="dg-again">New dungeon</button>
+          <button class="btn" type="button" data-go="hub">Guild</button>
+        </div>`;
+      $("#dg-end").classList.add("on");
+      $("#dg-again").addEventListener("click", () => { sfx("click"); dg.overlay = ""; dungeonOpen(); });
+      $("#dg-map-btn").addEventListener("click", () => {
+        $("#dg-end").classList.remove("on");
+        $("#dg-help").innerHTML = "<b>Blue:</b> the best plan. <b>Purple dashes:</b> Harty after 310 runs.";
+        $("#dg-next").hidden = false;
+        $("#dg-next").textContent = "Back to results";
+        $("#dg-next").onclick = () => { $("#dg-end").classList.add("on"); };
+      });
+      $("#dg-map-btn").focus();
     }
 
     // ======================================================================
