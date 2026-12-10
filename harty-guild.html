@@ -152,6 +152,14 @@
     .rival[disabled] svg { filter: grayscale(1) brightness(0.6); }
     .rival[disabled] .actor * { animation: none !important; }
     .rule-line { margin-top: 12px; font-size: 16px; background: var(--wash); border-radius: 12px; padding: 8px 12px; }
+    .seg { display: flex; gap: 0; margin-top: 14px; border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; }
+    .seg button { flex: 1; border: 0; padding: 7px 10px; font-size: 15px; background: var(--card); cursor: pointer; color: var(--dim); }
+    .seg button + button { border-left: 2.5px solid var(--ink); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+    .rank { display: inline-grid; place-items: center; width: 42px; height: 42px; margin-left: auto; border-radius: 12px; border: 3px solid var(--ink); color: #fff; font-size: 26px; box-shadow: 0 3px 0 var(--ink); }
+    .score .big { width: 100%; }
+    .rank-note { margin: -4px 0 6px; font-size: 14px; }
+    .new-best { color: #7b4bd6; }
     .rule-line .look { display: block; margin-top: 3px; font-size: 14.5px; color: var(--dim); }
 
     /* Harty's panel in Loot Hunt: his little camp, where you watch how he decides (but not where he hunts). */
@@ -758,7 +766,11 @@
             <li><span class="n">2</span><span>How often each ground drops is secret, and new every run.</span></li>
             <li><span class="n">3</span><span>Harty hunts too, with the same luck. Most coins after 30 hunts wins.</span></li>
           </ul>
-          <div class="label" style="margin-top:16px">Your rival</div>
+          <div class="seg" id="lh-mode" role="group" aria-label="Which grounds">
+            <button type="button" data-daily="0">New grounds every run</button>
+            <button type="button" data-daily="1">Today's hunt: the same grounds and luck for everyone today</button>
+          </div>
+          <div class="label" style="margin-top:12px">Your rival</div>
           <div class="rivals" id="lh-rivals"></div>
           <div class="rule-line" id="lh-rule"></div>
           <div class="row"><button class="btn go big" type="button" id="lh-go">Start hunting</button><button class="btn" type="button" data-how="loot"><svg><use href="#icon-help"/></svg>How it works</button></div>
@@ -1020,7 +1032,7 @@
     // Saved progress (this browser only; the game works the same without it)
     // ======================================================================
     const SAVE_KEY = "harty-guild-v1";
-    const save = { loot: { beaten: 0, runs: 0, wins: 0 }, dive: { runs: 0, wins: 0 }, dungeon: { runs: 0, wins: 0 }, trainer: { best: {} } };
+    const save = { loot: { beaten: 0, runs: 0, wins: 0, best: {}, daily: false, today: {} }, dive: { runs: 0, wins: 0 }, dungeon: { runs: 0, wins: 0 }, trainer: { best: {} } };
     try {
       const stored = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
       if (stored) for (const k of Object.keys(save)) Object.assign(save[k], stored[k] || {});
@@ -1503,12 +1515,26 @@
       actor._t2 = setTimeout(() => clearAct(actor), 1500);
     }
 
-    const lh = { rival: Math.min(save.loot.beaten, RIVALS.length - 1), playing: false };
+    const lh = { rival: Math.min(save.loot.beaten, RIVALS.length - 1), playing: false, daily: Boolean(save.loot.daily) };
+    // Ranks for a run: coins as a share of the best possible (someone who knew the drop rates).
+    const RANKS = [["S", 0.95, "#7b4bd6"], ["A", 0.85, "#2f6bb5"], ["B", 0.75, "#3fa66b"], ["C", 0.6, "#c9921a"], ["D", 0, "#c8463a"]];
+    const rankOf = (ratio) => RANKS.find(([, min]) => ratio >= min);
+    function rankBadge(coins, oracle) {
+      const [letter, , color] = rankOf(oracle ? Math.min(1, coins / oracle) : 1);
+      return `<span class="rank" style="background:${color}" title="Rank ${letter}">${letter}</span>`;
+    }
+    // Today's hunt: the grounds, the luck and Harty's dice come from the date, so everyone gets the same run today.
+    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+    function dailySeed() {
+      let h = 2166136261;
+      for (const ch of "harty-loot-" + todayKey()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
     OPENERS.loot = lootOpen;
     const emptyBook = () => ({ n: GROUNDS.map(() => 0), s: GROUNDS.map(() => 0), log: [], why: [] });
 
     function lootNew() {
-      lh.seed = newSeed();
+      lh.seed = lh.daily ? dailySeed() : newSeed();
       const random = seeded(lh.seed);
       lh.p = shuffle(DROP_RATES.map((b) => b + (random() - 0.5) * 0.1), random);
       lh.u = lh.p.map(() => Array.from({ length: HUNTS }, () => random()));     // the shared luck
@@ -1532,8 +1558,9 @@
     function renderLootStart() {
       $("#lh-rivals").innerHTML = RIVALS.map((r, i) => `
         <button class="rival${i === lh.rival ? " on" : ""}" type="button" data-rival="${i}"${i > save.loot.beaten ? " disabled" : ""}>
-          ${hartyActor(r.key)}<b>${r.name}</b><span>${i < save.loot.beaten ? "Beaten ✓" : i === save.loot.beaten ? "To beat" : "Locked"}</span>
+          ${hartyActor(r.key)}<b>${r.name}</b><span>${i < save.loot.beaten ? "Beaten ✓" : i === save.loot.beaten ? "To beat" : "Locked"}${save.loot.best[i] !== undefined ? ` · best <b>${rankOf(save.loot.best[i])[0]}</b>` : ""}</span>
         </button>`).join("");
+      $$("#lh-mode [data-daily]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.daily === (lh.daily ? "1" : "0"))));
       $("#lh-rule").innerHTML = `<b>${RIVALS[lh.rival].name}:</b> ${RIVALS[lh.rival].rule}<span class="look">${RIVALS[lh.rival].look}</span>`;
       const careful = $("#lh-rivals .p-careful")?.closest("svg");
       if (careful) setTicks(careful, 6);             // his checklist, part way through
@@ -1547,6 +1574,16 @@
       renderLoot();
     });
     $("#lh-go").addEventListener("click", lootStart);
+    $("#lh-mode").addEventListener("click", (event) => {
+      const b = event.target.closest("[data-daily]");
+      if (!b) return;
+      lh.daily = b.dataset.daily === "1";
+      save.loot.daily = lh.daily; store();
+      sfx("click");
+      lootNew();
+      renderLootStart();
+      renderLoot();
+    });
     function lootStart() {
       $("#lh-start").classList.remove("on");
       lh.playing = true;
@@ -1560,7 +1597,7 @@
 
     function renderLoot() {
       const rival = RIVALS[lh.rival];
-      $("#lh-chip").innerHTML = `Rival: <b>${rival.name}</b> · ${lh.rival + 1} of ${RIVALS.length}`;
+      $("#lh-chip").innerHTML = `Rival: <b>${rival.name}</b> · ${lh.rival + 1} of ${RIVALS.length}${lh.daily ? ` · <b>Today's hunt</b>` : ""}`;
       $("#lh-rival-name").textContent = rival.name;
       const stage = $("#lh-stage");
       if (stage.dataset.key !== rival.key) { stage.innerHTML = hartyActor(rival.key); stage.dataset.key = rival.key; }
@@ -1669,7 +1706,7 @@
       const fooled = GROUNDS.map((_, i) => i).filter((i) => i !== best && book.n[i] >= 2 && book.n[i] <= 5 && book.s[i] / book.n[i] >= p[i] + 0.3);
       if (fooled.length) {
         const i = fooled[0];
-        out.push(`${name(i)} gave you ${book.s[i]} in ${book.n[i]}, so it looked great. It really drops only ${pct(p[i])}. A few hunts can't tell you much: the <b>average over many tries</b> is what counts.`);
+        out.push(`${name(i)} gave you ${book.s[i]} in ${book.n[i]}, so it looked better than it is. It really drops only ${pct(p[i])}. A few hunts can't tell you much: the <b>average over many tries</b> is what counts.`);
       }
       const most = book.n.indexOf(Math.max(...book.n));
       if (most === best && book.n[most] >= HUNTS / 2) {
@@ -1706,6 +1743,15 @@
         save.loot.wins += 1;
         if (lh.rival === save.loot.beaten) save.loot.beaten = Math.min(RIVALS.length, save.loot.beaten + 1);
       }
+      // Rank: your coins as a share of what knowing the drop rates would have got (capped at 1: luck can beat it).
+      const ratio = oracle ? Math.min(1, you / oracle) : 1;
+      const oldBest = save.loot.best[lh.rival];
+      const newBest = oldBest === undefined || rankOf(ratio)[1] > rankOf(oldBest)[1];
+      if (oldBest === undefined || ratio > oldBest) save.loot.best[lh.rival] = ratio;
+      if (lh.daily) {
+        if (save.loot.today.date !== todayKey()) save.loot.today = { date: todayKey(), coins: 0 };
+        save.loot.today.coins = Math.max(save.loot.today.coins, you);
+      }
       store();
       sfx(won ? "win" : draw ? "click" : "lose");
       const next = won && lh.rival + 1 < RIVALS.length;
@@ -1726,10 +1772,11 @@
           </div>
         </div>
         <div class="score-row">
-          <div class="score${won ? " win" : ""}"><div class="label">You</div><div class="big">${svgUse("coin")}${you}</div></div>
-          <div class="score${!won && !draw ? " win" : ""}"><div class="label">${rival.name}</div><div class="big">${svgUse("coin")}${harty}</div></div>
+          <div class="score${won ? " win" : ""}"><div class="label">You${newBest ? ' · <b class="new-best">New best rank!</b>' : ""}</div><div class="big">${svgUse("coin")}${you}${rankBadge(you, oracle)}</div></div>
+          <div class="score${!won && !draw ? " win" : ""}"><div class="label">${rival.name}</div><div class="big">${svgUse("coin")}${harty}${rankBadge(harty, oracle)}</div></div>
           <div class="score"><div class="label">If you knew the drop rates</div><div class="big">${svgUse("coin")}${oracle}</div></div>
         </div>
+        <p class="note rank-note">Rank = your coins ÷ what someone who knew the drop rates got: <b>S</b> 95%+ · <b>A</b> 85%+ · <b>B</b> 75%+ · <b>C</b> 60%+ · <b>D</b> below. Harty's usual: B or C.${lh.daily ? ` Today's hunt: everyone gets these same grounds and luck today${save.loot.today.date === todayKey() ? `; your best today is ${save.loot.today.coins} coins` : ""}.` : ""}</p>
         <table class="results">
           <thead><tr><th>Ground</th><th>Real drop rate (secret until now)</th><th>You</th><th>${rival.name}</th></tr></thead>
           <tbody>${rows}</tbody>
