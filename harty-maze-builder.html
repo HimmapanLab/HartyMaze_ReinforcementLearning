@@ -5979,7 +5979,7 @@
     const TOOL_ICONS = {
       "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
       "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again",
-      "One try": "#icon-run", "One step": "#icon-step", "Learn until he finds it": "#chapter-5", [`${DARK_BATCH} tries`]: "#chapter-5", [`${TRIES_BATCH} tries`]: "#chapter-5"
+      "One try": "#icon-run", "One step": "#icon-step", "Roll to the end": "#chapter-5", "Learn until he finds it": "#chapter-5", [`${DARK_BATCH} tries`]: "#chapter-5", [`${TRIES_BATCH} tries`]: "#chapter-5"
     };
     // These buttons carry a real little dice instead of an icon: the same arrow dice as the tray.
     const ANGLES_FOR_ICONS = { up: 0, right: 90, down: 180, left: 270 };
@@ -6287,6 +6287,23 @@
         }) }],
         onSquare: pickSweepSquare
       });
+      // "Roll to the end" (night review 2026-12-11: one episode at random can take 50 presses of Roll the
+      // dice): the dice keeps rolling, quickly, until this episode ends. The pad waits meanwhile (asDemo).
+      const rollToEnd = () => {
+        const play = run.play;
+        if (run.handBusy !== null || run.demo !== null) return;
+        asDemo(play, async () => {
+          run.fastRolls = true;
+          try {
+            do {
+              run.handQueue = [];
+              await handStep(play, randomMove(run.walkRandom));
+            } while (!play.cancelled && run.mine !== null);
+          } finally {
+            run.fastRolls = false;
+          }
+        }).catch(stopQuietly);
+      };
       add(2, {
         title: "What the values mean",
         thought: "?",
@@ -6294,12 +6311,13 @@
         handName: "Your random try",
         say: "Your turn! You roll, the dice picks the move.",
         look: [["#dice-tray", "Roll the dice: it picks his move, not you."]],
-        todo: "Roll the dice for every move. Is your return near the average?",
+        todo: "Roll the dice, or roll to the end. Is your return near the average?",
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
         play: waitForClass,
         tools: [
           { label: "Roll the dice", action: () => moveHarty("up") },   // the dice picks the move, not "up"
+          { label: "Roll to the end", action: rollToEnd },
           { label: "Start again", action: () => replay(waitForClass) }
         ],
         onHandEnd: ({ outcome, total, moves }) => {
@@ -8706,13 +8724,13 @@
         mine.moves.push(move);
         if (slide.dice) {
           think(runner, "?");
-          await rollDice(play, action, "full");
+          await rollDice(play, action, current.fastRolls ? "instant" : "full");
           flashPad(action);
           think(runner, ARROWS[action]);
         } else {
           stopThinking(runner);
         }
-        await playMove(play, move, HAND_MOVE_TIME_MS, true);
+        await playMove(play, move, current.fastRolls ? HAND_MOVE_TIME_MS / 2 : HAND_MOVE_TIME_MS, true);
         mine.total += mine.weight * move.reward;
         mine.weight *= DISCOUNT;
         showStep(move, mine.total);
