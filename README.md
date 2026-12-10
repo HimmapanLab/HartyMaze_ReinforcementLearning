@@ -1,6 +1,6 @@
 # Harty's Maze (01_GridWorld)
 
-A reinforcement learning lesson for high-school students. Students build a maze, press Run, and Harty teaches on it in short chapters:
+A reinforcement learning course for first-year university and high-school students. Build a maze (or use an example), then Harty, a fox, teaches on it in short chapters:
 
 1. The game: states, actions, rewards and returns
 2. Policy evaluation: every value starts at 0, and the class steps through the sweeps
@@ -8,8 +8,26 @@ A reinforcement learning lesson for high-school students. Students build a maze,
 4. Policy iteration: evaluate, improve, repeat, counting every sweep
 5. Value iteration: the same best policy in far fewer sweeps (the Bellman optimality equation)
 6. Extra: the discount
+7. Learning from tries: no map; Monte Carlo, then TD learning
+8. Q-learning: a score for every move, learned in the dark
+
+Every chapter ends with a quick check and a recap. There is also a Lab (play against Harty on 3 levels with slippery ice and hidden spikes) and a "Words" glossary. Progress is saved in the browser; "Start over" on Home clears it.
 
 The whole app is one file, `harty-maze-builder.html`. It needs no server and no internet: double-click it to open it.
+
+## Booth mode (events and open days)
+
+**Easiest (Mac):** double-click `Start Harty booth.command`. Chrome opens full screen in kiosk mode (no tabs, no address bar, no bookmarks) with booth mode on, and the screen stays awake. Press ⌘Q to leave. (The first time, macOS may ask before running it: right-click it, choose Open, then Open.)
+
+**From the page itself:** press **Booth mode** at the bottom of Home (press it again to leave), and **Full screen** at the top of any screen (Esc leaves; in booth mode the next tap puts full screen back). Opening the page as `harty-maze-builder.html?booth` does the same, and `BOOTH_MODE = true` at the top of the script turns it on for good.
+
+In booth mode:
+
+- nothing is saved, so every visitor starts fresh;
+- after 90 seconds with no tap, click or key, a "Still there?" countdown starts, and after 10 more seconds the page goes back to Home as new (open dialogs close, the maze empties, the Lab goes back to level 1). It never interrupts while Harty is moving;
+- Home offers two buttons: "Learn how" (chapter 1) and "Play against Harty" (the Lab). After a Lab level, "Watch Harty learn it" opens chapter 8 on that same maze ("Learn until he finds it" does the many tries for you).
+
+The times are `BOOTH_IDLE_SECONDS` and `BOOTH_COUNTDOWN_SECONDS` at the top of the script. Switch off notifications (Do Not Disturb) for the day.
 
 ## Run with Docker
 
