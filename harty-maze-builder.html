@@ -9552,67 +9552,87 @@
     function audio() {
       if (sound.context === null) {
         sound.context = new (window.AudioContext || window.webkitAudioContext)();
+        // The effects go through a compressor: short hits come out punchy without getting louder overall.
+        const squeeze = sound.context.createDynamicsCompressor();
+        squeeze.threshold.value = -20;
+        squeeze.knee.value = 6;
+        squeeze.ratio.value = 4;
+        squeeze.attack.value = 0.002;
+        squeeze.release.value = 0.12;
+        squeeze.connect(sound.context.destination);
         sound.master = sound.context.createGain();
-        sound.master.gain.value = 0.9;
-        sound.master.connect(sound.context.destination);
+        sound.master.gain.value = 1;
+        sound.master.connect(squeeze);
       }
       if (sound.context.state === "suspended") sound.context.resume();
       return sound.context;
     }
+    // Retro sound effects (KP chose them over a "crisp" set, 2026-12-10): original chip-style sounds made of
+    // square and triangle voices whose pitch moves in steps, plus a noise channel, in the spirit of 8-bit and
+    // 16-bit platform games. They copy no game's actual sounds.
     function sfx(kind, detail = "") {
       if (!sound.on) return;
       try {
         const context = audio();
-        const start = context.currentTime;
-        const tone = (frequency, at, length, type = "triangle", volume = 0.06, toFrequency = null) => {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          oscillator.type = type;
-          oscillator.frequency.setValueAtTime(frequency, start + at);
-          if (toFrequency) oscillator.frequency.exponentialRampToValueAtTime(toFrequency, start + at + length);
-          gain.gain.setValueAtTime(0.0001, start + at);
-          gain.gain.exponentialRampToValueAtTime(volume, start + at + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + at + length);
-          oscillator.connect(gain).connect(sound.master);
-          oscillator.start(start + at);
-          oscillator.stop(start + at + length + 0.03);
-        };
-        // A short burst of noise (the dice, a wall going up), shaped by a filter.
-        const noise = (at, length, volume = 0.05, filter = 1800) => {
+        const start = context.currentTime + 0.005;
+        // A short burst of bright noise (the "noise channel"), for crunches and clicks.
+        const crunch = (at, length, volume, high = 1200) => {
           const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * length), context.sampleRate);
           const data = buffer.getChannelData(0);
-          for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+          for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
           const source = context.createBufferSource();
           source.buffer = buffer;
-          const band = context.createBiquadFilter();
-          band.type = "bandpass";
-          band.frequency.value = filter;
+          const filter = context.createBiquadFilter();
+          filter.type = "highpass";
+          filter.frequency.value = high;
           const gain = context.createGain();
           gain.gain.value = volume;
-          source.connect(band).connect(gain).connect(sound.master);
+          source.connect(filter).connect(gain).connect(sound.master);
           source.start(start + at);
         };
+        // A chip voice playing a list of pitches, each "step" seconds long. A gentle low-pass keeps the
+        // squares from buzzing.
+        const chip = (notes, at, step, volume, type = "square") => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          const soften = context.createBiquadFilter();
+          soften.type = "lowpass";
+          soften.frequency.value = 5200;
+          oscillator.type = type;
+          notes.forEach((frequency, i) => oscillator.frequency.setValueAtTime(frequency, start + at + i * step));
+          const length = notes.length * step;
+          gain.gain.setValueAtTime(0.0001, start + at);
+          gain.gain.exponentialRampToValueAtTime(volume, start + at + 0.003);
+          gain.gain.setValueAtTime(volume, start + at + length * 0.7);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + at + length);
+          oscillator.connect(soften).connect(gain).connect(sound.master);
+          oscillator.start(start + at);
+          oscillator.stop(start + at + length + 0.02);
+        };
+        // A stepped slide from one pitch to another (count steps, each "step" seconds long).
+        const slide = (from, to, count, at, step, volume, type = "square") =>
+          chip(Array.from({ length: count }, (_, i) => from * Math.pow(to / from, i / (count - 1))), at, step, volume, type);
         const sounds = {
-          click: () => tone(1250, 0, 0.035, "sine", 0.025),
-          step: () => tone(620, 0, 0.07, "triangle", 0.035),
-          bump: () => tone(150, 0, 0.14, "sine", 0.1, 80),
-          slip: () => { tone(950, 0, 0.3, "triangle", 0.05, 240); noise(0, 0.25, 0.03, 3000); },
-          ouch: () => { tone(340, 0.2, 0.12, "square", 0.035, 200); tone(230, 0.32, 0.18, "square", 0.035, 120); },
-          fall: () => tone(720, 0.3, 0.85, "sine", 0.08, 60),
-          win: () => [523, 659, 784, 1047, 1319].forEach((frequency, i) => tone(frequency, 0.25 + i * 0.09, 0.2, "triangle", 0.06)),
-          star: () => [1568, 2093].forEach((frequency, i) => tone(frequency, i * 0.07, 0.14, "sine", 0.04)),
-          portal: () => { tone(300, 0, 0.35, "sine", 0.05, 1200); tone(1200, 0.35, 0.3, "sine", 0.04, 400); },
-          dice: () => { for (let i = 0; i < 5; i += 1) noise(i * 0.06 + Math.random() * 0.02, 0.04, 0.06, 2400 + Math.random() * 1200); },
-          sweep: () => tone(320, 0, 0.16, "sine", 0.035, 880),
-          learn: () => [392, 523, 659, 784].forEach((frequency, i) => tone(frequency, i * 0.05, 0.09, "triangle", 0.035)),
-          pop: () => tone(420, 0, 0.1, "sine", 0.07, 900),
-          wall: () => { noise(0, 0.07, 0.05, 900); tone(200, 0, 0.08, "triangle", 0.04); },
-          right: () => { tone(880, 0, 0.12, "triangle", 0.05); tone(1320, 0.1, 0.22, "triangle", 0.05); },
-          wrong: () => tone(180, 0, 0.22, "square", 0.025, 140),
-          // Harty's voice: a chirp for every couple of words, like a cartoon animal.
+          click: () => chip([1760], 0, 0.02, 0.025),
+          step: () => chip([440, 660], 0, 0.025, 0.04),                                        // a tiny two-note blip
+          bump: () => { slide(220, 90, 4, 0, 0.022, 0.07, "triangle"); crunch(0, 0.04, 0.08, 700); },
+          slip: () => slide(330, 1320, 8, 0, 0.022, 0.035),                                      // a quick slide up
+          ouch: () => { slide(880, 220, 7, 0.24, 0.025, 0.05); crunch(0.24, 0.03, 0.06, 1500); },
+          fall: () => slide(1046, 98, 16, 0.28, 0.045, 0.045),                                    // a long stepped fall
+          win: () => { chip([523, 659, 784, 1047], 0.26, 0.07, 0.05); chip([784, 1047, 1319, 1568], 0.26, 0.07, 0.03, "triangle"); chip([1568], 0.54, 0.32, 0.04); },
+          star: () => chip([1319, 1568, 2093], 0, 0.05, 0.035),
+          portal: () => { slide(220, 1760, 10, 0, 0.02, 0.035); slide(1760, 440, 8, 0.22, 0.02, 0.03); },
+          dice: () => { for (let i = 0; i < 5; i += 1) crunch(i * 0.055, 0.02, 0.09, 2600); },
+          sweep: () => slide(523, 1568, 6, 0, 0.018, 0.025),
+          learn: () => chip([392, 523, 659, 784, 1047], 0, 0.04, 0.035),                        // a little power-up run
+          pop: () => chip([660, 990], 0, 0.03, 0.04),
+          wall: () => { chip([196, 147], 0, 0.035, 0.05, "triangle"); crunch(0, 0.03, 0.07, 900); },
+          right: () => chip([988, 1319], 0, 0.08, 0.045),
+          wrong: () => chip([233, 175], 0, 0.11, 0.045, "triangle"),
+          // Harty's voice: a blip for every couple of words, like a cartoon animal.
           talk: () => {
             const blips = Math.max(2, Math.min(7, Math.round(detail.split(/\s+/).length / 2)));
-            for (let i = 0; i < blips; i += 1) tone(480 + Math.random() * 260, i * 0.075, 0.055, "triangle", 0.03, 420 + Math.random() * 300);
+            for (let i = 0; i < blips; i += 1) chip([523 + Math.round(Math.random() * 4) * 66], i * 0.075, 0.045, 0.025);
           }
         };
         sounds[kind]?.();
@@ -9620,9 +9640,10 @@
         // No sound on this computer: everything works the same.
       }
     }
+
     // BACKGROUND MUSIC (2026-12-10): a cheerful 8-bar loop, written here note by note and played with
     // the same simple tones (no music file). Chords C, Am, F, G; a melody on the notes of the
-    // pentatonic scale; a soft bass and a light tick. The Music switch in the top bar turns it off.
+    // pentatonic scale; and a soft bass. The Music switch in the top bar turns it off.
     const MUSIC_BPM = 104;
     const MUSIC_VOLUME = 0.55;          // under the sound effects
     const MUSIC_CHORDS = [[48, 60, 64, 67], [45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62]];   // bass + triad (MIDI notes)
@@ -9683,7 +9704,6 @@
         if (step % 4 === 0) note(midi(bass), eighth * 1.8, "triangle", 0.06);                       // the bass
         const melody = MUSIC_MELODY[step];
         if (melody) note(midi(melody), eighth * 1.6, "triangle", 0.035);                           // the tune
-        if (step % 2 === 1) note(6000, 0.03, "square", 0.004);                                     // a light tick
         music.next += eighth;
         music.step = (step + 1) % MUSIC_MELODY.length;
       }
@@ -10564,11 +10584,13 @@
     const homeSay = document.querySelector("#home-harty-say");
     let homeChatAt = 0;
     let homeChatTimer = null;
-    function homeChat(next = true) {
+    // Harty's voice plays only when someone taps him or his bubble (voice = true). The new line every 9 s is
+    // silent: in an idle booth it chirped all day.
+    function homeChat(next = true, voice = false) {
       if (next) homeChatAt = (homeChatAt + 1) % HOME_CHAT.length;
       const line = HOME_CHAT[homeChatAt];
       homeSay.textContent = typeof line === "function" ? line() : line;
-      if (next) hartyVoice(homeSay.textContent);
+      if (voice) hartyVoice(homeSay.textContent);
       for (const element of [homeSay, homeHarty]) {
         element.classList.remove("is-new", "is-talking");
         void element.offsetWidth;            // start the movement again
@@ -10578,8 +10600,8 @@
       clearTimeout(homeChatTimer);
       homeChatTimer = setTimeout(() => { if (view === "home") homeChat(); }, 9000);
     }
-    homeHarty.addEventListener("click", () => homeChat());
-    homeSay.addEventListener("click", () => homeChat());
+    homeHarty.addEventListener("click", () => homeChat(true, true));
+    homeSay.addEventListener("click", () => homeChat(true, true));
 
     // What Harty says in the Lab after a move: the most telling thing that happened.
     function labTalk(events, action, out, here, world) {
