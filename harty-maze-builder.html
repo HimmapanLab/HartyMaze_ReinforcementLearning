@@ -1435,13 +1435,13 @@
     .trail { color: var(--ink); opacity: 0.3; }
 
     /* The steps of the lesson: a row of numbered circles. Each one jumps to its step. */
-    .lesson-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 10px -4px; padding: 0; list-style: none; }
+    .lesson-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 3px -4px; padding: 0; list-style: none; }
     .lesson-steps[hidden] { display: none; }
     .lesson-step {
       display: grid;
       place-items: center;
       width: 37px;
-      height: 44px;
+      height: 39px;
       padding: 0;
       border: 0;
       background: none;
@@ -1468,7 +1468,7 @@
     .lesson-step.is-locked { cursor: not-allowed; }
     .lesson-step.is-locked span { border-style: dashed; border-color: var(--chalk-dim); background: transparent; color: var(--chalk-dim); box-shadow: none; transform: none; }
     .lesson-step.is-locked svg { width: 13px; height: 13px; }
-    .lesson-steps-label { margin: 0; color: var(--chalk-dim); font: 800 0.72rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+    .lesson-steps-label { margin: 0 0 -2px; color: var(--chalk-dim); font: 800 0.72rem/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
     .lesson-steps-label[hidden] { display: none; }
     .lesson-step span { transition: transform 200ms, border-color 200ms, color 200ms; }
     .lesson-step.is-hint span { border-color: var(--accent-text); color: var(--accent-text); transform: scale(1.2); }
