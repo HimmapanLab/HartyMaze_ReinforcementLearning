@@ -11905,6 +11905,13 @@
       speedButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.speed === "1")));
       if (showNumbers) numbersToggle.click();
       setPalette(PALETTE);
+      // The next visitor gets Sound and Music on again (one visitor's mute must not last all day), but the
+      // title screen stays quiet: the music stops here and the first tap starts it again.
+      sound.on = true;
+      music.on = true;
+      stopMusic();
+      showSoundButtons();
+      showMusicButtons();
       note("");
       refresh();
       showView("home");
