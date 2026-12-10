@@ -1494,6 +1494,15 @@
     .next-action .lesson-tool svg { width: 22px; height: 22px; }
     /* A quick check: the answers stack in the card, each with its letter. */
     .next-action.is-check { display: grid; gap: 7px; }
+    .check-feedback { margin: 2px 0 0; padding: 7px 10px; border-radius: 10px; background: var(--paper); color: var(--ink); font: 600 0.92rem/1.3 var(--font-body); }
+    .check-feedback.is-wrong { box-shadow: inset 4px 0 0 var(--stop); }
+    .check-feedback.is-right { box-shadow: inset 4px 0 0 var(--go); }
+    .check-feedback[hidden] { display: none; }
+    .check-mark { font-weight: 800; }      /* not <b>: a bold word would get a term tip */
+    #build-lab[hidden] { display: none; }
+    #lesson-next[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+    .lesson-todo.is-nudge { animation: todo-nudge 420ms ease; }
+    @keyframes todo-nudge { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
     .next-action .check-answer { justify-content: flex-start; gap: 10px; min-height: 44px; padding: 6px 12px; text-align: left; white-space: normal; font: 700 0.95rem/1.25 var(--font-body); }
     .check-letter { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; font: 800 0.78rem var(--font-display); }
     .next-action .check-answer.is-right { background: color-mix(in srgb, var(--go) 28%, var(--paper)); }
@@ -5854,11 +5863,23 @@
 
     function updateLessonNav() {
       lessonBack.disabled = run.slide === 0;
+      // A quick check must be answered right before Next (KP: "should we make the quizzes mandatory").
+      const slide = run.slides[run.slide];
+      lessonNext.setAttribute("aria-disabled", String(slide.check !== undefined && slide.passed !== true));
       lessonNextLabel.textContent = run.slide === run.slides.length - 1 ? "Finish" : "Next";
     }
 
     function nextSlide() {
       if (run === null) return;
+      const slide = run.slides[run.slide];
+      if (slide.check && slide.passed !== true) {
+        sfx("wrong");
+        hartySays("Answer the quick check first: get each question right, then Next.");
+        lessonTodo.classList.remove("is-nudge");
+        void lessonTodo.offsetWidth;
+        lessonTodo.classList.add("is-nudge");
+        return;
+      }
       if (learnShort && run.slides[run.slide + 1]?.chapter !== run.slides[run.slide].chapter) {
         learnTour();
         return;
@@ -6701,49 +6722,64 @@
       const CHECKS = {
         1: [
           { q: `Harty reaches the treasure (${formatReward(REWARD_TREASURE)}) on his 3rd move. What is the return?`, a: ["1", formatValue(d ** 2), formatValue(d)], right: 1,
-            why: `Move 1 counts 1, move 2 counts ${d}, move 3 counts ${d} × ${d} = ${formatValue(d ** 2)}.`, hint: `Each extra move multiplies the reward by ${d}.` },
+            why: `Move 1 counts 1, move 2 counts ${d}, move 3 counts ${d} × ${d} = ${formatValue(d ** 2)}.`, hint: `Each extra move multiplies the reward by ${d}.`,
+            no: { 0: `1 would be the treasure on his 1st move. He needed 3, and each move after the first shrinks it (× ${d}).`, 2: `${formatValue(d)} is the treasure on his 2nd move. On the 3rd it shrinks once more: ${d} × ${d}.` } },
           { q: "Which one is a state?", a: ["A move, like up or down", "The square Harty is on", `The ${formatReward(REWARD_TREASURE)} at the treasure`], right: 1,
-            why: "A state is where the agent is. A move is an action, and the +1 is a reward.", hint: "Think: where is Harty?" }
+            why: "A state is where the agent is. A move is an action, and the +1 is a reward.", hint: "Think: where is Harty?",
+            no: { 0: "A move is an action: what Harty does. The state is where he is when he picks it.", 2: `The ${formatReward(REWARD_TREASURE)} is a reward: what the maze pays him. The state is where he is.` } }
         ],
         2: [
           { q: "What does a square's value tell Harty?", a: ["The reward for stepping on it", "The return he can expect from there, on average", "How many moves it is to the treasure"], right: 1,
-            why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move." },
+            why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move.",
+            no: { 0: "That's a reward: one move's pay. Most squares pay 0, yet their values aren't 0, because a value counts what comes after.", 2: "Close, but a value is a score, not a count of moves: it also counts the holes he might fall in on the way." } },
           { q: "After sweep 1, only squares next to the treasure or a hole have a number. Why?", a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
-            why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?" }
+            why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?",
+            no: { 0: "Harty doesn't walk in this chapter: the sweeps work it out from the map.", 2: "Every square matters. Far squares just haven't heard the news yet: all their neighbors are still 0." } }
         ],
         3: [
           { q: "A square's 4 moves score −0.2, 0.5, 0.1 and 0.3. Which move does the better policy pick?", a: ["The one that scores 0.5", "The average, 0.18", "Any of them, at random"], right: 0,
-            why: "Improving means taking the best score in every square.", hint: "Which one would you pick?" },
+            why: "Improving means taking the best score in every square.", hint: "Which one would you pick?",
+            no: { 1: "The average is what moving at random gets. Improving means taking the best move, not mixing in the bad ones.", 2: "At random is the old policy. The better policy stops gambling and takes the best score." } },
           { q: "A move's score is…", a: ["its reward only", "the value of the square Harty is on", `its reward + ${d} × the value where it lands`], right: 2,
-            why: "Now plus later: the reward, then the discounted value of where the move takes him.", hint: "A score counts what happens after the move too." }
+            why: "Now plus later: the reward, then the discounted value of where the move takes him.", hint: "A score counts what happens after the move too.",
+            no: { 0: "A reward alone sees one move ahead. A move toward the treasure often pays 0 now but leads somewhere good.", 1: "That value is the same for all 4 moves from here, so it can't tell them apart. A score looks at where each move lands." } }
         ],
         4: [
           { q: "When does policy iteration stop?", a: ["After 100 sweeps", "When improving changes no arrow", "When Harty first reaches the treasure"], right: 1,
-            why: "If no arrow changes, the policy is already the best: it is optimal.", hint: "It repeats evaluate and improve until…" },
+            why: "If no arrow changes, the policy is already the best: it is optimal.", hint: "It repeats evaluate and improve until…",
+            no: { 0: "There's no fixed number: it stops when there is nothing left to improve.", 2: "Harty doesn't walk in policy iteration: it all happens on the map." } },
           { q: "Why did policy iteration need so many sweeps?", a: ["Each new policy is evaluated from 0 again", "The maze has walls", "Harty walks on every square"], right: 0,
-            why: "Every evaluation starts all values at 0 and sweeps until they settle.", hint: "Think about the evaluate step." }
+            why: "Every evaluation starts all values at 0 and sweeps until they settle.", hint: "Think about the evaluate step.",
+            no: { 1: "Walls change the numbers, not how many sweeps it takes. The cost is redoing the evaluation every round.", 2: "No walking here: every sweep uses the map." } }
         ],
         5: [
           { q: "What does value iteration do in every sweep?", a: ["Average the 4 scores", "Take the best of the 4 scores", "Roll the dice for each square"], right: 1,
-            why: "Taking the best right away improves while it evaluates: far fewer sweeps.", hint: "Remember the crown ★." },
+            why: "Taking the best right away improves while it evaluates: far fewer sweeps.", hint: "Remember the crown ★.",
+            no: { 0: "Averaging the 4 scores evaluates moving at random (chapter 2). Value iteration takes the best right away.", 2: "No dice: value iteration works it out from the map, not from tries." } },
           { q: "What do value iteration and policy iteration both need?", a: ["The whole map: where moves land, what they pay", "Many tries in the maze", "A dice"], right: 0,
-            why: "Both work everything out from the map. Part 3 takes the map away.", hint: "Did Harty walk around to find the values?" }
+            why: "Both work everything out from the map. Part 3 takes the map away.", hint: "Did Harty walk around to find the values?",
+            no: { 1: "Tries come in part 3, when the map is taken away.", 2: "The dice was only for moving at random." } }
         ],
         6: [
           { q: "With a discount of 0.5, Harty is…", a: ["patient: far rewards count almost fully", "short-sighted: far rewards count very little", "moving at random"], right: 1,
-            why: "Each move halves a reward's worth, so far rewards almost vanish.", hint: "0.5 × 0.5 × 0.5… shrinks fast." }
+            why: "Each move halves a reward's worth, so far rewards almost vanish.", hint: "0.5 × 0.5 × 0.5… shrinks fast.",
+            no: { 0: "Patient is a discount near 1, like 0.99: far rewards keep almost all their worth. 0.5 halves them every move.", 2: "The discount doesn't pick moves. It says how much far rewards count." } }
         ],
         7: [
           { q: "Monte Carlo learns a square's value by…", a: ["sweeping with the map", "averaging the returns of real tries from that square", "copying its best neighbor"], right: 1,
-            why: "No map needed: just real tries and an average.", hint: "Monte Carlo waits until each try ends." },
+            why: "No map needed: just real tries and an average.", hint: "Monte Carlo waits until each try ends.",
+            no: { 0: "Sweeps need the map. In part 3 Harty has none: he learns from tries.", 2: "Using a neighbor's guess is TD's trick (next question). Monte Carlo waits for the real return at the end of each try." } },
           { q: "TD learning learns after every move. Its aim is…", a: [`the reward + ${d} × the guess for the next square`, "the return at the end of the try", "chapter 2's value"], right: 0,
-            why: "It uses its own guess for the next square: bootstrapping.", hint: "TD doesn't wait for the end of the try." }
+            why: "It uses its own guess for the next square: bootstrapping.", hint: "TD doesn't wait for the end of the try.",
+            no: { 1: "Waiting for the end of the try is Monte Carlo. TD learns after every move.", 2: "Chapter 2's values came from the map. TD has no map, only its own guesses." } }
         ],
         8: [
           { q: "A box in the Q-table holds…", a: ["the reward for that move", "Harty's guess of the return after that move", "how often he took that move"], right: 1,
-            why: "A Q-value guesses everything that comes after the move, not just its reward.", hint: "Does the treasure's +1 stay only in the box right next to it?" },
+            why: "A Q-value guesses everything that comes after the move, not just its reward.", hint: "Does the treasure's +1 stay only in the box right next to it?",
+            no: { 0: "Then only the box right beside the treasure would ever change. The +1 spreads back to boxes far away: each guesses everything after its move.", 2: "A count wouldn't say which move is good. Each box is a guess of the return." } },
           { q: "Why does Harty take a random move 1 time in 10?", a: ["The ice makes him slip", "To try moves he doesn't know, and find better ways", "To make the game fair"], right: 1,
-            why: "Exploring finds ways his table doesn't know yet. That is ε-greedy.", hint: "What if his best box is only best because he never tried the others?" }
+            why: "Exploring finds ways his table doesn't know yet. That is ε-greedy.", hint: "What if his best box is only best because he never tried the others?",
+            no: { 0: "Slipping is the maze's randomness. This one is Harty's own choice: exploring.", 2: "It's for him, not for fairness: without it he'd never test the moves his table hasn't tried." } }
         ]
       };
       const course = [];
@@ -6754,7 +6790,7 @@
             chapter: slide.chapter, title: "Quick check", check: CHECKS[slide.chapter],
             say: "Quick check! Answer from memory first.",
             todo: "",
-            text: "Answering from memory, before looking back, helps you remember. A wrong answer is fine: Harty gives a hint, and you can try again."
+            text: "Answer every question right to go on. Answering from memory, before looking back, helps you remember. A wrong answer is fine: you'll see why it's wrong, and you can try again."
           });
         }
         if (last && /^Chapter \d+ done$/.test(slide.title)) {
@@ -6791,17 +6827,24 @@
         button.innerHTML = `<span class="check-letter">${"ABC"[index]}</span><span>${answer}</span>`;
         button.addEventListener("click", () => {
           if (button.disabled || button.getAttribute("aria-disabled") === "true") return;
+          const feedback = nextAction.querySelector(".check-feedback");
+          feedback.hidden = false;
           if (index !== question.right) {
             button.classList.add("is-wrong");
             button.setAttribute("aria-disabled", "true");
             sfx("wrong");
-            hartySays(`Not quite. Hint: ${question.hint}`);
+            // Why this answer is wrong (KP: "give users feedback and more explanation when they make mistakes").
+            feedback.className = "check-feedback is-wrong";
+            feedback.innerHTML = `<span class="check-mark">✗ Not quite.</span> ${question.no?.[index] ?? ""} Try again!`;
+            hartySays(`Hint: ${question.hint}`);
             return;
           }
           button.classList.add("is-right");
           nextAction.querySelectorAll(".check-answer").forEach((other) => { other.disabled = true; });
           sfx("right");
-          hartySays(`Yes! ${question.why}`);
+          feedback.className = "check-feedback is-right";
+          feedback.innerHTML = `<span class="check-mark">✓ Right!</span> ${question.why}`;
+          hartySays("Yes!");
           if (number < slide.check.length - 1) {
             const more = document.createElement("button");
             more.type = "button";
@@ -6811,11 +6854,14 @@
             nextAction.append(more);
             more.focus();
           } else {
+            slide.passed = true;
+            updateLessonNav();
             note("All done. Press Next for the recap.");
           }
         });
         nextAction.append(button);
       }
+      nextAction.insertAdjacentHTML("beforeend", '<p class="check-feedback" aria-live="polite" hidden></p>');
     }
 
     // What moving at random looks like on this maze: how many squares are red, purple or white.
