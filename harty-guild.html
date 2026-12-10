@@ -2593,6 +2593,8 @@
     // For scale: random doors 16; the best plan (knowing the dungeon from the start) 99. Q-learning needs about 200-400
     // runs to get within 10 % of the best plan (in-page check, 200 dungeons from scratch: 300 runs at step 0.2 and
     // 3 in 10 random give 9.6 a run vs the best 9.9; 100 runs give about 6-7); the Map-maker gets close in 10.
+    // In-page check with this code (1,000 dungeons; a good player with 10 % slips who also uses Harty's finds):
+    // Harty alone 34 / 62 / 80 / 80, Spymaster 84 in the duel; the player wins 94 / 67 / 53 / 40 %.
     // ======================================================================
     save.dungeon.best ??= {};
     save.dungeon.beaten ??= 0;
