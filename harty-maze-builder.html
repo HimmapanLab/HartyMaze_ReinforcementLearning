@@ -10471,7 +10471,18 @@
         say: "So in every square I take the move toward the best square. That's my plan!",
         text: () => `Now each square tells him a move: the one toward the best value. Nobody gave him these arrows. Together they are his plan: in reinforcement learning, a <b>policy</b>.` },
       { title: "Watch him follow it",
-        say: "Watch me go! Round the thorns you couldn't see.",
+        // What he says fits the level: thorns only where his route passes next to them (levels 2-5 have none there).
+        get say() {
+          const world = labWorld(lab.level);
+          const route = [...labWay(world)];
+          const near = (kind) => route.some((cell) => {
+            const [r, c] = cell.split(",").map(Number);
+            return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(([rr, cc]) => world.at(`${rr},${cc}`) === kind);
+          });
+          return world.mimics.size ? "Watch me go! Straight to the real chest: I learned which one it is."
+            : near("spikes") ? "Watch me go! Round the thorns you couldn't see."
+            : "Watch me go! Nobody showed me this route. I found it by trying.";
+        },
         text: () => `He follows his arrows from the start. He learned it all by <b>trial and error</b>, from rewards alone. That's reinforcement learning: the same idea taught computers to beat the best players at Go. Want to see how?` }
     ];
 
