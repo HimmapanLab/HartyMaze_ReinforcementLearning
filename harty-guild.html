@@ -380,7 +380,13 @@
 
     /* ----- Deep Dive ----- */
     .dv-body { display: grid; grid-template-columns: 292px 1fr 318px; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
-    .shaft { display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #3b3140; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); }
+    .dv-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .dv-side .panel { padding: 12px 16px; }
+    .shaft { position: relative; display: flex; padding: 10px; background: #3b3140; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); transition: background 0.3s; }
+    .shaft.his-turn { background: #33284a; }
+    .dv-rows { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .dv-turn { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); z-index: 3; font: 800 14px var(--font-display); letter-spacing: 0.6px; text-transform: uppercase; padding: 3px 14px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--gold); color: var(--ink); white-space: nowrap; }
+    .his-turn .dv-turn { background: #c9b8f5; }
     .floor { flex: 1; display: grid; grid-template-columns: 96px 74px 1fr 64px; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: #7a6250; color: #fff8ec; border: 2.5px solid #2a2230; font-size: 15px; position: relative; }
     .floor:nth-child(odd) { background: #6d5646; }
     .floor.surface { background: #a9d8ef; color: var(--text); }
@@ -393,21 +399,169 @@
     .floor .you { justify-self: end; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); display: none; place-items: center; font-family: var(--font-display); font-weight: 800; color: var(--ink); font-size: 13px; }
     .floor.here { outline: 4px solid var(--gold); outline-offset: -2px; }
     .floor.here .you { display: grid; }
+    .his-turn .floor.here { outline-color: #c9b8f5; }
+    .his-turn .floor .you { display: none; }
     .floor.caved { animation: shake 0.45s; background: #4a2b2b; }
     @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
     .dv-act { display: flex; flex-direction: column; gap: 14px; }
     .dv-act .btn { width: 100%; }
+    .dv-act .dv-luck { margin: auto 0 0; background: var(--wash); border-radius: 12px; padding: 10px 12px; }
     .dv-act .btn.alt { background: var(--card); color: var(--act-dark); border-color: var(--act-dark); box-shadow: 0 4px 0 var(--act-dark); }
-    .msg { font-size: 17px; min-height: 52px; }
+    .msg { font-size: 17px; min-height: 52px; margin: 6px 0 0; }
     .msg.bad { color: var(--bad); font-weight: 700; }
     .msg.good { color: var(--good); font-weight: 700; }
-    .dive-log { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .dive-log span { font-size: 13px; font-weight: 800; padding: 2px 8px; border-radius: 8px; background: var(--wash); }
+    .dive-log { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; min-height: 22px; }
+    .dive-log span { font-size: 13px; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: var(--wash); }
     .dive-log span.lost { background: #f6d9d5; color: var(--bad); }
     .worth { display: flex; align-items: center; gap: 6px; }
-    .worth .meter { width: 110px; height: 11px; border-radius: 6px; background: var(--wash); border: 1.5px solid var(--rule); overflow: hidden; }
+    .worth .meter { width: 92px; height: 11px; border-radius: 6px; background: var(--wash); border: 1.5px solid var(--rule); overflow: hidden; }
     .worth .meter i { display: block; height: 100%; background: var(--good); }
 
+    /* Harty's panel: his portrait acts out his dive; the token in the shaft shows where he is (only after your dive). */
+    .dv-harty { display: flex; flex-direction: column; gap: 6px; }
+    .dv-stage { position: relative; height: 172px; margin: -2px -6px 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center;
+      background: linear-gradient(#d9ecf7 0 60%, #9c7b5f 60% 100%); border: 2px solid var(--rule); }
+    .dv-stage .actor-svg { height: 158px; width: 174px; margin-top: 6px; }
+    .dv-harty-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dv-harty-row .big { font-size: 38px; }
+    .dv-harty-row .big svg { width: 32px; height: 32px; }
+    .dv-harty .bubble { font-size: 15px; min-height: 62px; }
+    .doing.rule { background: #ece6db; color: #6b4a12; }
+    .dv-token { position: absolute; right: 16px; top: 10px; width: 86px; height: 76px; z-index: 2; pointer-events: none; transition: top 0.55s ease-in-out, opacity 0.3s; }
+    .dv-token .actor-svg { width: 86px; height: 76px; }
+    .dv-token.gone { opacity: 0; transition: none; }
+    .dv-token .tag { position: absolute; right: 56px; top: -10px; font: 800 14px var(--font-display); background: #f1e9ff; color: #3b2f7a; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    .dv-token.buried .actor-svg { animation: dv-buried 0.6s ease-in forwards; }
+    @keyframes dv-buried { 30% { transform: translateY(6px) rotate(-8deg); } 100% { transform: translateY(14px) scale(0.9, 0.7); opacity: 0.55; } }
+
+    /* Deep Dive's Hartys: idle. Timid trembles and waves a white flag; Daredevil bounces, scarf flying; Miner's lamp
+       glows; Professor's danger meter blinks and its needle twitches. */
+    .actor .tool, .actor .dv-flag, .actor .dv-scarf, .actor .dv-pot, .actor .dv-canary, .actor .dv-tuft > path, .actor .dv-needle, .actor .dv-meter { transform-box: fill-box; transform-origin: 50% 50%; }
+    .actor .dv-flag { transform-origin: 0% 50%; }
+    .actor .dv-scarf { transform-origin: 100% 30%; }
+    .actor .dv-soot { opacity: 0; transition: opacity 0.2s; }
+    .p-timid .body { animation: dv-tremble 0.22s linear infinite; }
+    @keyframes dv-tremble { 25% { transform: translateX(-1.3px); } 75% { transform: translateX(1.3px); } }
+    .p-timid .dv-flag { animation: dv-flag 1.3s ease-in-out infinite; }
+    @keyframes dv-flag { 50% { transform: skewY(-9deg) scaleX(0.9); } }
+    .p-timid .pose-front { animation: dv-timid-front 5s step-end infinite; }
+    .p-timid .pose-down { animation: dv-timid-down 5s step-end infinite; }
+    @keyframes dv-timid-front { 0% { opacity: 1; } 70% { opacity: 0; } 85% { opacity: 1; } }
+    @keyframes dv-timid-down { 0% { opacity: 0; } 70% { opacity: 1; } 85% { opacity: 0; } }
+    .p-daredevil .body { animation: dv-swagger 1.6s ease-in-out infinite; }
+    @keyframes dv-swagger { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-3px); } }
+    .p-daredevil .dv-scarf { animation: dv-scarf 0.5s ease-in-out infinite alternate; }
+    @keyframes dv-scarf { from { transform: skewY(-6deg) scaleX(0.95); } to { transform: skewY(5deg) scaleX(1.06); } }
+    .p-miner .body { animation: careful-breathe 3s ease-in-out infinite; }
+    .p-miner .dv-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: dv-glow 2.4s ease-in-out infinite; }
+    @keyframes dv-glow { 50% { opacity: 0.45; transform: scale(0.85); } }
+    .p-miner .dv-canary { animation: dv-hop 2.6s ease-in-out infinite; }
+    @keyframes dv-hop { 0%, 70%, 100% { transform: translateY(0); } 78% { transform: translateY(-4px); } 86% { transform: translateY(0); } 92% { transform: translateY(-3px); } }
+    .p-prof .body { animation: dv-scheme 2.8s ease-in-out infinite; }
+    @keyframes dv-scheme { 50% { transform: translateY(2px) rotate(1.5deg); } }
+    .p-prof .dv-needle { rotate: var(--dv-needle, 0deg); transition: rotate 0.8s cubic-bezier(0.3, 1.6, 0.5, 1); animation: dv-twitch 0.9s ease-in-out infinite; }
+    @keyframes dv-twitch { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+    .p-prof .dv-light { animation: dv-blink 1.1s step-end infinite; }
+    @keyframes dv-blink { 50% { opacity: 0.25; } }
+    .p-prof .dv-glint { animation: glint 3.2s ease-in-out infinite; opacity: 0.2; }
+
+    /* One moment of a dive (dvAct adds dv-<kind>): dig, check (digging past where his notes say stop), climb out,
+       bank (gloating over his bank), panic (a cave-in), wait (your turn). */
+    .actor.dv-dig .body, .actor.dv-check .body { animation: dv-dig-body 0.5s ease-in-out infinite; }
+    @keyframes dv-dig-body { 50% { transform: translateY(3px) scale(1.01, 0.98); } }
+    .p-timid.dv-dig .tool, .p-timid.dv-check .tool { animation: dv-poke 0.35s ease-in-out infinite alternate; }
+    @keyframes dv-poke { from { transform: rotate(0); } to { transform: rotate(18deg); } }
+    .p-daredevil.dv-dig .tool { animation: dv-drill 0.07s linear infinite; }
+    @keyframes dv-drill { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, 3px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, 2px); } }
+    .p-daredevil.dv-dig .body { animation: dv-jitter 0.09s linear infinite; }
+    @keyframes dv-jitter { 50% { transform: translate(1.5px, 1px); } }
+    .p-miner.dv-dig .tool, .p-miner.dv-check .tool { animation: dv-swing 0.55s cubic-bezier(0.5, 0, 0.8, 0.4) infinite; }
+    @keyframes dv-swing { 0% { transform: rotate(-38deg); } 70% { transform: rotate(46deg); } 100% { transform: rotate(-38deg); } }
+    .p-prof.dv-dig .dv-light { animation-duration: 0.25s; }
+    .p-prof.dv-dig .dv-meter { animation: dv-scan 0.6s ease-in-out infinite; }
+    @keyframes dv-scan { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+    .actor.dv-climb .mover { animation: dv-climb 0.9s cubic-bezier(0.4, 0, 0.6, 1); }
+    @keyframes dv-climb { 0% { transform: translateY(0); } 50% { transform: translateY(-34px); } 100% { transform: translateY(0); } }
+    .p-timid.dv-climb .mover { animation: dv-zip 0.7s cubic-bezier(0.2, 0.7, 0.4, 1); }
+    @keyframes dv-zip { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-60px) scale(0.85, 1.2); } 100% { transform: translateY(0) scale(1); } }
+    .p-daredevil.dv-climb .mover { animation: dv-flip 0.9s cubic-bezier(0.3, 0, 0.3, 1); }
+    .p-daredevil.dv-climb .mover { transform-origin: 50% 55%; }
+    @keyframes dv-flip { 0% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-56px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+    .p-miner.dv-climb .mover { animation: dv-ladder 1s steps(4, end); }
+    @keyframes dv-ladder { 0% { transform: translateY(0); } 99% { transform: translateY(-36px); } 100% { transform: translateY(0); } }
+    .actor.dv-bank .body { animation: act-hop 0.55s ease-out 3; }
+    .p-daredevil.dv-bank .body { animation: dv-flex 0.5s ease-in-out 3; }
+    @keyframes dv-flex { 50% { transform: scale(1.1, 1.06) translateY(-4px); } }
+    .p-daredevil.dv-bank .tool { animation: dv-raise 0.5s ease-in-out 3; }
+    @keyframes dv-raise { 50% { transform: translateY(-26px) rotate(-12deg); } }
+    .p-miner.dv-bank .body { animation: act-nod 0.8s ease-in-out 2; }
+    .p-prof.dv-bank .body { animation: dv-cackle 0.12s linear 10; }
+    @keyframes dv-cackle { 50% { transform: rotate(2deg) translateY(-2px); } }
+    .p-prof.dv-bank .dv-glint { animation: none; opacity: 1; }
+    .actor.dv-panic .body { animation: dv-panic 0.12s linear 6; }
+    @keyframes dv-panic { 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+    .p-timid.dv-panic .dv-pot { animation: dv-pot-pop 0.9s cubic-bezier(0.2, 0.8, 0.4, 1) forwards; }
+    @keyframes dv-pot-pop { 40% { transform: translate(6px, -34px) rotate(28deg); } 100% { transform: translate(3px, -14px) rotate(14deg); } }
+    .p-daredevil.dv-panic .body { animation: dv-squash 0.9s ease-out forwards; }
+    @keyframes dv-squash { 30% { transform: scale(1.12, 0.62); } 60% { transform: scale(0.96, 1.08); } 100% { transform: scale(1.04, 0.9); } }
+    .p-miner.dv-panic .dv-canary { animation: dv-faint 0.8s ease-in forwards; }
+    @keyframes dv-faint { 40% { transform: rotate(120deg); } 100% { transform: translateY(9px) rotate(180deg); } }
+    .p-prof.dv-panic .dv-tuft > path { animation: dv-frazzle 0.6s ease-out forwards; }
+    @keyframes dv-frazzle { to { transform: scale(1.35) rotate(8deg); } }
+    .actor.dv-panic .dv-soot, .actor.dv-sooty .dv-soot { opacity: 1; }
+
+    /* Results and the replay */
+    /* The end card has a long table: kept compact so it fits the 1280x800 stage. */
+    #dv-end-card { padding-top: 14px; padding-bottom: 16px; }
+    #dv-end-card .harty .end-actor { width: 84px; height: 78px; }
+    #dv-end-card h2 { font-size: 30px; margin-bottom: 4px; }
+    #dv-end-card .score-row { margin: 6px 0 8px; }
+    #dv-end-card .score { padding: 5px 14px; }
+    #dv-end-card .score .big { font-size: 30px; }
+    #dv-end-card .results th { padding: 2px 8px; }
+    #dv-end-card .results td { padding: 0 8px; height: 24px; }
+    #dv-end-card .results td, #dv-end-card .results th { white-space: nowrap; }
+    #dv-end-card .two-col { margin-top: 6px; }
+    #dv-end-card .lessons { font-size: 15px; gap: 2px; line-height: 1.3; }
+    #dv-end-card .words { font-size: 14px; line-height: 1.3; padding: 8px 12px; }
+    #dv-end-card .words h3 { font-size: 16px; margin-bottom: 2px; }
+    #dv-end-card .row { margin-top: 10px; }
+    .dv-mine-tag { font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--wash); color: var(--dim); margin-left: 6px; }
+    .dv-rp { display: flex; flex-direction: column; gap: 8px; }
+    .dv-rp-main { display: grid; grid-template-columns: 1fr 370px; gap: 18px; }
+    .dv-rp-shaft { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #3b3140; border: 3px solid var(--ink); border-radius: 16px; }
+    .dv-rp-row { display: grid; grid-template-columns: 70px 186px 1fr 104px; align-items: center; gap: 10px; height: 47px; padding: 0 10px; border-radius: 10px; background: #7a6250; color: #fff8ec; font-size: 14.5px; transition: opacity 0.2s; }
+    .dv-rp-row:nth-child(odd) { background: #6d5646; }
+    .dv-rp-row.camp { background: #a9d8ef; color: var(--text); }
+    .dv-rp-row.head { height: 24px; background: none; color: #d8cfe8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    .dv-rp-row .fl { font: 800 16px var(--font-display); }
+    .dv-rp-row.later { opacity: 0.45; }
+    .dv-rp-row.stop { outline: 3px solid var(--gold); outline-offset: -2px; }
+    .dv-rp-row.cave { background: #4a2b2b; }
+    .dv-rp-row .real { display: flex; align-items: center; gap: 8px; }
+    .dv-rp-row .bar { position: relative; flex: 0 0 104px; height: 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); }
+    .dv-rp-row .bar i { display: block; height: 100%; border-radius: 6px; }
+    .dv-rp-row .bar .guess { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; background: #c9b8f5; border: 1.5px solid var(--ink); border-radius: 2px; }
+    .dv-rp-row .his { font-size: 14px; }
+    .dv-rp-row .his b { font-size: 15px; }
+    .dv-rp-row .mark { font: 800 14px var(--font-display); text-align: right; }
+    .dv-rp-row .mark.cave { color: #ffb4a8; }
+    .dv-rp-row .mark.out { color: var(--gold); }
+    .dv-rp-row.camp .mark.out { color: var(--act-dark); }
+    .dv-rp-token { position: absolute; right: 110px; top: 0; width: 62px; height: 54px; z-index: 2; transition: top 0.32s ease-in-out; pointer-events: none; }
+    .dv-rp-token .actor-svg { width: 62px; height: 54px; }
+    .dv-rp-why { display: flex; flex-direction: column; gap: 8px; }
+    .dv-rp-why .bubble { font-size: 15.5px; }
+    .dv-rp-why .note { font-size: 15.5px; color: var(--text); }
+    .dv-rp-why .result { font: 800 20px var(--font-display); }
+    .dv-rp-line { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .dv-rp-line button { height: 36px; border-radius: 8px; border: 2.5px solid var(--ink); background: #e7eefb; cursor: pointer; font: 800 15px var(--font-display); display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .dv-rp-line button svg { width: 18px; height: 18px; }
+    .dv-rp-line button.lost { background: #f6d9d5; color: var(--bad); }
+    .dv-rp-line button.check { background: #fdeec4; }
+    .dv-rp-line button.on { outline: 3px solid var(--act); outline-offset: 2px; }
+    .dv-rp-line button.later { opacity: 0.45; }
+    @media (prefers-reduced-motion: reduce) { .dv-token, .dv-rp-token { transition: none; } }
     /* ----- Dungeon in the Dark ----- */
     .dg-body { display: grid; grid-template-columns: 292px 1fr; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
     .dg-map { background: #2b2447; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); position: relative; }
@@ -822,8 +976,40 @@
       </div>
     </section>
 
-    <!-- ================= TRIAL 2: DEEP DIVE (small try-out) ================= -->
+    <!-- ================= TRIAL 2: DEEP DIVE ================= -->
     <section id="dive" class="screen" aria-label="Deep Dive">
+      <!-- Deep Dive's own pictures: the miner's lamp glow, and what Harty shows above his head on a dive (centred on 0 0). -->
+      <svg class="sprites" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="dv-lamp-glow"><stop offset="0.2" stop-color="#fff6a8" stop-opacity="0.95"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient>
+          <g id="dv-emo-rocks">
+            <path d="M-20 -6 L-12 -16 L-2 -12 L-4 -2 L-16 0 Z" fill="#8a8fa3" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M2 -20 L14 -22 L20 -12 L12 -4 L2 -8 Z" fill="#a7a49c" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M-6 4 L6 2 L12 12 L2 20 L-8 14 Z" fill="#6d6f7d" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M-24 10 l4 -3 M20 4 l5 -2 M-14 22 l3 -4" stroke="#1d1a3b" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g id="dv-emo-bang">
+            <path d="M0 -24 L6 -10 L22 -14 L12 0 L22 14 L6 10 L0 24 L-6 10 L-22 14 L-12 0 L-22 -14 L-6 -10 Z" fill="#ffc93c" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M0 -10 V3" stroke="#c8463a" stroke-width="5" stroke-linecap="round"/><circle cy="10" r="3" fill="#c8463a"/>
+          </g>
+          <g id="dv-emo-up">
+            <circle r="16" fill="#2f6bb5" stroke="#1d1a3b" stroke-width="3"/>
+            <path d="M0 9 V-8 M-7 -1 L0 -8 L7 -1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g id="dv-emo-down">
+            <circle r="16" fill="#f2661c" stroke="#1d1a3b" stroke-width="3"/>
+            <path d="M0 -9 V8 M-7 1 L0 8 L7 1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g id="dv-emo-note">
+            <path d="M-4 8 V-14 L12 -18 V4" fill="none" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="-8" cy="9" rx="6" ry="4.5" fill="#ffd84a" stroke="#1d1a3b" stroke-width="2.5"/><ellipse cx="8" cy="5" rx="6" ry="4.5" fill="#ffd84a" stroke="#1d1a3b" stroke-width="2.5"/>
+          </g>
+          <g id="dv-emo-sweat">
+            <path d="M-6 -16 Q-14 -4 -14 2 A8 8 0 0 0 2 2 Q2 -4 -6 -16 Z" fill="#8fd0f5" stroke="#1d1a3b" stroke-width="2.2"/>
+            <path d="M10 -4 Q5 3 5 6 A5 5 0 0 0 15 6 Q15 3 10 -4 Z" fill="#8fd0f5" stroke="#1d1a3b" stroke-width="2"/>
+          </g>
+        </defs>
+      </svg>
       <header class="top">
         <button class="btn quiet" type="button" data-go="hub"><svg><use href="#icon-home"/></svg>Guild</button>
         <h1>Deep Dive</h1>
@@ -833,26 +1019,31 @@
         <button class="btn quiet sound-btn" type="button"><svg><use href="#icon-sound"/></svg><span>Sound</span></button>
       </header>
       <div class="dv-body">
-        <aside class="lh-side">
+        <aside class="dv-side">
           <div class="panel">
             <div class="label">Banked (safe)</div>
             <div class="big"><svg><use href="#coin"/></svg><span id="dv-bank">0</span></div>
-            <div class="label" style="margin-top:10px">Dives left: <b id="dv-left">8</b></div>
+            <div class="label" style="margin-top:8px">Dives left: <b id="dv-left">8</b></div>
             <div class="dive-log" id="dv-log"></div>
           </div>
-          <div class="panel">
-            <div class="harty">
-              <svg class="face" viewBox="0 0 145 220" aria-hidden="true"><use href="#harty-picture"/></svg>
+          <div class="panel dv-harty">
+            <div class="dv-stage" id="dv-stage"></div>
+            <div class="dv-harty-row">
               <div>
-                <div class="label">Harty banked</div>
-                <div class="big"><svg><use href="#coin"/></svg><span id="dv-harty">0</span></div>
+                <div class="label" id="dv-rival-name">Timid Harty</div>
+                <span class="doing" id="dv-doing">Ready</span>
               </div>
+              <div class="big"><svg><use href="#coin"/></svg><span id="dv-harty">0</span></div>
             </div>
-            <div class="bubble" id="dv-say" style="margin-top:10px">…</div>
+            <div class="dive-log" id="dv-hlog"></div>
+            <div class="bubble up" id="dv-say">…</div>
           </div>
-          <p class="note"><b>Same luck for both.</b> In each dive, a floor caves in for both of you or for neither.</p>
         </aside>
-        <div class="shaft" id="dv-shaft"></div>
+        <div class="shaft" id="dv-shaft">
+          <span class="dv-turn" id="dv-turn">Your dive</span>
+          <div class="dv-rows" id="dv-rows"></div>
+          <div class="dv-token gone" id="dv-token"></div>
+        </div>
         <div class="dv-act">
           <div class="panel">
             <div class="label">Your bag (not safe yet)</div>
@@ -862,7 +1053,8 @@
           <button class="btn go big" type="button" id="dv-dig">Dig deeper</button>
           <button class="btn big alt" type="button" id="dv-out">Climb out</button>
           <button class="btn go big" type="button" id="dv-next" hidden>Next dive</button>
-          <p class="note">Keys: <b>↓</b> dig, <b>↑</b> climb out, <b>Enter</b> next dive.</p>
+          <p class="note">Keys: <b>↓</b> dig, <b>↑</b> climb out, <b>Enter</b> next dive (or skip Harty's dive).</p>
+          <p class="note dv-luck"><b>Same luck for both.</b> In each dive, a floor caves in for both of you or for neither. Harty dives after you, so his dive can't give yours away.</p>
         </div>
       </div>
 
@@ -871,13 +1063,47 @@
           <h2>Deep Dive</h2>
           <ul class="rules">
             <li><span class="n">1</span><span>Dig down floor by floor. Every floor adds loot to your bag.</span></li>
-            <li><span class="n">2</span><span>Any floor can cave in: then you lose the bag. Deeper floors are riskier, but how risky is secret.</span></li>
-            <li><span class="n">3</span><span>Climb out to bank your bag. 8 dives; Harty dives too. Most banked wins.</span></li>
+            <li><span class="n">2</span><span>Any floor can cave in, and then you lose the bag. Every mine has its own secret danger, and deeper is always riskier.</span></li>
+            <li><span class="n">3</span><span>Climb out to bank your bag. 8 dives; Harty dives after you, with the same luck. Most banked wins.</span></li>
           </ul>
-          <div class="row"><button class="btn go big" type="button" id="dv-go">Start diving</button></div>
+          <div class="seg" id="dv-mode" role="group" aria-label="Which mine">
+            <button type="button" data-daily="0">A new mine every run</button>
+            <button type="button" data-daily="1">Today's dive: the same mine and luck for everyone today</button>
+          </div>
+          <div class="label" style="margin-top:12px">Your rival</div>
+          <div class="rivals" id="dv-rivals"></div>
+          <div class="rule-line" id="dv-rule"></div>
+          <div class="row"><button class="btn go big" type="button" id="dv-go">Start diving</button><button class="btn" type="button" data-how="dive"><svg><use href="#icon-help"/></svg>How it works</button></div>
         </div>
       </div>
       <div class="overlay" id="dv-end"><div class="panel wide" id="dv-end-card"></div></div>
+
+      <div class="overlay" id="dv-replay">
+        <div class="panel wide dv-rp">
+          <div class="rp-head">
+            <h2 id="dv-rp-title">How Harty dived</h2>
+            <span class="chip" id="dv-rp-step"></span>
+            <span class="spacer"></span>
+            <button class="btn quiet" type="button" id="dv-rp-close">Back to results</button>
+          </div>
+          <div class="dv-rp-main">
+            <div class="dv-rp-shaft" id="dv-rp-shaft"></div>
+            <div class="dv-rp-why">
+              <span class="doing" id="dv-rp-kind"></span>
+              <div class="bubble" id="dv-rp-say"></div>
+              <p class="note" id="dv-rp-explain"></p>
+              <div class="result" id="dv-rp-result"></div>
+            </div>
+          </div>
+          <div class="dv-rp-line" id="dv-rp-line"></div>
+          <div class="rp-key" id="dv-rp-key"></div>
+          <div class="row" style="margin-top:2px">
+            <button class="btn" type="button" id="dv-rp-back">◀ Back</button>
+            <button class="btn go big" type="button" id="dv-rp-play">Play</button>
+            <button class="btn" type="button" id="dv-rp-next">Next ▶</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= TRIAL 3: DUNGEON IN THE DARK (small try-out) ================= -->
@@ -2065,25 +2291,40 @@
     };
 
     // ======================================================================
-    // TRIAL 2: DEEP DIVE (small try-out): delayed reward, discount, the value of a state.
-    // Floors 1..7 add loot to your bag; digging to floor f caves in with a secret chance c[f] (re-rolled
-    // every dungeon, rising with depth). Loot only counts once you climb out (the reward comes at the end).
-    // Same luck: in dive d, floor f caves in for both of you or for neither.
-    // Harty learns by Monte Carlo: for each floor, the average he finally banked after choosing to dig there.
-    // He starts from a guess taken from past dungeons (DV_PRIOR, worth 2 dives), because learning from 8 dives
-    // alone is far too slow: simulated over 20,000 dungeons (scratchpad dive-sim.mjs), learners starting from
-    // nothing banked 8-13 coins while "always climb out at floor 3" banked 19 and the best plan 19.9. With the
-    // guess, Harty banks about 19 and still adjusts to a safer or riskier dungeon.
+    // TRIAL 2: DEEP DIVE: delayed reward, discount, the value of a state.
+    // Dig down floor by floor: each floor adds loot to your bag, but digging into a floor can cave in and lose the
+    // whole bag. Climb out to bank it. 8 dives; loot only counts once banked (the reward comes at the end).
+    // Same luck: in dive d, floor f caves in for both of you or for neither. Harty dives after you, so his dive never
+    // shows you whether a floor holds in a dive you are still playing.
+    //
+    // Every mine has one secret danger level: c[f] = danger x DV_BASE[f] x (0.85 to 1.15), danger 0.6 to 3 (spread
+    // evenly on a log scale). So the floors you pass also tell you about the floors below, and the best floor to climb
+    // out at changes a lot: floor 3 in 30% of mines, 4 in 18%, 5 in 32%, 6 in 13%, 7 in 8%. (The old try-out's mines
+    // were all alike: "always climb out at floor 3" got 95% of the best plan, and learning never paid.)
+    //
+    // Balance: 8,000 simulated mines (scratchpad dive-ladder*.mjs, dive-rank.mjs); coins banked over 8 dives:
+    //   Timid Harty      16.9   climbs out at floor 3; after his first cave-in, at floor 2 for good
+    //   Daredevil Harty  22.3   always digs to floor 6 (all or nothing: rank S in 31% of runs, D in 30%)
+    //   Miner Harty      25.2   Monte Carlo: averages from a guess worth 3 dives, plus a check one floor deeper on dives 3 and 6
+    //   Professor Harty  26.0   model-based: estimates the danger from every floor he digs into, plans from the bottom up
+    //   the best plan    28.5   (knows the chances).  Fixed "climb out at 3": 21.6, at 4: 24.4, at 5: 25.6.
+    // Someone who learns like the Professor beats them in 73%, 66%, 52% and 46% of runs; the best plan in 84, 71, 67
+    // and 64%. 8 dives hold a lot of luck, which is why the luck is shared. Plain Monte Carlo without the check dives
+    // got 24.1; a per-floor tally planner 18.5-23.9; so the Miner's checks and the Professor's model are what pay.
+    // Ranks are luck-free: every choice is judged by the real chances (what it was worth on average), and your rank is
+    // what your choices were worth as a share of the best plan's (8 x the camp's worth). Usual ranks: Timid C or D,
+    // Daredevil S or D, Miner A or B, Professor S or A.
     // ======================================================================
     const DV_FLOORS = 7, DV_DIVES = 8;
     const DV_LOOT = [0, 1, 1, 2, 2, 3, 3, 4];               // loot found on floor f (floor 0 = the camp on top)
     const DV_BAG = DV_LOOT.reduce((list, l, i) => (list.push((list[i - 1] || 0) + l), list), []);   // bag on floor f
-    const dv = { playing: false };
-    OPENERS.dive = diveOpen;
-    // A dungeon's secret cave-in chances: low at the top, rising with depth, different every dungeon.
-    function diveRisks(r) {
-      const a = 0.02 + r() * 0.08, b = 0.06 + r() * 0.07;
-      return DV_LOOT.map((_, f) => (f === 0 ? 0 : Math.max(0.02, Math.min(0.85, a + b * (f - 1) + (r() - 0.5) * 0.06))));
+    const DV_BASE = [0, 0.04, 0.08, 0.13, 0.18, 0.24, 0.30, 0.37];
+    const DV_DANGER = [0.6, 3];
+    // A mine: its secret danger and each floor's cave-in chance.
+    function diveMine(r) {
+      const danger = DV_DANGER[0] * Math.pow(DV_DANGER[1] / DV_DANGER[0], r());
+      const c = DV_LOOT.map((_, f) => (f === 0 ? 0 : Math.max(0.01, Math.min(0.95, danger * DV_BASE[f] * (0.85 + 0.3 * r())))));
+      return { danger, c };
     }
     // The true worth of standing on floor f with its bag, playing well from there, worked backwards from the
     // bottom: climb out (the bag) or dig (survive the next floor, then its worth). This is the Bellman idea.
@@ -2093,104 +2334,443 @@
       for (let f = DV_FLOORS - 1; f >= 0; f -= 1) V[f] = Math.max(DV_BAG[f], (1 - c[f + 1]) * V[f + 1]);
       return V;
     }
-    // Harty's starting guess: what digging from each floor was worth, averaged over 3000 past dungeons.
-    const DV_PRIOR = (() => {
-      const r = seeded(20261211), guess = DV_LOOT.map(() => 0);
-      for (let i = 0; i < 3000; i += 1) {
-        const c = diveRisks(r), V = diveWorth(c);
-        for (let f = 0; f < DV_FLOORS; f += 1) guess[f] += (1 - c[f + 1]) * V[f + 1] / 3000;
+    const diveBestStop = (c, V) => DV_LOOT.findIndex((_, f) => f === DV_FLOORS || DV_BAG[f] >= (1 - c[f + 1]) * V[f + 1]);
+    // What digging on from floor f is worth (the dig choice), and how much a choice loses against the best one.
+    const diveDigWorth = (c, V, f) => (f < DV_FLOORS ? (1 - c[f + 1]) * V[f + 1] : -1);
+    // Harty's experience of past mines: each floor's usual cave-in chance, and what digging on from each floor was worth
+    // on average. Worked out from 4,000 made-up past mines (the same for every player).
+    const DV_PAST = (() => {
+      const r = seeded(20261211), usual = DV_LOOT.map(() => 0), dig = DV_LOOT.map(() => 0);
+      let danger = 0;
+      for (let i = 0; i < 4000; i += 1) {
+        const m = diveMine(r), V = diveWorth(m.c);
+        danger += m.danger / 4000;
+        for (let f = 1; f <= DV_FLOORS; f += 1) usual[f] += m.c[f] / 4000;
+        for (let f = 0; f < DV_FLOORS; f += 1) dig[f] += diveDigWorth(m.c, V, f) / 4000;
       }
-      return guess;
+      return { usual, dig, danger };
     })();
-    const DV_PRIOR_WEIGHT = 2;          // the guess counts like 2 dives of experience
+    const floorName = (f) => (f === 0 ? "the camp" : `floor ${f}`);
+    const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+    const times = (x) => `×${(Math.round(x * 10) / 10).toFixed(1)}`;
+
+    // ----- The rivals. Each one's brain: decide(f, d) at floor f of dive d -> { dig, kind, numbers for his reason };
+    // see(f, held) after digging into floor f; done(floors he dug from, banked) after a dive; notes() for the replay.
+    function timidBrain() {
+      let limit = 3, scared = -1;
+      return {
+        decide: (f) => ({ dig: f < limit, kind: f < limit ? "rule" : "stop", limit, bag: DV_BAG[f] }),
+        see: (f, held, d) => { if (!held && limit > 2) { limit = 2; scared = d; } },
+        done() {},
+        notes: () => ({ limit, scared })
+      };
+    }
+    function daredevilBrain() {
+      return { decide: (f) => ({ dig: f < 6, kind: f < 6 ? "rule" : "stop", limit: 6, bag: DV_BAG[f] }), see() {}, done() {}, notes: () => ({ limit: 6 }) };
+    }
+    const DV_MINER_WEIGHT = 3, DV_MINER_CHECKS = [2, 5];     // his guess counts like 3 dives; check dives 3 and 6
+    function minerBrain() {
+      const sum = DV_PAST.dig.map((x) => x * DV_MINER_WEIGHT), n = DV_PAST.dig.map(() => DV_MINER_WEIGHT);
+      let checked = false;
+      return {
+        decide: (f, d) => {
+          const bag = DV_BAG[f];
+          if (f >= DV_FLOORS) return { dig: false, kind: "bottom", bag };
+          const avg = sum[f] / n[f], dives = n[f] - DV_MINER_WEIGHT;
+          if (avg > bag) return { dig: true, kind: "notes", avg, bag, dives };
+          if (DV_MINER_CHECKS.includes(d) && !checked) { checked = true; return { dig: true, kind: "check", avg, bag, dives }; }
+          return { dig: false, kind: "stop", avg, bag, dives };
+        },
+        see() {},
+        done: (chose, banked) => { chose.forEach((f) => { sum[f] += banked; n[f] += 1; }); checked = false; },
+        notes: () => ({ avg: sum.map((s, f) => s / n[f]), dives: n.map((x) => x - DV_MINER_WEIGHT) })
+      };
+    }
+    const DV_PROF_PRIOR = 3;      // he starts as if he had seen 3 cave-ins where a usual mine gives 3
+    function profBrain() {
+      let seen = 0, expect = 0;
+      const plan = () => {
+        const danger = (seen + DV_PROF_PRIOR) / (expect + DV_PROF_PRIOR);
+        const c = DV_PAST.usual.map((u, f) => (f === 0 ? 0 : Math.min(0.95, danger * u)));
+        return { danger, c, V: diveWorth(c) };
+      };
+      let p = plan();
+      return {
+        decide: (f) => {
+          const bag = DV_BAG[f];
+          if (f >= DV_FLOORS) return { dig: false, kind: "bottom", bag, danger: p.danger };
+          const worth = diveDigWorth(p.c, p.V, f);
+          return { dig: worth > bag, kind: worth > bag ? "plan" : "stop", bag, danger: p.danger, chance: p.c[f + 1], next: p.V[f + 1], worth };
+        },
+        see: (f, held) => { expect += DV_PAST.usual[f]; if (!held) seen += 1; },
+        done: () => { p = plan(); },
+        notes: () => ({ danger: p.danger, c: p.c.slice(), V: p.V.slice(), seen, expect })
+      };
+    }
+    const DV_RIVALS = [
+      { key: "timid", name: "Timid Harty", brain: timidBrain, usual: "C or D",
+        rl: "a fixed rule that counts loot further down for far too little (too much <b>discounting</b>), and over-reacts to one bad dive",
+        rule: "He climbs out at floor 3, every dive. After his first cave-in, at floor 2 for the rest of the run.",
+        me: "Out at floor 3, every dive. And after a cave-in, floor 2. Safety first. And second. And third.",
+        hello: "Oh no. Deep holes. Falling rocks. I'll be careful. VERY careful.",
+        wait: "You first. I'll… hold the rope.",
+        look: "A saucepan for a helmet, a rope back to the camp and a white flag. His knees knock. One cave-in and he gets even more careful.",
+        banked: ["Phew! Safe and sound.", "Home! Hugging my coins.", "Safe! My knees are still knocking."],
+        lost: ["EEEEK! I KNEW IT!", "My pot! My coins! My nerves!", "Rocks! Everywhere! Rope, pull me UP!"] },
+      { key: "daredevil", name: "Daredevil Harty", brain: daredevilBrain, usual: "S or D",
+        rl: "a fixed rule that ignores the risk: he counts loot six floors down as if it were already in his bag (no <b>discounting</b>)",
+        rule: "He digs to floor 6, every dive, whatever happens.",
+        me: "Floor 6 or bust. Every dive. Fear is for floor-1 folks.",
+        hello: "Deep is where the loot is! Floor 6 or bust, baby!",
+        wait: "Hurry up! I want to DIG.",
+        look: "Crash helmet, goggles, a scarf in the wind and a jackhammer. Floor 6 or bust, every single dive.",
+        banked: ["WHO'S THE BEST? ME!", "Too easy. Did you see that?", "Floor 6, baby! Feel the burn, rocks!"],
+        lost: ["AGAIN! AGAIN!", "That was the rock's fault.", "Ow. Worth it. Totally worth it."] },
+      { key: "miner", name: "Miner Harty", brain: minerBrain, usual: "A or B",
+        rl: "<b>Monte Carlo</b>: learn what each choice is worth from how whole dives ended, starting from a prior (his guess); plus planned exploring (the check dives)",
+        rule: "For each floor he notes what he banked in the end after digging on from there, on average (starting from a guess from past mines). He digs while that beats his bag. On dives 3 and 6 he checks one floor deeper.",
+        me: "For each floor I note what I banked in the end after digging on from there, and I dig while that beats my bag. Dives 3 and 6, I check one floor deeper.",
+        hello: "Forty years down the mines, me and Pip. I know how mines go, and I write down how this one goes.",
+        wait: "Go on. I'll check my notes.",
+        look: "An old hand with a head-lamp, a pickaxe and Pip the canary. He writes every dive in his notebook.",
+        banked: ["Another one for the notebook.", "Steady does it.", "Pip says tweet. Good dive."],
+        lost: ["Pip! Wake up, Pip!", "Blast. Writing that down.", "The mountain wins this one."] },
+      { key: "prof", name: "Professor Harty", brain: profBrain, usual: "S or A",
+        rl: "<b>model-based</b> learning: learn a model of the world (how dangerous this mine is), then plan with it from the bottom up (the <b>Bellman equation</b>)",
+        rule: "Every floor he digs into tells him how dangerous this mine is. He scales every floor's usual chance by that, then works out from the bottom up whether digging on is worth more than his bag.",
+        me: "Every floor I dig into tells me how dangerous this mine is. Then I calculate, from the bottom up. Heh heh heh.",
+        hello: "Every floor I dig tells me how dangerous this mine is. Then I calculate. Heh heh heh.",
+        wait: "Proceed. I am taking… measurements.",
+        look: "A mad scientist with a danger meter. He measures every floor, calculates everything, and cackles when he's right.",
+        banked: ["As calculated. Heh heh heh.", "The numbers never lie.", "Precisely as predicted."],
+        lost: ["Statistically… unlucky.", "Hmph. Adjusting the meter.", "That was an outlier. Mostly."] }
+    ];
+    const DV_DOING = { wait: "Waiting for you", rule: "Following his rule", notes: "Following his notes", check: "Checking deeper", plan: "Following his plan",
+      stop: "Climbing out", bottom: "Climbing out", caved: "Cave-in!", banked: "Banked", scared: "Scared!" };
+    const dvExplore = (kind) => kind === "check";
+
+    // ----- Their looks (drawn over the Harty pictures in hartyActor's coordinates; all original drawings) -----
+    FACES.timid = {
+      // A saucepan for a helmet, worried eyes, an "eep!" mouth, a tear; a rope back to the camp and a white flag.
+      back: `<path d="M60 190 Q30 120 44 -14" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M60 190 Q30 120 44 -14" fill="none" stroke="#d6b27a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 4"/>`,
+      hat: `<g class="hat dv-pot"><g transform="rotate(-8 97 58)">
+          <path d="M126 38 L170 29 Q178 28 178 35 Q178 41 171 42 L128 49 Z" fill="#5d6470" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M62 60 L65 24 Q97 18 129 24 L132 60 Z" fill="#c3cad5" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="97" cy="23" rx="32" ry="5" fill="#e3e7ec" stroke="${INK}" stroke-width="3"/>
+          <path d="M56 57 Q97 65 138 57 L138 65 Q97 73 56 65 Z" fill="#9aa3b2" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M74 31 L72.5 54" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <path d="M112 38 q5 4 0 8" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        </g></g>`,
+      face: `<path d="M60 87 Q72 78 87 77 M107 77 Q122 78 134 87" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="76" cy="101" r="13" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="117" cy="101" r="13" fill="#fff" stroke="${INK}" stroke-width="3"/>
+        <circle class="pupil pl" cx="77" cy="98" r="4.2" fill="${INK}"/><circle class="pupil pr" cx="116" cy="98" r="4.2" fill="${INK}"/>
+        <circle cx="79" cy="96" r="1.5" fill="#fff"/><circle cx="118" cy="96" r="1.5" fill="#fff"/>
+        <ellipse cx="97" cy="133" rx="5.5" ry="7" fill="#6b2a3a" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M63 114 Q58 122 63 125 Q68 122 63 114 Z" fill="#8fd0f5" stroke="${INK}" stroke-width="1.6"/>`,
+      side: `<path d="M66 73 Q79 66 92 71" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="78" cy="87" r="12" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="73" cy="85" r="4" fill="${INK}"/>
+        <ellipse cx="52" cy="114" rx="4" ry="5.5" fill="#6b2a3a" stroke="${INK}" stroke-width="2.2"/>`,
+      prop: `<path d="M50 188 Q100 199 150 188" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+        <path d="M50 188 Q100 199 150 188" fill="none" stroke="#d6b27a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="7 4"/>
+        <circle cx="60" cy="190" r="6.5" fill="#d6b27a" stroke="${INK}" stroke-width="2.5"/>
+        <g class="tool"><circle cx="148" cy="186" r="100" fill="none"/>
+          <path d="M148 186 L162 94" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M148 186 L162 94" stroke="#9a6532" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="dv-flag" d="M162 96 Q178 89 197 98 Q190 106 198 115 Q180 108 164 117 Z" fill="#fffef8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`
+    };
+    FACES.daredevil = {
+      // A red crash helmet with a lightning bolt, goggles, a cocky grin with a missing tooth, a plaster; a scarf and a jackhammer.
+      back: `<g class="dv-scarf"><path d="M70 142 Q40 130 6 138 Q18 147 2 157 Q32 161 70 155 Z" fill="#ffc93c" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M28 137 L25 156 M48 136 L46 157" stroke="#c8463a" stroke-width="4"/></g>`,
+      hat: `<g class="hat">
+          <path d="M54 102 Q46 26 97 21 Q148 26 140 102 L128 102 Q131 61 97 57 Q63 61 66 102 Z" fill="#d1453b" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M93 22 L85 41 L96 41 L89 58 L109 35 L98 35 L104 22 Z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M57 67 Q97 55 137 67" fill="none" stroke="${INK}" stroke-width="7"/>
+          <circle cx="79" cy="64" r="11.5" fill="#8fd0f5" stroke="${INK}" stroke-width="7"/><circle cx="79" cy="64" r="11.5" fill="none" stroke="#c9921a" stroke-width="3.5"/>
+          <circle cx="115" cy="64" r="11.5" fill="#8fd0f5" stroke="${INK}" stroke-width="7"/><circle cx="115" cy="64" r="11.5" fill="none" stroke="#c9921a" stroke-width="3.5"/>
+          <path d="M73 61 L78 56 M109 61 L114 56" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        </g>`,
+      face: `<path d="M60 86 Q72 72 89 81" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M105 88 L134 83" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M75 123 Q97 131 123 119 Q119 141 98 141 Q79 141 75 123 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M85 126 V139 M94 128 V141 M112 125 V138" stroke="${INK}" stroke-width="1.8"/>
+        <path d="M99 128.5 H106 V140 H99 Z" fill="${INK}"/>
+        <g transform="rotate(-28 133 113)"><rect x="122" y="109" width="22" height="8" rx="3" fill="#f6d2a8" stroke="${INK}" stroke-width="2"/></g>
+        <g transform="rotate(28 133 113)"><rect x="122" y="109" width="22" height="8" rx="3" fill="#f6d2a8" stroke="${INK}" stroke-width="2"/></g>`,
+      side: `<path d="M65 75 Q78 62 92 70" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M37 108 Q52 113 67 104 Q63 121 49 119 Q40 117 37 108 Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M47 110 V118 M56 109 V118" stroke="${INK}" stroke-width="1.6"/>`,
+      prop: `<path d="M62 136 Q97 154 134 136 L137 148 Q97 168 59 148 Z" fill="#ffc93c" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M80 146 L78 157 M97 150 L97 161 M114 146 L116 157" stroke="#c8463a" stroke-width="4"/>
+        <g class="tool"><rect x="104" y="146" width="56" height="10" rx="5" fill="#3b3140" stroke="${INK}" stroke-width="3"/>
+          <rect x="122" y="152" width="20" height="58" rx="6" fill="#f2c21c" stroke="${INK}" stroke-width="3.5"/>
+          <rect x="117" y="170" width="30" height="20" rx="4" fill="#8a8fa3" stroke="${INK}" stroke-width="3"/>
+          <path d="M121 176 H143 M121 183 H143" stroke="#5d6470" stroke-width="2"/>
+          <path d="M128 209 H136 L134.5 230 L132 236 L129.5 230 Z" fill="#cfd3de" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>`
+    };
+    FACES.miner = {
+      // A hard hat with a head-lamp, bushy white brows and a walrus moustache, a soot smudge; a pickaxe and Pip the canary.
+      hat: `<g class="hat">
+          <circle class="dv-glow" cx="97" cy="38" r="27" fill="url(#dv-lamp-glow)"/>
+          <path d="M60 61 Q60 22 97 20 Q134 22 134 61 Z" fill="#ffc93c" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M83 23 Q79 41 81 60 M111 23 Q115 41 113 60" fill="none" stroke="#c9921a" stroke-width="3"/>
+          <path d="M48 63 Q97 51 146 63 Q150 70 141 70 Q97 60 53 70 Q44 70 48 63 Z" fill="#e5a91a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="85" y="27" width="24" height="21" rx="6" fill="#5d6470" stroke="${INK}" stroke-width="3"/>
+          <circle cx="97" cy="37.5" r="7.5" fill="#fff6c8" stroke="${INK}" stroke-width="2"/>
+        </g>`,
+      face: `<path d="M57 91 Q58 80 67 82 Q71 73 80 77 Q87 73 91 81 Q93 88 86 88 Q72 86 57 91 Z" fill="#f4f1ea" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M137 91 Q136 80 127 82 Q123 73 114 77 Q107 73 103 81 Q101 88 108 88 Q122 86 137 91 Z" fill="#f4f1ea" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M97 122 Q86 117 76 123 Q67 129 63 139 Q73 137 80 132 Q87 139 97 132 Q107 139 114 132 Q121 137 131 139 Q127 129 118 123 Q108 117 97 122 Z" fill="#f4f1ea" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+        <ellipse cx="131" cy="113" rx="8" ry="4.5" fill="#3b3140" opacity="0.3"/>`,
+      side: `<path d="M66 77 Q70 66 78 68 Q84 62 92 70 Q92 76 86 75 Q76 74 66 77 Z" fill="#f4f1ea" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M40 101 Q48 98 58 102 Q64 110 72 112 Q60 117 52 110 Q46 113 37 110 Q34 104 40 101 Z" fill="#f4f1ea" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`,
+      prop: `<g class="dv-cage">
+          <path d="M8 150 V160" stroke="${INK}" stroke-width="3"/><circle cx="8" cy="147" r="4" fill="none" stroke="${INK}" stroke-width="2.5"/>
+          <path d="M-16 230 V186 Q-16 160 8 160 Q32 160 32 186 V230 Z" fill="#fff8e6" fill-opacity="0.55" stroke="${INK}" stroke-width="3"/>
+          <path d="M-4 214 H22" stroke="#9a6532" stroke-width="3" stroke-linecap="round"/>
+          <g class="dv-canary">
+            <ellipse cx="11" cy="206" rx="9" ry="7" fill="#ffd84a" stroke="${INK}" stroke-width="2"/>
+            <path d="M19 205 L27 210 L19 211 Z" fill="#e5b92a" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="3" cy="199" r="5.5" fill="#ffd84a" stroke="${INK}" stroke-width="2"/>
+            <path d="M-2 198 L-7.5 200 L-2 202 Z" fill="#f2661c" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="2" cy="198" r="1.3" fill="${INK}"/>
+          </g>
+          <path d="M-8 180 V230 M0 168 V230 M8 162 V230 M16 168 V230 M24 180 V230" stroke="${INK}" stroke-width="1.8" opacity="0.75"/>
+          <rect x="-20" y="228" width="56" height="7" rx="3" fill="#9a6532" stroke="${INK}" stroke-width="2.5"/>
+        </g>
+        <g class="tool"><circle cx="146" cy="182" r="110" fill="none"/>
+          <path d="M146 184 L176 104" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M146 184 L176 104" stroke="#9a6532" stroke-width="5" stroke-linecap="round"/>
+          <path d="M150 95 Q176 84 206 106 Q184 99 177 101 Q170 99 152 105 Z" fill="#9aa3b2" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`
+    };
+    FACES.prof = {
+      // Brass goggles on his forehead, wild white tufts, heavy scheming lids, an evil grin; a lab coat and a danger meter
+      // whose needle shows how dangerous he thinks this mine is.
+      back: `<path d="M48 146 L30 230 L68 232 Z M152 146 L170 230 L132 232 Z" fill="#f4f4f0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+      hat: `<g class="hat"><g class="dv-tuft">
+          <path d="M62 76 L42 72 L52 64 L35 56 L53 53 L45 40 L62 47 L64 34 L73 49 Z" fill="#f5f5f2" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M132 76 L152 72 L142 64 L159 56 L141 53 L149 40 L132 47 L130 34 L121 49 Z" fill="#f5f5f2" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>
+          <path d="M55 64 Q97 52 139 64" fill="none" stroke="#5b3a1a" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="80" cy="60" r="12" fill="#7fe0a0" stroke="${INK}" stroke-width="8"/><circle cx="80" cy="60" r="12" fill="none" stroke="#c9921a" stroke-width="4"/>
+          <circle cx="114" cy="60" r="12" fill="#7fe0a0" stroke="${INK}" stroke-width="8"/><circle cx="114" cy="60" r="12" fill="none" stroke="#c9921a" stroke-width="4"/>
+          <path d="M74 56 L79 51 M108 56 L113 51" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        </g>`,
+      face: `<path d="M58 82 L90 93 M104 93 L136 82" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M63 95 Q76 89 91 95 L91 101 Q76 96 63 101 Z M103 95 Q118 89 131 95 L131 101 Q118 96 103 101 Z" fill="${INK}"/>
+        <circle class="dv-glint" cx="122" cy="104" r="2.4" fill="#fff"/>
+        <path d="M72 121 Q97 146 125 119 Q119 136 98 137 Q79 137 72 121 Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M80 126 L84 132 L88 128 L92 134 L96 129 L100 135 L104 129 L108 134 L112 128 L117 131" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+        <g class="dv-soot"><ellipse cx="72" cy="114" rx="9" ry="5" fill="#3b3140" opacity="0.45"/><ellipse cx="124" cy="80" rx="8" ry="4" fill="#3b3140" opacity="0.4"/></g>`,
+      side: `<path d="M64 75 L92 66" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M66 82 Q78 76 91 82 L91 87 Q78 82 66 87 Z" fill="${INK}"/>
+        <path d="M39 106 Q56 117 71 102 Q67 119 52 119 Q42 117 39 106 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+      prop: `<path d="M50 140 L82 140 L76 214 L46 214 Z" fill="#f4f4f0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M150 140 L118 140 L124 214 L154 214 Z" fill="#f4f4f0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M56 150 V140 M61 150 V137" stroke="#2f6bb5" stroke-width="3" stroke-linecap="round"/><path d="M53 150 H66 V162 H53 Z" fill="#e9e9e3" stroke="${INK}" stroke-width="2"/>
+        <g class="dv-meter">
+          <rect x="68" y="158" width="64" height="46" rx="8" fill="#2f6f73" stroke="${INK}" stroke-width="3.5"/>
+          <path d="M79 195 A21 21 0 0 1 121 195 Z" fill="#fffef8" stroke="${INK}" stroke-width="2.5"/>
+          <path d="M83 193 A17 17 0 0 1 91 181" fill="none" stroke="#3fa66b" stroke-width="4.5"/>
+          <path d="M92 180 A17 17 0 0 1 108 180" fill="none" stroke="#ffc93c" stroke-width="4.5"/>
+          <path d="M109 181 A17 17 0 0 1 117 193" fill="none" stroke="#c8463a" stroke-width="4.5"/>
+          <g class="dv-needle"><circle cx="100" cy="195" r="21" fill="none"/><path d="M100 195 L100 177" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+          <circle cx="100" cy="195" r="3" fill="${INK}"/>
+          <path d="M124 160 L132 141" stroke="${INK}" stroke-width="3"/><circle class="dv-light" cx="133" cy="139" r="5.5" fill="#ff5a3c" stroke="${INK}" stroke-width="2"/>
+        </g>`
+    };
+    // [pose, move, what pops over his head] for each moment of a dive.
+    ACT_STYLE.timid = { wait: ["front", "", "dv-emo-sweat"], dig: ["down", "", ""], climb: ["front", "", "dv-emo-up"], bank: ["front", "", ""], panic: ["front", "", "dv-emo-rocks"] };
+    ACT_STYLE.daredevil = { wait: ["front", "", ""], dig: ["down", "", ""], climb: ["front", "", "dv-emo-up"], bank: ["front", "", "emo-star"], panic: ["down", "", "dv-emo-rocks"] };
+    ACT_STYLE.miner = { wait: ["down", "", ""], dig: ["down", "", ""], check: ["down", "", "emo-q"], climb: ["front", "", "dv-emo-up"], bank: ["front", "", "dv-emo-note"], panic: ["front", "", "dv-emo-rocks"] };
+    ACT_STYLE.prof = { wait: ["down", "", ""], dig: ["down", "", ""], climb: ["front", "", "dv-emo-up"], bank: ["front", "", "emo-check"], panic: ["front", "", "dv-emo-rocks"] };
+    // Act out one moment of a dive on an actor: wait, dig, check, climb, bank (gloating), panic (a cave-in).
+    function dvAct(svg, key, kind, pop) {
+      const actor = svg?.querySelector(".actor");
+      if (!actor) return;
+      clearAct(actor);
+      actor.classList.remove(...[...actor.classList].filter((c) => c.startsWith("dv-")));
+      void actor.getBoundingClientRect();            // restart the animations
+      const [face, move, icon] = (ACT_STYLE[key] || {})[kind] || ACT_STYLE[key]?.dig || ["front", "", ""];
+      actor.classList.add("acting", "face-" + face, "dv-" + kind);
+      if (move) actor.classList.add("act-" + move);
+      emote(actor, pop ?? (icon ? `<use href="#${icon}"/>` : ""));
+    }
+    const dvBadge = (text, fill = "#ffc93c") => `<rect x="-30" y="-17" width="60" height="34" rx="12" fill="${fill}" stroke="#1d1a3b" stroke-width="3"/>`
+      + `<text y="8" text-anchor="middle" font-size="21" font-weight="800" fill="#1d1a3b" font-family="ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif">${text}</text>`;
+    // The Professor's danger meter: the needle points left for a safe mine, up for a usual one, right for a deadly one.
+    function dvNeedle(svg, danger) {
+      const angle = Math.max(-72, Math.min(72, (72 * Math.log(danger)) / Math.log(2.5)));
+      svg?.style.setProperty("--dv-needle", `${angle.toFixed(0)}deg`);
+    }
+
+    // Deep Dive's own sounds.
+    Object.assign(SFX_MORE, {
+      dvDig: ({ chip, crunch }) => { crunch(0, 0.07, 0.06, 2600); chip([1175, 880], 0.01, 0.03, 0.02, "triangle"); },
+      dvDrill: ({ crunch }) => { for (let i = 0; i < 7; i += 1) crunch(i * 0.045, 0.035, 0.05, 700); },
+      dvClimb: ({ chip }) => chip([392, 494, 587, 698, 784, 988], 0, 0.035, 0.03),
+      dvGloat: ({ chip }) => { chip([784, 988, 784, 1175, 1568], 0, 0.06, 0.035); chip([392, 494, 392, 587, 784], 0, 0.06, 0.025, "triangle"); },
+      dvPanic: ({ slide, crunch }) => { slide(1100, 260, 9, 0, 0.035, 0.035); crunch(0.08, 0.45, 0.11, 180); }
+    });
+    Object.assign(SFX_RANK, { dvDig: 1, dvDrill: 1, dvClimb: 2, dvGloat: 2, dvPanic: 3 });
+
+    // ----- Saved progress for Deep Dive (defaults set here, so the shared save stays as it is) -----
+    save.dive.beaten ??= 0; save.dive.best ??= {}; save.dive.daily ??= false; save.dive.today ??= {};
+    const dv = { rival: Math.min(save.dive.beaten, DV_RIVALS.length - 1), daily: Boolean(save.dive.daily), phase: "idle", timers: [] };
+    OPENERS.dive = diveOpen;
+    // Today's dive: the mine and the luck come from the date, so everyone gets the same run today.
+    function diveDailySeed() {
+      let h = 2166136261;
+      for (const ch of "harty-dive-" + todayKey()) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    // Timers for Harty's dive; they stop if you leave Deep Dive (so no sounds play on another screen).
+    const dvLater = (ms, fn) => dv.timers.push(setTimeout(() => { if (current === "dive") fn(); else dvStopTimers(); }, ms));
+    function dvStopTimers() { dv.timers.forEach(clearTimeout); dv.timers = []; }
 
     function diveNew() {
-      dv.seed = newSeed();
+      dvStopTimers();
+      dv.seed = dv.daily ? diveDailySeed() : newSeed();
       const r = seeded(dv.seed);
-      dv.c = diveRisks(r);
-      dv.u = Array.from({ length: DV_DIVES }, () => DV_LOOT.map(() => r()));
-      dv.d = 0; dv.f = 0; dv.bank = 0; dv.log = [];
-      dv.reached = DV_LOOT.map(() => 0); dv.caved = DV_LOOT.map(() => 0);
-      dv.h = { bank: 0, sum: DV_PRIOR.map((g) => g * DV_PRIOR_WEIGHT), n: DV_LOOT.map(() => DV_PRIOR_WEIGHT), log: [] };
-      dv.over = false; dv.between = false; dv.playing = false;
+      const mine = diveMine(r);
+      dv.c = mine.c; dv.danger = mine.danger;
+      dv.u = Array.from({ length: DV_DIVES }, () => DV_LOOT.map(() => r()));     // the shared luck
       dv.V = diveWorth(dv.c);
-      dv.bestStop = DV_LOOT.findIndex((_, f) => f === DV_FLOORS || DV_BAG[f] >= (1 - dv.c[f + 1]) * dv.V[f + 1]);
+      dv.bestStop = diveBestStop(dv.c, dv.V);
+      dv.d = 0; dv.f = 0; dv.bank = 0; dv.log = []; dv.adv = 0; dv.costs = [];
+      dv.reached = DV_LOOT.map(() => 0); dv.caved = DV_LOOT.map(() => 0);
+      dv.brain = DV_RIVALS[dv.rival].brain();
+      dv.h = { bank: 0, adv: 0, dives: [] };
+      dv.phase = "idle"; dv.rec = null;
     }
     function diveOpen() {
       diveNew();
+      dvReplayPlay(false);
+      ["#dv-end", "#dv-replay"].forEach((s) => $(s).classList.remove("on"));
+      renderDiveStart();
       renderDive();
-      $("#dv-end").classList.remove("on");
       $("#dv-start").classList.add("on");
       $("#dv-go").focus();
     }
+    function renderDiveStart() {
+      const best = save.dive.best;
+      $("#dv-rivals").innerHTML = DV_RIVALS.map((r, i) => `
+        <button class="rival${i === dv.rival ? " on" : ""}" type="button" data-rival="${i}"${i > save.dive.beaten ? " disabled" : ""}>
+          ${hartyActor(r.key)}<b>${r.name}</b><span>${i < save.dive.beaten ? "Beaten ✓" : i === save.dive.beaten ? "To beat" : "Locked"}${best[i] !== undefined ? ` · best <b>${rankOf(best[i])[0]}</b>` : ""}</span>
+        </button>`).join("");
+      $$("#dv-mode [data-daily]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.daily === (dv.daily ? "1" : "0"))));
+      const rival = DV_RIVALS[dv.rival];
+      $("#dv-rule").innerHTML = `<b>${rival.name}:</b> ${rival.rule}<span class="look">${rival.look}</span>`;
+      dvNeedle($("#dv-rivals .p-prof")?.closest("svg"), 1);
+    }
+    $("#dv-rivals").addEventListener("click", (event) => {
+      const b = event.target.closest("[data-rival]");
+      if (!b || b.disabled) return;
+      dv.rival = Number(b.dataset.rival);
+      sfx("click");
+      diveNew();
+      renderDiveStart();
+      renderDive();
+    });
+    $("#dv-mode").addEventListener("click", (event) => {
+      const b = event.target.closest("[data-daily]");
+      if (!b) return;
+      dv.daily = b.dataset.daily === "1";
+      save.dive.daily = dv.daily; store();
+      sfx("click");
+      diveNew();
+      renderDiveStart();
+      renderDive();
+    });
     $("#dv-go").addEventListener("click", () => {
       $("#dv-start").classList.remove("on");
-      dv.playing = true;
       sfx("click");
-      $("#dv-say").textContent = "I've dived in dungeons like this before, so I start with a guess for each floor. Then I fix it with what happens here.";
+      dv.phase = "you";
+      diveSay(DV_RIVALS[dv.rival].hello);
       diveMessage("Dive 1. Dig, or climb out?", "");
       renderDive();
+      dvAct(diveStageSvg(), DV_RIVALS[dv.rival].key, "wait");
       $("#dv-dig").focus();
     });
     function diveMessage(text, kind) { const m = $("#dv-msg"); m.textContent = text; m.className = "msg " + kind; }
-
-    // Harty plays the same dive by his rule: dig if, on average, digging from this floor has ended with more
-    // than his bag now (his guess from past dungeons, corrected by every dive here).
-    function hartyDive(d) {
-      const h = dv.h, chose = [];
-      let f = 0;
-      while (f < DV_FLOORS) {
-        if (h.sum[f] / h.n[f] <= DV_BAG[f]) break;
-        chose.push(f);
-        if (dv.u[d][f + 1] < dv.c[f + 1]) { f = -1; break; }   // cave-in
-        f += 1;
-      }
-      const banked = f < 0 ? 0 : DV_BAG[f];
-      chose.forEach((g) => { h.sum[g] += banked; h.n[g] += 1; });   // Monte Carlo: average what happened
-      h.bank += banked;
-      h.log.push(f < 0 ? -1 : f);
-      return { banked, caved: f < 0, depth: f < 0 ? chose.length : f };
+    function diveSay(text) { $("#dv-say").textContent = text; }
+    function diveDoing(kind) {
+      const d = $("#dv-doing");
+      d.textContent = DV_DOING[kind] || "Ready";
+      d.className = "doing" + (dvExplore(kind) ? " explore" : ["notes", "plan"].includes(kind) ? " exploit" : kind === "rule" ? " rule" : "");
     }
+    const diveStageSvg = () => $("#dv-stage svg");
+    const diveTokenSvg = () => $("#dv-token svg");
+    const logHtml = (list) => list.map((x) => `<span class="${x < 0 ? "lost" : ""}">${x < 0 ? "lost" : "+" + x}</span>`).join("");
 
     function renderDive() {
-      $("#dv-chip").innerHTML = `Dive <b>${Math.min(dv.d + 1, DV_DIVES)}</b> of ${DV_DIVES}`;
+      const rival = DV_RIVALS[dv.rival];
+      $("#dv-chip").innerHTML = `Rival: <b>${rival.name}</b> · Dive <b>${Math.min(dv.d + 1, DV_DIVES)}</b> of ${DV_DIVES}${dv.daily ? " · <b>Today's dive</b>" : ""}`;
+      $("#dv-rival-name").textContent = rival.name;
+      const stage = $("#dv-stage");
+      if (stage.dataset.key !== rival.key) {
+        stage.innerHTML = hartyActor(rival.key); stage.dataset.key = rival.key;
+        $("#dv-token").innerHTML = hartyActor(rival.key) + `<span class="tag" id="dv-token-bag"></span>`;
+      }
+      // While his dive is being shown, his bank, log and meter are still as they were before it.
+      const playing = dv.phase === "harty" && dv.rec;
+      const shown = playing ? dv.h.dives.slice(0, -1) : dv.h.dives;
+      if (rival.key === "prof") { const danger = playing ? dv.rec.notes.danger : dv.brain.notes().danger; dvNeedle(diveStageSvg(), danger); dvNeedle(diveTokenSvg(), danger); }
       $("#dv-bank").textContent = dv.bank;
-      $("#dv-harty").textContent = dv.h.bank;
-      $("#dv-left").textContent = DV_DIVES - dv.d - (dv.between ? 1 : 0);
-      $("#dv-bag").textContent = dv.between ? 0 : DV_BAG[dv.f];
-      $("#dv-log").innerHTML = dv.log.map((x) => `<span class="${x < 0 ? "lost" : ""}">${x < 0 ? "lost" : "+" + x}</span>`).join("");
-      $("#dv-shaft").innerHTML = DV_LOOT.map((loot, f) => {
+      $("#dv-harty").textContent = shown.reduce((a, r) => a + r.banked, 0);
+      $("#dv-left").textContent = DV_DIVES - dv.d - (dv.phase === "you" || dv.phase === "idle" ? 0 : 1);
+      $("#dv-bag").textContent = dv.phase === "you" ? DV_BAG[dv.f] : 0;
+      $("#dv-log").innerHTML = logHtml(dv.log);
+      $("#dv-hlog").innerHTML = logHtml(shown.map((x) => (x.caved ? -1 : x.banked)));
+      const his = (dv.phase === "harty" || dv.phase === "between" || dv.phase === "over") && Boolean(dv.rec);
+      $("#dv-shaft").classList.toggle("his-turn", his);
+      $("#dv-turn").textContent = his ? `${rival.name}'s dive` : "Your dive";
+      const at = dv.phase === "you" ? dv.f : his ? dv.hf : -1;
+      $("#dv-rows").innerHTML = DV_LOOT.map((loot, f) => {
         const tries = dv.reached[f] + dv.caved[f];
         const notes = f === 0 ? "The camp: safe"
           : tries ? `<span class="meter"><i style="width:${pct(dv.reached[f] / tries)};background:${valueColor(dv.reached[f] / tries)}"></i></span>made it ${dv.reached[f]} of ${tries}`
           : "Never dug here";
-        return `<div class="floor${f === 0 ? " surface" : ""}${f === dv.f && !dv.between ? " here" : ""}" data-floor="${f}">
+        return `<div class="floor${f === 0 ? " surface" : ""}${f === at ? " here" : ""}" data-floor="${f}">
           <span class="fl">${f === 0 ? "Camp" : "Floor " + f}</span>
           <span class="loot">${f ? `+${loot}${svgUse("coin")}` : ""}</span>
           <span class="notes">${notes}</span>
           <span class="you">YOU</span>
         </div>`;
       }).join("");
-      const canAct = dv.playing && !dv.between && !dv.over;
-      $("#dv-dig").hidden = $("#dv-out").hidden = !canAct && dv.between;
-      $("#dv-dig").disabled = !canAct || dv.f >= DV_FLOORS;
-      $("#dv-out").disabled = !canAct;
-      $("#dv-dig").textContent = dv.f >= DV_FLOORS ? "The bottom!" : `Dig to floor ${dv.f + 1} (+${DV_LOOT[dv.f + 1]})`;
+      const you = dv.phase === "you";
+      $("#dv-dig").hidden = $("#dv-out").hidden = !(you || dv.phase === "idle");
+      $("#dv-dig").disabled = !you || dv.f >= DV_FLOORS;
+      $("#dv-out").disabled = !you;
+      $("#dv-dig").textContent = dv.f >= DV_FLOORS && you ? "The bottom!" : `Dig to floor ${Math.min(dv.f + 1, DV_FLOORS)} (+${DV_LOOT[Math.min(dv.f + 1, DV_FLOORS)]})`;
       $("#dv-out").textContent = `Climb out: bank ${DV_BAG[dv.f]}`;
-      $("#dv-next").hidden = !dv.between;
+      const next = $("#dv-next");
+      next.hidden = !(dv.phase === "harty" || dv.phase === "between");
+      next.textContent = dv.phase === "harty" ? "Skip Harty's dive ▶▶" : "Next dive";
+      next.classList.toggle("go", dv.phase === "between");
+      if (!his) $("#dv-token").classList.add("gone");
+    }
+    // Put Harty's token on a floor of the shaft (the row's position, worked out from the page).
+    function dvPlaceToken(f, jump) {
+      const token = $("#dv-token"), row = $(`#dv-rows .floor[data-floor="${f}"]`);
+      if (!row) return;
+      if (jump) { token.style.transition = "none"; void token.offsetWidth; }
+      token.style.top = `${row.offsetTop + (row.offsetHeight - token.offsetHeight) / 2}px`;
+      if (jump) { void token.offsetWidth; token.style.transition = ""; }
+      $("#dv-token-bag").textContent = `bag ${DV_BAG[f]}`;
     }
 
+    // ----- Your dive -----
     function diveDig() {
-      if (!dv.playing || dv.between || dv.f >= DV_FLOORS) return;
-      const next = dv.f + 1;
+      if (dv.phase !== "you" || dv.f >= DV_FLOORS) return;
+      const f = dv.f, next = f + 1;
+      dv.adv += diveDigWorth(dv.c, dv.V, f) - dv.V[f];
+      dv.costs.push({ d: dv.d, f, dig: true, cost: dv.V[f] - diveDigWorth(dv.c, dv.V, f) });
       if (dv.u[dv.d][next] < dv.c[next]) {
         dv.caved[next] += 1;
         sfx("cave");
-        diveMessage(`Cave-in on floor ${next}! You lost your bag of ${DV_BAG[dv.f]}.`, "bad");
+        diveMessage(`Cave-in on floor ${next}! You lost your bag of ${DV_BAG[f]}.`, "bad");
         dv.log.push(-1);
-        diveFinish();
-        const row = $(`.floor[data-floor="${next}"]`);
-        row?.classList.add("caved");
+        dv.f = next;
+        diveYourEnd(next);
         return;
       }
       dv.f = next;
@@ -2200,136 +2780,514 @@
       renderDive();
     }
     function diveOut() {
-      if (!dv.playing || dv.between) return;
-      dv.bank += DV_BAG[dv.f];
-      dv.log.push(DV_BAG[dv.f]);
+      if (dv.phase !== "you") return;
+      const f = dv.f;
+      dv.adv += DV_BAG[f] - dv.V[f];
+      dv.costs.push({ d: dv.d, f, dig: false, cost: dv.V[f] - DV_BAG[f] });
+      dv.bank += DV_BAG[f];
+      dv.log.push(DV_BAG[f]);
       sfx("bank");
-      diveMessage(`You climbed out from floor ${dv.f} and banked ${DV_BAG[dv.f]}.`, "good");
-      diveFinish();
+      diveMessage(f ? `You climbed out from floor ${f} and banked ${DV_BAG[f]}.` : "You stayed at the camp: nothing banked this dive.", "good");
+      diveYourEnd(-1);
     }
-    function diveFinish() {
-      const h = hartyDive(dv.d);
-      $("#dv-say").textContent = h.caved ? `Oof, a cave-in on my dive. I lost my bag.` : h.banked ? `I climbed out from floor ${h.depth} and banked ${h.banked}.` : "I stayed at the camp this time.";
-      dv.between = true;
-      if (dv.d + 1 >= DV_DIVES) {
-        dv.over = true; dv.playing = false;
-        renderDive();
-        setTimeout(diveEnd, 1100);
-        return;
-      }
+    // Your dive is over: now Harty dives the same dive (same luck), and you watch.
+    function diveYourEnd(cavedFloor) {
+      dv.rec = hartyDive(dv.d);
+      dv.phase = "harty";
+      dv.hf = 0;
       renderDive();
+      if (cavedFloor > 0) $(`#dv-rows .floor[data-floor="${cavedFloor}"]`)?.classList.add("caved");
+      diveShowHarty(dv.rec, cavedFloor > 0 ? 900 : 500);
+    }
+
+    // ----- Harty's dive: worked out at once (same luck), then shown floor by floor -----
+    function hartyDive(d) {
+      const brain = dv.brain, notes = brain.notes(), steps = [], chose = [];
+      let f = 0, caved = false, adv = 0;
+      for (;;) {
+        const s = { f, ...brain.decide(f, d) };
+        steps.push(s);
+        adv += (s.dig ? diveDigWorth(dv.c, dv.V, f) : DV_BAG[f]) - dv.V[f];
+        if (!s.dig) break;
+        chose.push(f);
+        const held = !(dv.u[d][f + 1] < dv.c[f + 1]);
+        brain.see(f + 1, held, d);
+        if (!held) { caved = true; break; }
+        f += 1;
+      }
+      const banked = caved ? 0 : DV_BAG[f];
+      brain.done(chose, banked, caved);
+      const rec = { d, steps, notes, chose, caved, banked, stop: caved ? f + 1 : f, after: brain.notes() };
+      dv.h.bank += banked; dv.h.adv += adv; dv.h.dives.push(rec);
+      return rec;
+    }
+    // What Harty says at one floor, in plain words (first person; the RL words wait for the results).
+    function diveReason(rival, s, d) {
+      const bag = DV_BAG[s.f];
+      if (s.kind === "bottom") return "The bottom! Nowhere left to dig. Up we go.";
+      if (rival.key === "timid") {
+        if (!s.dig) return s.limit === 2 && s.f === 2 ? "Floor 2. Deep enough! Ever since that cave-in, floor 2 is my limit. UP!" : `Floor ${s.f}, bag of ${bag}. That's my limit. I'm OUT!`;
+        if (s.f === 0) return s.limit === 2 ? "Floor 2 and out. Ever since that cave-in. No arguments." : "My rule: out at floor 3. Not one floor deeper. Here goes… *gulp*";
+        return `Floor ${s.f}, bag of ${bag}. My rule says out at floor ${s.limit}, so… one more. *gulp*`;
+      }
+      if (rival.key === "daredevil") {
+        if (!s.dig) return `Floor 6! Bag of ${bag}! Now THAT's a dive. Out we go, to show off.`;
+        if (s.f === 0) return "Floor 6 or bust! Out of my way, rocks!";
+        return `Floor ${s.f}? Bag of ${bag}? Pfft. I never stop before floor 6. DIG!`;
+      }
+      if (rival.key === "miner") {
+        const said = `My notes say digging on from ${floorName(s.f)} banked ${f1(s.avg)} on average`;
+        if (s.kind === "check") return `${said}: less than my bag of ${bag}, so I'd climb out. But dive ${d + 1} is a check dive: one floor deeper, to see.`;
+        return `${said}; my bag is ${bag}, so I ${s.dig ? "dig" : "climb out"}.`;
+      }
+      const meter = `My meter says this mine is ${times(s.danger)} as dangerous as usual, so floor ${s.f + 1} caves in about ${pct(s.chance)} of the time.`;
+      return `${meter} Digging on is worth ${pct(1 - s.chance)} × ${f1(s.next)} = ${f1(s.worth)}, ${s.dig ? "more" : "less"} than my bag of ${bag}. ${s.dig ? "I dig." : "I climb out."}`;
+    }
+    // A shorter line for climbing out (said with a gloat), so the bubble stays small; the replay has the full sums.
+    function diveOutLine(rival, s, d) {
+      if (s.kind === "bottom" || rival.key === "timid" || rival.key === "daredevil") return diveReason(rival, s, d);
+      if (rival.key === "miner") return `My notes say digging on from ${floorName(s.f)} banked ${f1(s.avg)}; my bag is ${DV_BAG[s.f]}. I climb out.`;
+      return `Digging on is worth ${f1(s.worth)} to me, less than my bag of ${DV_BAG[s.f]}. Out!`;
+    }
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    function diveShowHarty(rec, delay) {
+      const rival = DV_RIVALS[dv.rival], key = rival.key;
+      const token = $("#dv-token");
+      token.classList.remove("gone", "buried");
+      dvPlaceToken(0, true);
+      dvAct(diveTokenSvg(), key, "wait");
+      let t = delay;
+      rec.steps.forEach((s, i) => {
+        const last = i === rec.steps.length - 1;
+        dvLater(t, () => {
+          dv.hf = s.f;
+          renderDive();
+          dvPlaceToken(s.f, false);
+          diveSay(diveReason(rival, s, rec.d));
+          diveDoing(s.kind);
+          if (s.dig) {
+            const kind = s.kind === "check" ? "check" : "dig";
+            dvAct(diveStageSvg(), key, kind); dvAct(diveTokenSvg(), key, "dig");
+            sfx(key === "daredevil" ? "dvDrill" : "dvDig");
+          }
+        });
+        if (!s.dig) return;
+        // Into the next floor: it holds, or (on his last dig) it caves in.
+        t += last && rec.caved ? 900 : last ? 900 : 1000;
+        if (last && rec.caved) {
+          dvLater(t - 300, () => dvPlaceToken(s.f + 1, false));
+          dvLater(t, () => diveHartyFinish(rec, false));
+        }
+      });
+      // He stopped: the stop decision is already on screen; climb out after a moment to read it.
+      if (!rec.caved) dvLater(t + 1300, () => diveHartyFinish(rec, false));
+    }
+    // The end of his dive (also used to skip straight to it).
+    function diveHartyFinish(rec, skipped) {
+      dvStopTimers();
+      const rival = DV_RIVALS[dv.rival], key = rival.key, last = rec.steps[rec.steps.length - 1];
+      dv.hf = rec.caved ? rec.stop : 0;
+      dv.phase = dv.d + 1 >= DV_DIVES ? "over" : "between";
+      renderDive();
+      const token = $("#dv-token");
+      token.classList.remove("gone");
+      if (rec.caved) {
+        dvPlaceToken(rec.stop, true);
+        $("#dv-token-bag").textContent = "lost!";
+        token.classList.add("buried");
+        $(`#dv-rows .floor[data-floor="${rec.stop}"]`)?.classList.add("caved");
+        dvAct(diveStageSvg(), key, "panic"); dvAct(diveTokenSvg(), key, "panic");
+        diveDoing("caved");
+        const scared = key === "timid" && rec.notes.limit === 3 && rec.after.limit === 2;
+        diveSay(`Cave-in on floor ${rec.stop}! ${scared ? "That's it. Floor 2 from now on. FLOOR 2!" : pick(rival.lost)}`);
+        sfx("dvPanic");
+      } else {
+        dvPlaceToken(0, skipped);
+        $("#dv-token-bag").textContent = rec.banked ? `+${rec.banked}` : "+0";
+        dvAct(diveTokenSvg(), key, "climb");
+        dvAct(diveStageSvg(), key, "bank", rec.banked ? dvBadge(`+${rec.banked}`) : "");
+        diveDoing("banked");
+        diveSay(`${diveOutLine(rival, last, rec.d)} ${rec.banked ? pick(rival.banked) : ""}`.trim());
+        sfx(rec.banked ? "dvGloat" : "dvClimb");
+      }
+      if (key === "prof") { dvNeedle(diveStageSvg(), rec.after.danger); dvNeedle(diveTokenSvg(), rec.after.danger); }
+      if (dv.phase === "over") { dvLater(1800, diveEnd); return; }
       $("#dv-next").focus();
     }
-    function diveNext() {
-      if (!dv.between || dv.over) return;
-      dv.d += 1; dv.f = 0; dv.between = false;
+    function diveSkipOrNext() {
+      if (dv.phase === "harty" && dv.rec) { sfx("click"); diveHartyFinish(dv.rec, true); return; }
+      if (dv.phase !== "between") return;
+      dv.d += 1; dv.f = 0; dv.phase = "you";
       sfx("click");
+      $("#dv-token").classList.add("gone");
+      dvAct(diveStageSvg(), DV_RIVALS[dv.rival].key, "wait");
+      diveDoing("wait");
+      diveSay(DV_RIVALS[dv.rival].wait);
       diveMessage(`Dive ${dv.d + 1}. Dig, or climb out?`, "");
       renderDive();
       $("#dv-dig").focus();
     }
     $("#dv-dig").addEventListener("click", diveDig);
     $("#dv-out").addEventListener("click", diveOut);
-    $("#dv-next").addEventListener("click", diveNext);
+    $("#dv-next").addEventListener("click", diveSkipOrNext);
     document.addEventListener("keydown", (event) => {
-      if (current !== "dive" || $("#dv-start").classList.contains("on") || dv.over) return;
+      if (current !== "dive") return;
+      if ($("#dv-replay").classList.contains("on")) {
+        if (event.key === "ArrowRight") { dvReplayPlay(false); dvReplayGo(dvrp.k + 1); }
+        else if (event.key === "ArrowLeft") { dvReplayPlay(false); dvReplayGo(dvrp.k - 1); }
+        else if (event.key === "Escape") dvCloseReplay();
+        return;
+      }
+      if ($("#dv-start").classList.contains("on") || $("#dv-end").classList.contains("on")) return;
       if (event.code === "ArrowDown") { event.preventDefault(); diveDig(); }
       if (event.code === "ArrowUp") { event.preventDefault(); diveOut(); }
-      if (event.code === "Enter" && dv.between) { event.preventDefault(); diveNext(); }
+      if (event.code === "Enter" && (dv.phase === "harty" || dv.phase === "between")) { event.preventDefault(); diveSkipOrNext(); }
     });
 
+    // ----- Results -----
+    function dvRankBadge(ratio) {
+      const [letter, , color] = rankOf(ratio);
+      return `<span class="rank" style="background:${color}" title="Rank ${letter}">${letter}</span>`;
+    }
+    // What happened, in plain words, pointing at moments of this run; the RL words come after.
+    function diveLessons(rival, youWorth, best) {
+      const out = [], stops = dv.log.map((x, d) => ({ x, d }));
+      const lost = stops.filter((s) => s.x < 0).length;
+      const mineWord = dv.danger / DV_PAST.danger < 0.75 ? "a solid one" : dv.danger / DV_PAST.danger > 1.35 ? "a crumbly one" : "a usual one";
+      out.push(`This mine was ${mineWord} (${times(dv.danger / DV_PAST.danger)} as dangerous as usual). The best plan: dig to <b>floor ${dv.bestStop}</b>, then climb out, every dive.`);
+      const worst = dv.costs.slice().sort((a, b) => b.cost - a.cost)[0];
+      if (worst && worst.cost > 0.15) {
+        const what = worst.dig ? `digging on from ${floorName(worst.f)}` : `climbing out at ${floorName(worst.f)}`;
+        out.push(`Your choices were worth <b>${f1(youWorth)}</b> on average, the best plan's ${f1(best)}. Your costliest choice: ${what} in dive ${worst.d + 1} (it cost ${f1(worst.cost)} on average${worst.dig ? ", however it turned out" : ""}).`);
+      } else out.push(`Your choices were worth <b>${f1(youWorth)}</b> on average: as good as the best plan's ${f1(best)}. Whatever the rocks did, you chose well.`);
+      if (lost) out.push(`You lost ${plural(lost, "bag")} to cave-ins. Loot in your bag isn't yours until you climb out.`);
+      const h = dv.h.dives, hl = h.filter((x) => x.caved).length;
+      if (rival.key === "timid") {
+        const scared = dv.brain.notes().scared;
+        out.push(scared >= 0 ? `Timid Harty got scared in dive ${scared + 1} and stopped at floor 2 after that. Playing too safe leaves loot down there.` : `Timid Harty climbed out at floor 3 every time${dv.bestStop > 3 ? `, while the best plan dug to floor ${dv.bestStop}` : ""}.`);
+      } else if (rival.key === "daredevil") out.push(`Daredevil Harty lost ${hl} of ${DV_DIVES} bags digging to floor 6${dv.bestStop >= 6 ? ", but in this mine floor 6 was a good bet" : ` (the best plan stops at floor ${dv.bestStop})`}.`);
+      else if (rival.key === "miner") {
+        const n = dv.brain.notes(), at = n.avg.findIndex((a, f) => f === DV_FLOORS || a <= DV_BAG[f]);
+        out.push(`Miner Harty's notes now say: climb out at ${floorName(at)} (the best plan: floor ${dv.bestStop}). 8 dives are few to learn from whole dives; his check dives taught him about floors his notes would never try.`);
+      }
+      else out.push(`Professor Harty's meter ended at ${times(dv.brain.notes().danger)}; the real danger was ${times(dv.danger / DV_PAST.danger)}. Every floor he dug into, held or not, taught him about all the floors.`);
+      return out.slice(0, 4);
+    }
     function diveEnd() {
-      const won = dv.bank > dv.h.bank, draw = dv.bank === dv.h.bank;
-      save.dive.runs += 1; if (won) save.dive.wins += 1; store();
+      dvStopTimers();
+      const rival = DV_RIVALS[dv.rival];
+      const you = dv.bank, harty = dv.h.bank;
+      const won = you > harty, draw = you === harty;
+      const best = DV_DIVES * dv.V[0];
+      const youWorth = best + dv.adv, hartyWorth = best + dv.h.adv;
+      const ratio = best ? Math.max(0, Math.min(1, youWorth / best)) : 1, hRatio = best ? Math.max(0, Math.min(1, hartyWorth / best)) : 1;
+      // The best plan with this run's luck.
+      const planBank = dv.u.reduce((sum, u) => sum + (DV_LOOT.some((_, f) => f >= 1 && f <= dv.bestStop && u[f] < dv.c[f]) ? 0 : DV_BAG[dv.bestStop]), 0);
+      save.dive.runs += 1;
+      if (won) {
+        save.dive.wins += 1;
+        if (dv.rival === save.dive.beaten) save.dive.beaten = Math.min(DV_RIVALS.length, save.dive.beaten + 1);
+      }
+      const oldBest = save.dive.best[dv.rival];
+      const newBest = oldBest === undefined || rankOf(ratio)[1] > rankOf(oldBest)[1];
+      if (oldBest === undefined || ratio > oldBest) save.dive.best[dv.rival] = ratio;
+      if (dv.daily) {
+        if (save.dive.today.date !== todayKey()) save.dive.today = { date: todayKey(), coins: 0 };
+        save.dive.today.coins = Math.max(save.dive.today.coins, you);
+      }
+      store();
       sfx(won ? "win" : draw ? "click" : "lose");
-      const perDive = dv.V[0];
-      const yourStops = dv.log.filter((x) => x >= 0).length;
-      const hartyWorth = (f) => (f < DV_FLOORS ? Math.max(DV_BAG[f], dv.h.sum[f] / dv.h.n[f]) : DV_BAG[f]);
+      const next = won && dv.rival + 1 < DV_RIVALS.length;
+      const title = won ? `You out-dived ${rival.name}!` : draw ? "A draw!" : `${rival.name} wins this mine`;
       const top = Math.max(...dv.V, 1);
+      const notes = dv.brain.notes();
+      const hisCol = rival.key === "miner" ? "His notes: dig on" : rival.key === "prof" ? "His guess" : "His rule";
+      const hisCell = (f) => {
+        if (rival.key === "miner") return f < DV_FLOORS ? `${f1(notes.avg[f])}${notes.avg[f] > DV_BAG[f] ? " → dig" : " → out"}` : "—";
+        if (rival.key === "prof") return pct(notes.c[f]);
+        if (rival.key === "timid") return f === 3 ? (notes.limit === 3 ? "climbs out here" : "climbed out here at first") : f === 2 && notes.limit === 2 ? "climbs out here (scared)" : "";
+        return f === 6 ? "climbs out here, always" : "";
+      };
       const rows = DV_LOOT.map((_, f) => f === 0 ? "" : `
         <tr>
           <td class="name">Floor ${f}${f === dv.bestStop ? '<span class="best-tag">CLIMB OUT HERE</span>' : ""}</td>
           <td><div class="rate"><div class="meter"><i style="width:${pct(dv.c[f])};background:${valueColor(1 - dv.c[f] * 1.6)}"></i></div>${pct(dv.c[f])}</div></td>
           <td>${DV_BAG[f]}</td>
-          <td><div class="worth"><div class="meter"><i style="width:${pct(dv.V[f] / top)}"></i></div>${dv.V[f].toFixed(1)}</div></td>
-          <td><div class="worth"><div class="meter"><i style="width:${pct(Math.min(1, hartyWorth(f) / top))};background:#8f7cc4"></i></div>${hartyWorth(f).toFixed(1)}</div></td>
+          <td><div class="worth"><div class="meter"><i style="width:${pct(dv.V[f] / top)}"></i></div>${f1(dv.V[f])}</div></td>
+          <td>${dv.reached[f] + dv.caved[f] ? `${dv.reached[f]} of ${dv.reached[f] + dv.caved[f]}` : "—"}</td>
+          <td>${hisCell(f)}</td>
         </tr>`).join("");
       $("#dv-end-card").innerHTML = `
-        <div class="harty">${hartySvg()}<div style="flex:1">
-          <h2>${won ? "You out-dived Harty!" : draw ? "A draw!" : "Harty wins this dungeon"}</h2>
-          <div class="bubble">I started with a guess from other dungeons, then corrected it by averaging how my dives here ended. No map, no formula: just what happened. RL calls learning from whole tries <b>Monte Carlo</b>.</div>
-        </div></div>
-        <div class="score-row">
-          <div class="score${won ? " win" : ""}"><div class="label">You banked</div><div class="big">${svgUse("coin")}${dv.bank}</div></div>
-          <div class="score${!won && !draw ? " win" : ""}"><div class="label">Harty banked</div><div class="big">${svgUse("coin")}${dv.h.bank}</div></div>
-          <div class="score"><div class="label">Best plan, on average</div><div class="big">${svgUse("coin")}${(perDive * DV_DIVES).toFixed(0)}</div></div>
+        <div class="harty">
+          ${hartyActor(rival.key, "end-actor")}
+          <div style="flex:1">
+            <h2>${title}</h2>
+            <div class="bubble">${won ? "You out-dived me! " : ""}My rule: ${rival.me}</div>
+          </div>
         </div>
+        <div class="score-row">
+          <div class="score${won ? " win" : ""}"><div class="label">You banked${newBest ? ' · <b class="new-best">New best rank!</b>' : ""}</div><div class="big">${svgUse("coin")}${you}${dvRankBadge(ratio)}</div></div>
+          <div class="score${!won && !draw ? " win" : ""}"><div class="label">${rival.name} banked</div><div class="big">${svgUse("coin")}${harty}${dvRankBadge(hRatio)}</div></div>
+          <div class="score"><div class="label">The best plan, with this luck</div><div class="big">${svgUse("coin")}${planBank}</div></div>
+        </div>
+        <p class="note rank-note">Rank judges your <b>choices</b>, not your luck: what they were worth on average with the real chances (you: ${f1(youWorth)}), as a share of the best plan's (${f1(best)}). <b>S</b> 95%+ · <b>A</b> 85%+ · <b>B</b> 75%+ · <b>C</b> 60%+ · <b>D</b> below. ${rival.name}'s usual: ${rival.usual}.${dv.daily ? ` Today's dive: everyone gets this mine and luck today${save.dive.today.date === todayKey() ? `; your best today is ${save.dive.today.coins}` : ""}.` : ""}</p>
         <table class="results">
-          <thead><tr><th>Floor</th><th>Cave-in chance (secret until now)</th><th>Bag there</th><th>Worth of being here</th><th>Harty's guess</th></tr></thead>
+          <thead><tr><th>Floor</th><th>Cave-in chance (was secret)</th><th>Bag</th><th>Worth of being here</th><th>You made it</th><th>${hisCol}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
         <div class="two-col">
-          <div><div class="label">What happened</div><ul class="lessons">
-            <li>The best plan here: dig to <b>floor ${dv.bestStop}</b>, then climb out. You banked ${yourStops} of ${DV_DIVES} dives.</li>
-            <li>Loot only counted once you climbed out. RL calls this a <b>delayed reward</b>: the score arrives at the end, not at each step.</li>
-            <li>Loot further down was worth less than loot in your bag, because you might not get there. Each floor down, future loot is multiplied by your chance of surviving: that's <b>discounting</b>.</li>
-          </ul></div>
+          <div><div class="label">What happened</div><ul class="lessons">${diveLessons(rival, youWorth, best).map((l) => `<li>${l}</li>`).join("")}</ul></div>
           <div class="words">
-            <h3>The RL words</h3>
-            <p><b>State:</b> where you are (which floor, what's in the bag).</p>
-            <p><b>Value of a state:</b> the loot you can expect from there on, if you play well ("Worth of being here").</p>
-            <p><b>Return:</b> what you finally bank from a dive.</p>
+            <h3>The RL words for what you just did</h3>
+            <p><b>Delayed reward:</b> loot only counted once you climbed out. <b>Return:</b> what a whole dive banked.</p>
+            <p><b>Discounting:</b> loot further down is worth less now, because you might not get there.</p>
+            <p><b>Value of a state:</b> what a floor is worth if you play well from there (the "Worth" column).</p>
+            <p><b>${rival.name}'s rule</b> is ${rival.rl}.</p>
           </div>
         </div>
         <div class="row">
-          <button class="btn go big" type="button" id="dv-again">New dungeon</button>
+          ${next ? `<button class="btn go big" type="button" id="dv-next-rival">Next rival: ${DV_RIVALS[dv.rival + 1].name}</button>
+                    <button class="btn" type="button" id="dv-again">Dive again</button>`
+                 : `<button class="btn go big" type="button" id="dv-again">Dive again</button>`}
+          <button class="btn" type="button" id="dv-watch">Watch how he dived</button>
           <button class="btn" type="button" data-go="hub">Guild</button>
         </div>`;
       $("#dv-end").classList.add("on");
+      const endSvg = $("#dv-end-card .actor-svg");
+      if (rival.key === "prof") dvNeedle(endSvg, notes.danger);
+      dvAct(endSvg, rival.key, won ? "panic" : draw ? "wait" : "bank");
+      $("#dv-watch").addEventListener("click", () => { sfx("click"); diveReplay(); });
       $("#dv-again").addEventListener("click", () => { sfx("click"); diveOpen(); });
-      $("#dv-again").focus();
+      $("#dv-next-rival")?.addEventListener("click", () => { dv.rival += 1; sfx("click"); diveOpen(); });
+      ($("#dv-next-rival") || $("#dv-again")).focus();
     }
 
+    // ----- Replay: watch how he dived, dive by dive (his notes as they were before each dive, the real chances) -----
+    const dvrp = { k: 0, timer: null, anim: [] };
+    function diveReplay() {
+      const rival = DV_RIVALS[dv.rival];
+      $("#dv-end").classList.remove("on");
+      $("#dv-replay").classList.add("on");
+      $("#dv-rp-title").textContent = `How ${rival.name} dived`;
+      $("#dv-rp-line").innerHTML = dv.h.dives.map((r, k) => `
+        <button type="button" data-k="${k}" class="${r.caved ? "lost" : ""}${r.steps.some((s) => s.kind === "check") ? " check" : ""}" aria-label="Dive ${k + 1}: ${r.caved ? `cave-in on floor ${r.stop}` : `banked ${r.banked}`}">${r.caved ? `✕ ${r.stop}` : `${svgUse("coin")}${r.banked}`}</button>`).join("");
+      const his = rival.key === "miner" ? "his notes: digging on from here banked (on average)" : rival.key === "prof" ? "his guess of the cave-in chance" : "his rule";
+      $("#dv-rp-key").innerHTML = `<span><b style="background:#7a6250"></b>real cave-in chance (secret during the game)</span>`
+        + (rival.key === "prof" ? `<span><b style="background:#c9b8f5"></b>his guess</span>` : `<span>right column: ${his}</span>`)
+        + (rival.key === "miner" ? `<span><b style="background:#fdeec4"></b>a check dive (exploring)</span>` : "");
+      dvrp.k = 0;
+      renderDiveReplay();
+      $("#dv-rp-next").focus();
+    }
+    function dvCloseReplay() {
+      dvReplayPlay(false);
+      $("#dv-replay").classList.remove("on");
+      $("#dv-end").classList.add("on");
+      $("#dv-watch")?.focus();
+    }
+    // Why the dive went as it did, in teaching words (the RL words are fine here: the run is over).
+    function diveReplayExplain(rival, rec) {
+      const stop = rec.steps[rec.steps.length - 1], realDig = (f) => diveDigWorth(dv.c, dv.V, f);
+      const best = `The best plan in this mine: floor ${dv.bestStop}.`;
+      if (rival.key === "timid") {
+        const scared = rec.notes.limit === 3 && rec.after.limit === 2;
+        return `His rule: out at floor ${rec.notes.limit}${rec.notes.limit === 2 ? " (since a cave-in scared him)" : ""}. ${best}${rec.notes.limit < dv.bestStop ? " Too careful: he leaves loot down there. He counts loot below for far too little: too much <b>discounting</b>." : ""}${scared ? " This cave-in scared him: from now on, floor 2." : ""}`;
+      }
+      if (rival.key === "daredevil") return `His rule: floor 6, whatever happens. ${best} ${rec.caved ? `Floor ${rec.stop} caved in (its real chance: ${pct(dv.c[rec.stop])}), and his whole bag went with it.` : "This time the rocks held."} He counts loot down there as if it were already his: no <b>discounting</b> for the risk.`;
+      if (rival.key === "miner") {
+        const check = rec.steps.find((s) => s.kind === "check");
+        if (check) return `A check dive: on ${floorName(check.f)} his notes said climb out (${f1(check.avg)} is less than his bag of ${check.bag}), but he dug one floor deeper to learn about it. That's <b>exploring</b>. ${rec.caved ? "It caved in, so his notes for the floors he dug from get a 0." : `It held: his notes for every floor he dug from now count ${rec.banked}.`}`;
+        const s = rec.caved ? rec.steps[rec.steps.length - 1] : stop;
+        if (rec.caved) return `On ${floorName(s.f)} his notes said digging on had banked ${f1(s.avg)} on average, more than his bag of ${s.bag}, so he dug; floor ${rec.stop} caved in (real chance ${pct(dv.c[rec.stop])}). Every floor he dug from adds a 0 to its average. That's <b>Monte Carlo</b>: learn from how whole dives end.`;
+        if (s.kind === "bottom") return "He dug to the bottom: his notes said every floor was worth digging on from. Every floor he dug from adds what he banked to its average.";
+        return `On ${floorName(s.f)} his notes said digging on had banked ${f1(s.avg)} on average (his guess plus ${plural(s.dives, "dive")}); his bag was ${s.bag}, so he climbed out. With the real chances, digging on was worth ${f1(realDig(s.f))}. ${best}`;
+      }
+      const s = rec.caved ? rec.steps[rec.steps.length - 1] : stop;
+      if (s.kind === "bottom") return `His meter read ${times(s.danger)}: safe enough to dig to the bottom.`;
+      return `His meter read ${times(s.danger)} (really ${times(dv.danger / DV_PAST.danger)}). On ${floorName(s.f)} he guessed floor ${s.f + 1} caves in ${pct(s.chance)} of the time (really ${pct(dv.c[s.f + 1])}), so digging on was worth ${f1(s.worth)} to him against a bag of ${s.bag} (really ${f1(realDig(s.f))}). ${rec.caved ? `It caved in: his meter goes up.` : best} He learns a <b>model</b> of the mine and plans with it: <b>model-based</b>.`;
+    }
+    function renderDiveReplay() {
+      const rival = DV_RIVALS[dv.rival], rec = dv.h.dives[dvrp.k], notes = rec.notes;
+      const before = dv.h.dives.slice(0, dvrp.k).reduce((a, r) => a + r.banked, 0);
+      $("#dv-rp-step").innerHTML = `Dive <b>${dvrp.k + 1}</b> of ${DV_DIVES} · banked before it: <b>${before}</b>`;
+      const hisCell = (f) => {
+        if (rival.key === "miner") return f < DV_FLOORS ? `dig on → <b>${f1(notes.avg[f])}</b> <span style="opacity:.75">vs bag ${DV_BAG[f]}</span>` : "the bottom";
+        if (rival.key === "prof") return f === 0 ? `meter <b>${times(notes.danger)}</b> <span style="opacity:.75">(really ${times(dv.danger / DV_PAST.danger)})</span>` : `guess <b>${pct(notes.c[f])}</b>`;
+        if (rival.key === "timid") return f === notes.limit ? "<b>his limit</b>" : "";
+        return f === 6 ? "<b>his limit</b>" : "";
+      };
+      const lastDug = rec.caved ? rec.stop - 1 : rec.stop;
+      const rows = DV_LOOT.map((_, f) => {
+        const mark = rec.caved && f === rec.stop ? `<span class="mark cave">✕ caved in</span>`
+          : !rec.caved && f === rec.stop ? `<span class="mark out">↑ out: +${rec.banked}</span>`
+          : f < (rec.caved ? rec.stop : rec.stop) ? `<span class="mark">↓ dug on</span>` : "";
+        const real = f === 0 ? "" : `<div class="bar"><i style="width:${pct(dv.c[f])};background:${valueColor(1 - dv.c[f] * 1.6)}"></i>${rival.key === "prof" ? `<span class="guess" style="left:${pct(Math.min(1, notes.c[f]))}"></span>` : ""}</div>${pct(dv.c[f])}`;
+        const cls = f === 0 ? "camp" : "";
+        const later = f > (rec.caved ? rec.stop : lastDug) ? " later" : "";
+        return `<div class="dv-rp-row ${cls}${later}${f === rec.stop ? (rec.caved ? " cave" : " stop") : ""}" data-f="${f}">
+          <span class="fl">${f === 0 ? "Camp" : "Floor " + f}</span><span class="real">${real}</span><span class="his">${hisCell(f)}</span>${mark}</div>`;
+      }).join("");
+      $("#dv-rp-shaft").innerHTML = `<div class="dv-rp-row head"><span></span><span>Real cave-in chance</span><span>${rival.key === "miner" ? "His notes before this dive" : rival.key === "prof" ? "His guesses before this dive" : "His rule"}</span><span style="text-align:right">This dive</span></div>`
+        + rows + `<div class="dv-rp-token" id="dv-rp-token">${hartyActor(rival.key)}</div>`;
+      const stop = rec.steps[rec.steps.length - 1];
+      const kind = rec.steps.some((s) => s.kind === "check") ? "check" : stop.kind === "stop" || stop.kind === "bottom" ? (rival.key === "timid" || rival.key === "daredevil" ? "rule" : rival.key === "miner" ? "notes" : "plan") : stop.kind;
+      const chip = $("#dv-rp-kind");
+      chip.textContent = kind === "check" ? "Exploring: a check dive" : kind === "rule" ? "Following his rule" : kind === "notes" ? "Following his notes (exploiting)" : "Following his plan (exploiting)";
+      chip.className = "doing" + (kind === "check" ? " explore" : kind === "rule" ? " rule" : " exploit");
+      const decisive = rec.caved ? rec.steps[rec.steps.length - 1] : stop;
+      $("#dv-rp-say").textContent = diveReason(rival, decisive, rec.d);
+      $("#dv-rp-explain").innerHTML = diveReplayExplain(rival, rec);
+      $("#dv-rp-result").innerHTML = rec.caved ? `<span style="color:var(--bad)">Cave-in on floor ${rec.stop}: lost a bag of ${DV_BAG[rec.stop - 1]}</span>` : `<span style="color:var(--good)">Banked ${rec.banked}</span>`;
+      $$("#dv-rp-line button").forEach((b, k) => { b.classList.toggle("on", k === dvrp.k); b.classList.toggle("later", k > dvrp.k); });
+      $("#dv-rp-back").disabled = dvrp.k === 0;
+      $("#dv-rp-next").disabled = dvrp.k === DV_DIVES - 1;
+      // He goes down floor by floor, then climbs out or is buried.
+      const svg = $("#dv-rp-token svg");
+      if (rival.key === "prof") dvNeedle(svg, notes.danger);
+      dvrp.anim.forEach(clearTimeout); dvrp.anim = [];
+      const tokenTo = (f, jump) => {
+        const token = $("#dv-rp-token"), row = $(`#dv-rp-shaft [data-f="${f}"]`);
+        if (!token || !row) return;
+        if (jump) token.style.transition = "none";
+        token.style.top = `${row.offsetTop + (row.offsetHeight - token.offsetHeight) / 2}px`;
+        if (jump) { void token.offsetWidth; token.style.transition = ""; }
+      };
+      tokenTo(0, true);
+      dvAct(svg, rival.key, "dig");
+      const deepest = rec.caved ? rec.stop : rec.stop;
+      for (let f = 1; f <= deepest; f += 1) dvrp.anim.push(setTimeout(() => tokenTo(f), f * 280));
+      dvrp.anim.push(setTimeout(() => {
+        if (rec.caved) dvAct(svg, rival.key, "panic");
+        else { tokenTo(0); dvAct(svg, rival.key, "bank", rec.banked ? dvBadge(`+${rec.banked}`) : ""); }
+      }, deepest * 280 + 350));
+    }
+    function dvReplayGo(k) {
+      dvrp.k = Math.max(0, Math.min(DV_DIVES - 1, k));
+      sfx("step");
+      renderDiveReplay();
+    }
+    function dvReplayPlay(on) {
+      clearInterval(dvrp.timer); dvrp.timer = null;
+      if (on) {
+        if (dvrp.k >= DV_DIVES - 1) dvReplayGo(0);
+        dvrp.timer = setInterval(() => { if (dvrp.k >= DV_DIVES - 1) dvReplayPlay(false); else dvReplayGo(dvrp.k + 1); }, 3200);
+      }
+      $("#dv-rp-play").textContent = dvrp.timer ? "Pause" : "Play";
+    }
+    $("#dv-rp-back").addEventListener("click", () => { dvReplayPlay(false); dvReplayGo(dvrp.k - 1); });
+    $("#dv-rp-next").addEventListener("click", () => { dvReplayPlay(false); dvReplayGo(dvrp.k + 1); });
+    $("#dv-rp-play").addEventListener("click", () => dvReplayPlay(!dvrp.timer));
+    $("#dv-rp-close").addEventListener("click", () => { sfx("click"); dvCloseReplay(); });
+    $("#dv-rp-line").addEventListener("click", (event) => {
+      const b = event.target.closest("[data-k]");
+      if (b) { dvReplayPlay(false); dvReplayGo(Number(b.dataset.k)); }
+    });
+
     // ----- Deep Dive: how it works -----
-    GUIDES.dive = () => [
-      { title: "Dig deeper, or climb out?", html: `
-        <div class="g-two">
-          <div>
-            <p>Every floor you dig adds loot to your bag. But any floor can cave in, and then the whole bag is lost.</p>
-            <p>Deeper floors are riskier. How risky is secret, and new every dungeon. Your loot only counts once you climb out.</p>
-            <p><b>So every floor asks the same question: is the loot below worth the risk?</b></p>
-          </div>
-          <div class="g-card">
-            <table class="nb">
-              <thead><tr><th>Floor</th><th>Loot</th><th>Bag if you get here</th><th>Cave-in chance</th></tr></thead>
-              <tbody>${DV_LOOT.slice(1).map((l, i) => `<tr><td>${i + 1}</td><td>+${l}</td><td>${DV_BAG[i + 1]}</td><td><div class="rate"><div class="meter"><i style="width:${8 + i * 13}%;background:${valueColor(1 - i / 7)}"></i></div>?</div></td></tr>`).join("")}</tbody>
-            </table>
-          </div>
-        </div>` },
-      { title: "What a floor is worth", html: `
-        <p>Standing on a floor with a bag can be worth more than the bag, if digging on is a good bet. A floor's worth is the better of two choices:</p>
-        ${gSteps(["<b>Climb out:</b> you get the bag.", "<b>Dig:</b> if the next floor holds, you stand on it with a bigger bag, and its worth."])}
-        <div class="g-two">
-          <div class="g-card"><h3>Floor 3, bag of 4</h3><p>Floor 4 adds 2 and caves in 20% of the time. Dig, then climb out: 80% × 6 = <b>4.8</b> on average. More than 4: <b>dig</b>.</p></div>
-          <div class="g-card"><h3>Floor 5, bag of 9</h3><p>Floor 6 adds 3 and caves in 40% of the time. Dig, then climb out: 60% × 12 = <b>7.2</b>. Less than 9: <b>climb out</b>.</p></div>
-        </div>
-        <p class="dim" style="margin-top:12px">The results screen works this out for the real chances, from the deepest floor up. RL calls a floor's worth the <b>value</b> of a state, and this way of working it out the <b>Bellman equation</b>.</p>` },
-      { title: "Why deep loot counts for less", html: `
-        <p>Loot 3 floors down only counts if you get past 3 cave-in chances. If each floor holds 80% of the time, a coin down there is worth 0.8 × 0.8 × 0.8, about half a coin, to you now.</p>
-        <div class="g-shrink">${[1, 0.8, 0.64, 0.51, 0.41].map((v, i) => `<div>${svgUse("coin")}<b>${v.toFixed(2)}</b><span>${i === 0 ? "in your bag" : `${i} floor${i > 1 ? "s" : ""} down`}</span></div>`).join("")}</div>
-        <p>RL calls this <b>discounting</b>: rewards further away count for less. In Deep Dive the discount is simply the chance of getting there.</p>`,
-        init: (root) => $$(".g-shrink svg", root).forEach((svg, i) => { const size = 56 * [1, 0.8, 0.64, 0.51, 0.41][i]; svg.style.width = svg.style.height = `${Math.max(18, size)}px`; }) },
-      { title: "How Harty learns from his dives", html: `
+    // An example for "what a floor is worth": a usual mine's chances, worked from the bottom up.
+    const DV_EXAMPLE = (() => { const c = DV_PAST.usual, V = diveWorth(c); return { c, V, stop: diveBestStop(c, V) }; })();
+    function diveHowDecides(rival) {
+      const ex = DV_EXAMPLE;
+      if (rival.key === "timid" || rival.key === "daredevil") {
+        const timid = rival.key === "timid";
+        return `
+          <div class="g-two wide-left">
+            <div>
+              ${gSteps(timid ? ["Dig until floor 3. Then climb out, whatever the bag.", "If a floor ever caves in on him: from then on, climb out at floor 2."]
+                             : ["Dig until floor 6. Then climb out.", "Cave-ins don't change anything. Neither do safe dives."])}
+              <p class="dim">${timid ? "He never learns how dangerous this mine really is. In a solid mine he leaves most of the loot down there; one unlucky cave-in and he leaves even more."
+                                     : "In a solid mine, floor 6 pays big. In a crumbly one he loses almost every bag. He never looks at what happens: he just digs."}</p>
+              <p class="dim">The RL word: he treats loot further down as worth ${timid ? "far too little" : "as much as loot in his bag"}. How much later loot counts is called <b>discounting</b>.</p>
+            </div>
+            <div class="g-actor">${hartyActor(rival.key)}</div>
+          </div>`;
+      }
+      if (rival.key === "miner") {
+        const rows = [0, 1, 2, 3, 4, 5].map((f) => `<tr class="${f === 3 ? "pick" : ""}"><td>${floorName(f)}</td><td>${DV_BAG[f]}</td><td>${f1(DV_PAST.dig[f])}</td><td class="arrow">${DV_PAST.dig[f] > DV_BAG[f] ? "dig" : "climb out"}</td></tr>`).join("");
+        return `
+          <div class="g-two wide-left">
+            <div>
+              ${gSteps(["His notebook has one number per floor: what he banked in the end, on average, after digging on from there.",
+                        "On a floor: if that number beats his bag, he digs; if not, he climbs out.",
+                        "After each dive, every floor he dug from adds what he banked (0 after a cave-in) to its average.",
+                        "On dives 3 and 6 he digs one floor past where his notes say stop, just to check."])}
+              <div class="label">His notebook before the first dive (his guess)</div>
+              <table class="nb"><thead><tr><th>Digging on from</th><th>Bag</th><th>Banked, on average</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+            </div>
+            <div>
+            <div class="g-actor">${hartyActor(rival.key)}</div>
+            <div class="g-card"><h3>One update</h3><p>His guess for digging on from floor 3 is ${f1(DV_PAST.dig[3])}, counted like 3 dives. This dive he dug on from floor 3 and it caved in: (3 × ${f1(DV_PAST.dig[3])} + 0) ÷ 4 = <b>${f1((3 * DV_PAST.dig[3]) / 4)}</b>. Now that's less than his bag of 4, so next time he climbs out at floor 3.</p>
+              <p class="dim">Learning from how whole dives ended is called <b>Monte Carlo</b>. The check dives are <b>exploring</b>: without them he'd never learn that a deeper floor is worth digging on from.</p></div>
+            </div>
+          </div>`;
+      }
+      const usualRow = (f) => `<tr><td>Floor ${f}</td><td>${pct(DV_PAST.usual[f])}</td><td>${pct(Math.min(0.95, 1.5 * DV_PAST.usual[f]))}</td></tr>`;
+      return `
         <div class="g-two wide-left">
           <div>
-            <p>Nobody tells Harty the cave-in chances. For every floor he keeps one number: the average he finally banked, on the dives when he chose to dig there.</p>
-            ${gSteps(["On a floor: if that average is more than his bag, he digs. Otherwise he climbs out.",
-                      "After each dive, every floor where he dug adds what he banked in the end (0 if it caved in) to its average."])}
+            ${gSteps(["He knows how often each floor caves in, in a usual mine.",
+                      "Every floor he digs into, held or not, moves his danger meter: up after more cave-ins than usual, down after fewer.",
+                      "He multiplies the usual chances by the meter, then works out from the bottom up what each floor is worth.",
+                      "On a floor: dig if digging on is worth more than his bag."])}
+            <div class="label">His chances with the meter on ×1.0 and on ×1.5</div>
+            <table class="nb"><thead><tr><th></th><th>Usual mine</th><th>Meter ×1.5</th></tr></thead><tbody>${[3, 4, 5, 6].map(usualRow).join("")}</tbody></table>
           </div>
-          <div class="g-card"><h3>An example</h3><p>Say his guess for digging on floor 4 is 7 coins, counted like 2 dives. This dive he dug there and it caved in: (7 + 7 + 0) ÷ 3 ≈ <b>4.7</b>. That's less than the 6 in his bag on floor 4, so next time he climbs out there.</p></div>
-        </div>
-        <p class="dim">He starts from a guess taken from past dungeons, because 8 dives alone are far too few to learn from. Learning from how whole runs ended, like this, is called <b>Monte Carlo</b>.</p>` }
-    ];
+          <div>
+          <div class="g-actor">${hartyActor(rival.key)}</div>
+          <div class="g-card"><h3>The meter</h3><p>Meter = (cave-ins he has seen + 3) ÷ (cave-ins a usual mine would have given on those floors + 3). He starts on ×1.0. Two quick cave-ins, and it jumps up; ten safe floors, and it drifts down.</p>
+            <p class="dim">Floors 1 to 3 holding also tells him about floors 4 to 7. Learning a <b>model</b> of the world and planning with it is called <b>model-based</b> RL. The bottom-up sums are the <b>Bellman equation</b>.</p></div>
+          </div>
+        </div>`;
+    }
+    GUIDES.dive = () => {
+      const rival = DV_RIVALS[dv.rival], ex = DV_EXAMPLE, c = ex.c, V = ex.V;
+      const exFloor = 3;   // worked example: standing on floor 3
+      return [
+        { title: "Dig deeper, or climb out?", html: `
+          <div class="g-two">
+            <div>
+              <p>Every floor you dig adds loot to your bag. But any floor can cave in, and then the whole bag is lost. Your loot only counts once you climb out.</p>
+              <p>Every mine has its own secret danger: some are solid rock, some crumble. Deeper floors are always riskier than higher ones. The floors you pass tell you how this mine is.</p>
+              <p><b>So every floor asks the same question: is the loot below worth the risk?</b></p>
+            </div>
+            <div class="g-card">
+              <table class="nb">
+                <thead><tr><th>Floor</th><th>Loot</th><th>Bag if you get here</th><th>Cave-in chance</th></tr></thead>
+                <tbody>${DV_LOOT.slice(1).map((l, i) => `<tr><td>${i + 1}</td><td>+${l}</td><td>${DV_BAG[i + 1]}</td><td><div class="rate"><div class="meter"><i style="width:${8 + i * 13}%;background:${valueColor(1 - i / 7)}"></i></div>?</div></td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>` },
+        { title: "Same luck, and Harty dives after you", html: `
+          <div class="g-two">
+            <div>
+              <p>Before a run starts, every dive's rocks are decided. In dive 3, floor 4 caves in for whoever digs into it, or for nobody.</p>
+              <p>So if you and Harty climbed out at the same floors, you'd tie, coin for coin. <b>When you win, you chose better. You weren't luckier.</b></p>
+              <p>Harty dives after you. Watching him can't tell you about a dive you're still in, but it does tell you about the mine. Use it.</p>
+            </div>
+            <div class="g-card">
+              <h3>Your rank judges choices, not luck</h3>
+              <p>Climbing out at floor 2 in a solid mine is a poor choice, even if floor 3 would have caved in that time. At the end, every choice is judged by the real chances: what it was worth on average.</p>
+              <p class="dim">Rank = what your choices were worth ÷ what the best plan's were worth. S 95%+ · A 85%+ · B 75%+ · C 60%+ · D below.</p>
+            </div>
+          </div>` },
+        { title: "What a floor is worth", html: `
+          <p>Standing on a floor with a bag can be worth more than the bag, if digging on is a good bet. A floor's worth is the better of two choices:</p>
+          ${gSteps(["<b>Climb out:</b> you get the bag.", "<b>Dig:</b> if the next floor holds, you stand on it with a bigger bag, and its worth."])}
+          <div class="g-two">
+            <div class="g-card"><h3>Floor ${exFloor}, bag of ${DV_BAG[exFloor]}</h3><p>In a usual mine, floor ${exFloor + 1} caves in ${pct(c[exFloor + 1])} of the time, and standing on it is worth ${f1(V[exFloor + 1])}. Digging on: ${pct(1 - c[exFloor + 1])} × ${f1(V[exFloor + 1])} = <b>${f1((1 - c[exFloor + 1]) * V[exFloor + 1])}</b>. ${(1 - c[exFloor + 1]) * V[exFloor + 1] > DV_BAG[exFloor] ? `More than ${DV_BAG[exFloor]}: <b>dig</b>.` : `Less than ${DV_BAG[exFloor]}: <b>climb out</b>.`}</p></div>
+            <div class="g-card"><h3>Floor ${ex.stop}, bag of ${DV_BAG[ex.stop]}</h3><p>Floor ${ex.stop + 1} caves in ${pct(c[ex.stop + 1])} of the time; standing on it is worth ${f1(V[ex.stop + 1])}. Digging on: ${pct(1 - c[ex.stop + 1])} × ${f1(V[ex.stop + 1])} = <b>${f1((1 - c[ex.stop + 1]) * V[ex.stop + 1])}</b>. Less than ${DV_BAG[ex.stop]}: <b>climb out</b>.</p></div>
+          </div>
+          <p class="dim" style="margin-top:12px">You work it out from the deepest floor up: each floor's worth needs the one below. The results screen does this for the real chances. RL calls a floor's worth the <b>value</b> of a state, and this way of working it out the <b>Bellman equation</b>.</p>` },
+        { title: "Why deep loot counts for less", html: `
+          <p>Loot 3 floors down only counts if you get past 3 cave-in chances. If each floor holds 80% of the time, a coin down there is worth 0.8 × 0.8 × 0.8, about half a coin, to you now.</p>
+          <div class="g-shrink">${[1, 0.8, 0.64, 0.51, 0.41].map((v, i) => `<div>${svgUse("coin")}<b>${v.toFixed(2)}</b><span>${i === 0 ? "in your bag" : `${i} floor${i > 1 ? "s" : ""} down`}</span></div>`).join("")}</div>
+          <p>RL calls this <b>discounting</b>: rewards further away count for less. In Deep Dive the discount is simply the chance of getting there.</p>
+          <p class="dim">Timid Harty discounts far too much (loot below is hardly worth anything to him). Daredevil Harty doesn't discount at all.</p>`,
+          init: (root) => $$(".g-shrink svg", root).forEach((svg, i) => { const size = 56 * [1, 0.8, 0.64, 0.51, 0.41][i]; svg.style.width = svg.style.height = `${Math.max(18, size)}px`; }) },
+        { title: `How ${rival.name} decides`, html: diveHowDecides(rival),
+          init: (root) => { if (rival.key === "prof") dvNeedle($(".g-actor svg", root), 1); } }
+      ];
+    };
 
     // ======================================================================
     // TRIAL 3: DUNGEON IN THE DARK (small try-out): states, actions, delayed reward, Q-learning.
