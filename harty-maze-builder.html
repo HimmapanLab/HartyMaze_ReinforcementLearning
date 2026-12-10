@@ -306,23 +306,25 @@
     /* The result (KP 2026-12-11: "color code the result when we win or lose against harty, maybe make it a result
        popup with scoring details"): a card over the maze when a game ends. Green and gold: level beaten. Amber:
        the treasure, but below Harty's score. Red: a hole, or out of moves. The same colors tint the orange card. */
-    .lab-end { --end: #1e7d46; --end-text: #fff; --end-ink: #1e7d46; --end-soft: #dcf2e3;
+    .lab-end { --end: #1e7d46; --end-text: #fff; --end-ink: #1b7340; --end-soft: #dcf2e3;
       position: absolute; left: 4%; right: 4%; top: 50%; translate: 0 -50%; max-height: 94%; z-index: 9; display: flex; flex-direction: column; border: 4px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 0 var(--slate-deep), 0 18px 44px rgba(0, 0, 0, 0.35); overflow: hidden; animation: lab-end-in 460ms cubic-bezier(0.3, 1.45, 0.5, 1) both; }
     .lab-end.is-close { --end: #f2a516; --end-text: var(--ink); --end-ink: #9a5f00; --end-soft: #fdefcf; }
-    .lab-end.is-lose { --end: #c9353b; --end-text: #fff; --end-ink: #c0323a; --end-soft: #fbe0e0; }
+    .lab-end.is-lose { --end: #b8303a; --end-text: #fff; --end-ink: #b52d35; --end-soft: #fbe0e0; }
+    /* White text on the popup's colours reaches 4.5:1 (QA 2026-12-11: "Look at the maze" on red was 4.05:1). */
     .lab-end.is-still { animation: none; }
     @keyframes lab-end-in { from { opacity: 0; transform: translateY(28px) scale(0.9); } }
     .lab-end-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 11px 12px 11px 16px; border-bottom: 4px solid var(--ink); background: var(--end); color: var(--end-text); overflow: hidden; }
-    .lab-end.is-win .lab-end-head { background: radial-gradient(circle at 12% 50%, #ffd54f55 0 18%, transparent 46%), linear-gradient(135deg, #1e7d46, #2a9d5c); }
+    .lab-end.is-win .lab-end-head { background: linear-gradient(135deg, #1a703e, #1e7d46); }
     .lab-end-badge { position: relative; display: grid; place-items: center; width: 66px; height: 66px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); box-shadow: 0 4px 0 rgba(29, 26, 59, 0.45); animation: star-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 220ms backwards; }
     .lab-end.is-still .lab-end-badge { animation: none; }
-    .lab-end.is-win .lab-end-badge { background: #ffc93c; }
+    .lab-end.is-win .lab-end-badge { background: #ffc93c; box-shadow: 0 4px 0 rgba(29, 26, 59, 0.45), 0 0 14px 5px rgba(255, 213, 79, 0.5); }   /* the glow stays round the badge, off the text */
     .lab-end-badge svg { width: 46px; height: 46px; overflow: visible; }
     .lab-end-badge svg.is-pixel { width: 40px; height: 40px; image-rendering: pixelated; }
-    .lab-end-kicker { margin: 0; font: 800 0.74rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.85; }
+    .lab-end-kicker { margin: 0; font: 800 0.74rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.92; }
     .lab-end-head h3 { margin: 1px 0 0; font: 900 2.05rem/1.05 var(--font-display); }
     .lab-end-head p:last-child { margin: 4px 0 0; font: 700 0.98rem/1.3 var(--font-body); }
     .lab-end-x { align-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2.5px solid currentColor; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: inherit; font: 800 0.82rem var(--font-display); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+    .lab-end.is-win .lab-end-x, .lab-end.is-lose .lab-end-x { background: rgba(0, 0, 0, 0.14); }
     .lab-end-x svg { width: 14px; height: 14px; }
     .lab-end-x:focus-visible, .lab-end .lesson-tool:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
     .lab-end-spark { position: absolute; width: 22px; height: 22px; pointer-events: none; animation: lab-end-spark 1600ms ease-in-out infinite; }
@@ -354,7 +356,7 @@
     .lab-end .next-action { margin-top: 0; }
     .lab-end .next-action .lesson-tool { min-height: 46px; padding: 0 12px; font-size: 0.95rem; }
     .lab-end .next-action .lesson-tool.is-main { background: var(--harty); }
-    .lab-end .lab-kbd { opacity: 0.7; }
+    .lab-end .lab-kbd { opacity: 0.9; }
     @media (prefers-reduced-motion: reduce) { .lab-end, .lab-end-badge, .lab-end-spark { animation: none; } }
     @media (max-width: 900px) {      /* a phone's maze is small: the card takes the screen and scrolls inside */
       .lab-end { position: fixed; left: 8px; right: 8px; top: 8px; translate: none; max-height: calc(100dvh - 16px); border-radius: 16px; }
