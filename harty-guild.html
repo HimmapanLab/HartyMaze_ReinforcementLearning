@@ -625,6 +625,12 @@
     .dv-rp-line button.later { opacity: 0.45; }
     @media (prefers-reduced-motion: reduce) { .dv-token, .dv-rp-token { transition: none; } }
     /* ----- Dungeon in the Dark ----- */
+    /* The hub's Dungeon card: the four rivals, a tick for each one beaten. */
+    .dg-hub { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; width: 100%; height: 100%; padding: 4px 18px 6px; }
+    .dg-hub span { position: relative; display: grid; place-items: end center; min-width: 0; height: 100%; }
+    .dg-hub .actor-svg { width: 150px; height: 134px; margin: 0 -50px; }
+    .dg-hub .locked .actor-svg { filter: grayscale(1); opacity: 0.45; }
+    .dg-hub i { position: absolute; top: 8px; left: 50%; margin-left: 2px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: #2e9e5b; color: #fff; border: 2px solid var(--ink); font: 800 14px/20px var(--font-display); text-align: center; font-style: normal; }
     .dg-body { display: grid; grid-template-columns: 292px 1fr; gap: 22px; flex: 1; min-height: 0; margin-top: 8px; }
     .dg-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
     .dg-side .panel { padding: 10px 14px; }
@@ -881,6 +887,13 @@
     .tr-island .twinkle { fill: #fff3bf; }
     .tr-island.small .label, .tr-island.small .built { display: none; }
     .tr-walker { transition: transform 0.36s ease-in-out; }
+    /* What Harty thinks at each spot of his walk: each way's worth to him, and which he takes. */
+    .tr-think { position: absolute; left: 16px; bottom: 14px; max-width: calc(100% - 32px); margin: 0; font-size: 15.5px; line-height: 1.35; background: var(--card); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 8px 12px; }
+    .tr-think[hidden] { display: none; }
+    .tr-think .where { font-weight: 800; }
+    .tr-think .pickd, .tr-think-line .pickd { background: #fdeec4; border-radius: 6px; padding: 0 4px; }
+    .tr-think-line { margin-top: 4px; font-size: 15.5px; }
+    .tr-think-line .where { font-weight: 800; }
     .tr-walker.splash { transition: transform 0.5s ease-in, opacity 0.5s ease-in; opacity: 0; }
 
     /* Training result, over the bottom of the island. */
@@ -1634,7 +1647,7 @@
             <div class="tr-legend" style="margin-top:6px"><span><span class="arr"></span>his favourite way</span><span><b class="tr-q" style="font-size:17px">?</b> no favourite yet</span></div>
           </div>
         </div>
-        <div class="tr-map" id="tr-map-box"><div class="tr-svg" id="tr-map"></div><div class="tr-result" id="tr-result" hidden></div></div>
+        <div class="tr-map" id="tr-map-box"><div class="tr-svg" id="tr-map"></div><div class="tr-result" id="tr-result" hidden></div><p class="tr-think" id="tr-think" hidden aria-live="polite"></p></div>
       </div>
       <div class="overlay" id="tr-start">
         <div class="panel">
@@ -2327,14 +2340,14 @@
         line: "Five grounds, secret drop rates, 30 hunts. Find the best one before your hunts run out.",
         ideas: ["Explore or exploit", "Value"], time: "1–2 min" },
       { id: "dive", name: "Deep Dive", art: "t-dive", tint: "#dde6ef",
-        line: "Dig deeper for more loot, or climb out before the cave falls in.",
-        ideas: ["Delayed reward", "Discount"], time: "2 min" },
+        line: "Dig deeper for more loot, or climb out before the cave falls in. Four rival Hartys.",
+        ideas: ["Delayed reward", "Discount"], time: "3 min" },
       { id: "dungeon", name: "Dungeon in the Dark", art: "t-dungeon", tint: "#e3dfeb",
-        line: "Learn a dark dungeon over 10 runs. A key now, a chest later.",
-        ideas: ["States", "Q-learning"], time: "3 min" },
+        line: "Learn a dark dungeon over 10 runs. Two Hartys keep door scores, two draw a map.",
+        ideas: ["Q-learning", "Model-based"], time: "5 min" },
       { id: "trainer", name: "Harty's Trainer", art: "t-trainer", tint: "#e4eedd",
-        line: "Place reward runes so Harty learns the right thing.",
-        ideas: ["Rewards", "Reward hacking"], time: "3 min" }
+        line: "Place reward runes so Harty learns the right thing. Seven puzzles.",
+        ideas: ["Rewards", "Reward hacking"], time: "10 min" }
     ];
     function trialProgress(id) {
       if (HUB[id]?.progress) return HUB[id].progress();
@@ -2401,7 +2414,7 @@
         <article class="panel trial${t.main ? " main" : ""}">
           <div class="art" style="background:${t.tint}">${art}</div>
           <h2>${t.name}</h2>
-          <div class="tag">${t.ideas.map((x) => `<span>${x}</span>`).join("")}<span class="kind">${t.main ? "Main trial" : "Small try-out"} · ${t.time}</span></div>
+          <div class="tag">${t.ideas.map((x) => `<span>${x}</span>`).join("")}<span class="kind">${t.main ? "Main trial" : "Trial"} · ${t.time}</span></div>
           <p>${t.line}</p>
           <div class="progress"><span>${trialProgress(t.id)}</span>${counts[i][1] ? `<span class="trophies" aria-hidden="true">${stars(counts[i])}</span>` : ""}</div>
           <button class="btn${t.main ? " go big" : ""}" type="button" data-go="${t.id}"${ready ? "" : " disabled"}>${ready ? "Play" : "Coming soon"}</button>
@@ -4362,6 +4375,17 @@
         win: "You explore, I profit. Mwahaha.", lose: "Beaten by my own source? Curses!" }
     ];
     const dgPickLine = (lines) => lines[Math.floor(Math.random() * lines.length)];
+    // The hub's card for the Dungeon (HUB.<id>): the four rivals with a tick for each one beaten, one trophy each.
+    try {
+      const beaten = () => Math.min(save.dungeon.beaten, DG_RIVALS.length);
+      HUB.dungeon = {
+        art: () => `<div class="dg-hub">${DG_RIVALS.map((r, i) => `<span class="${i < beaten() ? "beaten" : i > beaten() ? "locked" : "next"}" title="${r.name}">${hartyActor(r.key)}${i < beaten() ? '<i aria-hidden="true">✓</i>' : ""}</span>`).join("")}</div>`,
+        trophies: () => [beaten(), DG_RIVALS.length],
+        progress: () => (save.dungeon.runs ? `Rivals beaten: <b>${beaten()}</b> of ${DG_RIVALS.length}` : "Not played yet")
+      };
+    } catch {
+      // No hub hooks in this version of the game.
+    }
 
     // ----- Harty's brains -----
     // Model-free (Q-learning): a score for every door, Q(room, key?, door), nudged after each step toward
@@ -5285,6 +5309,71 @@
     // ----- Dungeon in the Dark: how it works -----
     // A small worked example for the map page: key -> quiet -> chest, worked back from the stairs.
     const dgBar = (label, value, max, color) => `<div class="dg-bar"><span>${label}</span><i style="width:${Math.round((value / max) * 330)}px;background:${color}"></i><b>${value}</b></div>`;
+    // "How <rival> decides": his rule in steps, and one worked choice at the entrance (an example, the same
+    // style as Loot Hunt's and Deep Dive's pages). Door scores here are made up but follow his real rule.
+    const DG_HOW = {
+      sneak: {
+        steps: ["Every door has a score: the loot he expects from that door to the stairs. A door he has never taken scores 2.",
+                "He rolls a 10-sided die. On a 1: a random door.",
+                "Otherwise: the door with the best score. If some tie, one of them at random.",
+                "After the step: new score = old + half of (what he got + the best score in the next room − old)."],
+        verdict: "He learns only about doors he walks through, one step at a time. The chest's 8 needs many runs to flow back to the first door, so for most of your 10 runs he is guessing.",
+        label: "His door scores at the entrance before run 4 (an example)",
+        doors: [["r-trap", "Top door", "led to a trap in run 1", 1.0], ["r-coins", "Middle door", "coins, then the key", 3.5], [null, "Bottom door", "never taken", 2.0]],
+        note: "Here, on a 2 to 10: the middle door (3.5). On a 1: any of the three. The bottom door still has its hopeful 2, so it beats the top one." },
+      oldhand: {
+        steps: ["Before you came: 30 practice runs in this dungeon, with his own luck, taking a random door 1 step in 5.",
+                "Every door has a score, nudged after every step of every run, like Sneaky Harty's.",
+                "He rolls a 10-sided die. On a 1: a random door. Otherwise: the door with the best score."],
+        verdict: "Practice filled in his scores, so he starts strong. But they are only as good as those 30 runs: a door he seldom took can still be badly wrong, and he fixes it one step at a time.",
+        label: "His door scores at the entrance on run 1, after practice (an example)",
+        doors: [["r-trap", "Top door", "", 4.1], ["r-coins", "Middle door", "", 7.6], ["r-quiet", "Bottom door", "", 5.3]],
+        note: "Here, on a 2 to 10: the middle door (7.6). Without a map, those 30 runs got him about two thirds of the way to the best plan." },
+      mapper: {
+        steps: ["Every room he walks into goes on his map. He knows what each kind gives on average (your table), and counts a room nobody has seen as +3.",
+                "For each door he adds up what the next room gives + the best way on from there, working back from the stairs.",
+                "He takes the door with the best total. No dice."],
+        verdict: "One new room and every score is worked out again, so he learns in a few runs what takes Sneaky Harty hundreds. His weak spot: he trusts averages, so he walks into goblins (+0.5 on average, but they can cost 3).",
+        label: "His map at the entrance before run 4 (an example)",
+        cols: ["On his map", "Gives", "Best way on", "Total"],
+        doors: [["r-trap", "Top door", "Trap", -1.8, 3.0], ["r-coins", "Middle door", "Coins", 1.6, 4.6], [null, "Bottom door", "Not seen yet", 3, 4.6]],
+        note: "The bottom room is dark, and he counts it as +3, more than the coins he knows about. So he goes to look: exploring on purpose. Once it's on his map, it counts for what it really is." },
+      spy: {
+        steps: ["Every room he walks into goes on his map, and after each run he copies every room <b>you</b> walked into too. A room nobody has seen counts as +3.",
+                "For each door he adds up what the next room gives + the best way on from there, working back from the stairs.",
+                "He takes the door with the best total. No dice."],
+        verdict: "Every room you light up helps him too. He copies your rooms only after his own run, so whatever you find this run is yours alone until the next one.",
+        label: "His map at the entrance before run 4 (an example)",
+        cols: ["On his map", "Gives", "Best way on", "Total"],
+        doors: [["r-trap", "Top door", "Trap", -1.8, 3.0], ["r-coins", "Middle door", "Coins", 1.6, 4.6], ["r-key", "Bottom door", "Key (you found it)", 0, 9.6]],
+        note: "You found that key in run 3, not him. He copied it after your run, and now the bottom door leads, on his map, to the chest's 8: he plans straight for it." }
+    };
+    function dgHowDecides(rv) {
+      const info = DG_HOW[rv.key];
+      const map = rv.brain === "map";
+      const totals = info.doors.map((d) => (map ? d[3] + d[4] : d[3]));
+      const pick = totals.indexOf(Math.max(...totals));
+      const art = (a) => (a ? svgUse(a) : `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="#2c2540"/><text x="50" y="66" text-anchor="middle" font-size="48" font-weight="800" fill="#e7e1f5">?</text></svg>`);
+      const rows = info.doors.map((d, i) => `
+        <tr class="${i === pick ? "pick" : ""}">
+          <td class="name">${art(d[0])}${d[1]}</td>
+          ${map ? `<td>${d[2]}</td><td>${!d[0] ? "+3 (hoped)" : d[3] === 0 ? "0" : (d[3] > 0 ? "+" : "") + dgNum(d[3])}</td><td>+${d[4].toFixed(1)}</td><td><b>${dgNum(totals[i])}</b></td>`
+                : `<td>${d[2] ? `<span class="dim">${d[2]}</span>` : ""}</td><td><b>${dgNum(d[3])}</b></td>`}
+          <td class="arrow">${i === pick ? "← he goes here" : ""}</td>
+        </tr>`).join("");
+      const head = map ? `<th>Door</th>${info.cols.map((c) => `<th>${c}</th>`).join("")}<th></th>` : `<th>Door</th><th></th><th>Score</th><th></th>`;
+      return `
+        <div class="g-two wide-left">
+          <div>
+            ${gSteps(info.steps)}
+            <p class="dim">${info.verdict}</p>
+          </div>
+          <div class="g-actor">${hartyActor(rv.key)}</div>
+        </div>
+        <div class="label">${info.label}</div>
+        <table class="nb"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+        <p class="dim" style="margin-top:6px">${info.note}</p>`;
+    }
     GUIDES.dungeon = () => [
       { title: "A dark dungeon, the same one 10 times", html: `
         <div class="g-two">
@@ -5356,7 +5445,8 @@
             <p class="dim">Learning from experience someone else had is how many real AIs learn (RL calls it <b>off-policy</b> learning: his own policy didn't choose those steps). He copies your rooms only after his own run, so he can't use this run's luck.</p>
           </div>
           <div class="g-actor">${hartyActor("spy")}</div>
-        </div>` }
+        </div>` },
+      { title: `How ${dgRival().name} decides`, html: dgHowDecides(dgRival()) }
     ];
 
     // ======================================================================
@@ -5755,7 +5845,7 @@
       trainerPuzzle(trNextUnsolved());
     });
     $("#tr-go-board").addEventListener("click", () => { tr.started = true; $("#tr-start").classList.remove("on"); sfx("click"); trBoardOpen(); });
-    function trStop() { tr.timers.forEach(clearTimeout); tr.timers = []; tr.walking = false; tr.playing = false; }
+    function trStop() { tr.timers.forEach(clearTimeout); tr.timers = []; tr.walking = false; tr.playing = false; const th = $("#tr-think"); if (th) th.hidden = true; }
     const trLater = (fn, ms) => tr.timers.push(setTimeout(fn, ms));
     function trainerPuzzle(i) {
       trStop();
@@ -5845,20 +5935,46 @@
         if (k < 20) { trLater(count, 40); return; }
         res.innerHTML = `<div class="text">Trained for ${TR_BUDGET} tries. <b>Now his best way.</b> The arrows: his favourite way from each spot.</div>`;
         renderTrainer();
-        trWalk(P, tr.out.result.walk, tr.out.runes, (mood) => { tr.walking = false; tr.walkerMood = mood; trResult(true); renderTrainer(); }, 440);
+        trWalk(P, tr.out.result.walk, tr.out.runes, (mood) => { tr.walking = false; tr.walkerMood = mood; trResult(true); renderTrainer(); }, 440, tr.out.Q);
       };
       trLater(count, 40);
     });
     // Walk a way, one spot at a time, with a mood for what he finds there. In a loop he stops after a few laps.
-    function trWalk(P, walk, runes, onDone, pace = 440) {
+    // At a spot: each way out and its worth to him (from Q), and why he takes the one he takes. His walk after
+    // training never uses curiosity: it is always the way worth most (the first of equals).
+    function trThink(P, Q, from, to) {
+      const doors = P.doors[from], vals = doors.map((d) => Q[from][d]);
+      const name = (x) => P.spots[x].name.toLowerCase();
+      const same = vals.every((v) => Math.abs(v - vals[0]) < 1e-9);
+      const fine = vals.some((v, i) => vals.some((w, j) => i !== j && Math.abs(v - w) > 1e-9 && trFmt(v) === trFmt(w)));
+      const fmt = (v) => (fine ? (Math.abs(v) < 0.005 ? "0" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2)) : trFmt(v));
+      const list = doors.map((d) => `<span class="${d === to ? "pickd" : ""}">${P.spots[d].name} <b>${fmt(Q[from][d])}</b></span>`).join(" · ");
+      const top = Math.max(...vals), close = doors.filter((d, i) => top - vals[i] < 0.01);
+      const why = same ? `They all look the same to me, so I take the first: the ${name(to)}.`
+        : close.length > 1 ? `${close.map((d) => `The ${name(d)}`).join(" and ").replace(/ and The /g, " and the ")} are almost the same to me; the ${name(to)} is a hair ahead.`
+        : `The ${name(to)} is worth the most to me.`;
+      return `<span class="where">At the ${name(from)}:</span> ${list}. ${why}`;
+    }
+    function trWalk(P, walk, runes, onDone, pace = 440, Q = null) {
       const seen = new Map([["camp", 1]]);
       let i = 0;
       const actor = () => trWalkerEl()?.querySelector(".actor");
       trMood(actor(), "eager"); trFace(actor(), "front");
+      const think = $("#tr-think"), res = $("#tr-result");
+      const show = (html) => {
+        const card = !res.hidden && res.querySelector(".text");
+        if (card) {
+          let line = card.querySelector(".tr-think-line");
+          if (!line) { line = document.createElement("div"); line.className = "tr-think-line"; card.append(line); }
+          line.innerHTML = html;
+        } else { think.innerHTML = html; think.hidden = false; }
+      };
+      const done = (mood) => { think.hidden = true; onDone?.(mood); };
       const step = () => {
         i += 1;
-        if (i >= walk.length) { onDone?.("dizzy"); return; }
+        if (i >= walk.length) { done("dizzy"); return; }
         const from = walk[i - 1], to = walk[i];
+        if (Q) show(trThink(P, Q, from, to));
         const A = trPos(P, from, walk[i - 2]), B = trPos(P, to, from), w = trWalkerEl();
         trFace(actor(), Math.abs(B.x - A.x) < 24 ? "front" : B.x < A.x ? "left" : "right");
         trMood(actor(), "eager");
@@ -5893,9 +6009,9 @@
           if (!S.end && laps >= 4 && i < walk.length - 1) {
             const looped = walk.some((s) => trReward(P, runes, s) > 0) ? "smug" : "dizzy";
             trMood(actor(), looped, looped === "smug" ? "tr-emo-cash" : "emo-q");
-            trLater(() => onDone?.(looped), pace * 1.6); return;
+            trLater(() => done(looped), pace * 1.6); return;
           }
-          if (S.end) { trLater(() => onDone?.(mood), pace * 1.2); return; }
+          if (S.end) { trLater(() => done(mood), pace * 1.2); return; }
           trLater(step, wait);
         }, pace);
       };
@@ -6006,7 +6122,7 @@
       tr.stop = Math.max(0, Math.min(stops.length - 1, i));
       tr.timers.forEach(clearTimeout); tr.timers = []; tr.walking = false;
       renderTrainer();
-      if (walk) trWalk(TR_PUZZLES[tr.puzzle], stops[tr.stop].walk, tr.out.runes, () => trLearnNext(), 300);
+      if (walk) trWalk(TR_PUZZLES[tr.puzzle], stops[tr.stop].walk, tr.out.runes, () => trLearnNext(), 300, stops[tr.stop].Q);
     }
     function trLearnNext() {
       if (!tr.playing) return;
@@ -6115,6 +6231,8 @@
       // A real training of puzzle 1 (+1 on the nest, high patience), drawn like Watch him learn.
       const P = TR_PUZZLES[0], runes = { nest: 1 }, o = trTrain(P, runes, 2, 1, 0);
       const island = trIsland(P, { runes, policy: o.Q, worth: o.Q, scale: 1, small: true, way: o.result.walk });
+      const campWays = P.doors.camp, campTop = Math.max(...campWays.map((d) => o.Q.camp[d]));
+      const campRows = campWays.map((d) => `<tr class="${o.Q.camp[d] === campTop ? "pick" : ""}"><td>${P.spots[d].name}</td><td><b>${o.Q.camp[d].toFixed(2)}</b></td><td class="arrow">${o.Q.camp[d] === campTop ? "← he goes here" : ""}</td></tr>`).join("");
       return [
         { title: "Harty only knows rewards", html: `
           <div class="g-two wide-left">
@@ -6140,6 +6258,19 @@
             </div>
           </div>
           <p class="dim">RL words: a spot's worth is its <b>value</b>, the arrows are his <b>policy</b>, and this way of learning is <b>Q-learning</b> (the ½ is its <b>learning rate</b>).</p>` },
+        { title: "How Harty picks each step", html: `
+          <div class="g-two wide-left">
+            <div>
+              ${gSteps(["At each spot he looks at every way out and what it is worth to him: what he got there before + patience × what comes after. At first, every way is worth 0.",
+                        "While training, he rolls a die: with curiosity, now and then he takes a random way, just to see.",
+                        "Otherwise he takes the way worth most. If they are all the same, the first one.",
+                        "After each step, he moves that way's worth halfway toward what he just found (the last page)."])}
+              <p class="dim">When you watch his way after training, there are no dice: every step is the way worth most. The line at the bottom of the island shows what he is thinking.</p>
+            </div>
+            <div class="g-actor">${trActorSvg(170)}</div>
+          </div>
+          <div class="label">Puzzle 1 after 300 tries, standing at camp</div>
+          <table class="nb"><thead><tr><th>Way</th><th>Worth to him</th><th></th></tr></thead><tbody>${campRows}</tbody></table>` },
         { title: "Patience: how much later rewards count", html: `
           <p>A reward on the next spot counts fully. Each step further away, it's multiplied by his patience once more.</p>
           <table class="nb">
