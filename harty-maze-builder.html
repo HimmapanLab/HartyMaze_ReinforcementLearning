@@ -167,13 +167,6 @@
     @keyframes lab-look-tag { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
     .lab-side .is-look { animation: lab-side-look ease both; }
     @keyframes lab-side-look { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 12%, 85% { box-shadow: 0 0 0 5px var(--harty); } }
-    /* Watch Harty learn: one bar per try, its height = its moves (up to 100), its color = how it ended. */
-    .lab-learn-moves { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); }
-    .lab-learn-moves h3 { margin: 0; font: 800 0.92rem var(--font-body); }
-    .lab-learn-moves h3 span { font-weight: 600; color: var(--chalk-dim); }
-    .lab-learn-bars { display: flex; align-items: flex-end; gap: 2px; height: 56px; border-bottom: 2px solid var(--rule); }
-    .lab-learn-bars i { flex: 1; max-width: 10px; border-radius: 2px 2px 0 0; }
-    .lab-learn-moves p { margin: 0; font-size: 0.86rem; }
     .lab-learn-count { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lab-learn-count p { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); font-size: 0.86rem; }
     .lab-learn-count b { display: block; font: 800 1.6rem/1.1 var(--font-display); }
@@ -11208,6 +11201,9 @@
       if (hole) series.push([hole, `${formatReward(REWARD_HOLE)}: a reward (a bad one).`]);
       series.push([labLearnBestCell(world, learn), "The color: this square's value."]);
       if (learn.way) series.push([learn.way[1], "The arrows: his policy."]);
+      // Exploring: on the graph, where the copy that never explores got stuck (only when it really did).
+      const stuck = learn.ghost?.[learn.ghost.length - 1].s;
+      if (stuck !== undefined && stuck < (learn.planScore ?? 0) - 0.005) series.push(["graph", `Exploring found the best way. Never exploring: stuck at ${formatValue(stuck)}.`]);
       const token = lab.learnRun;
       series.forEach(([cell, text], i) => setTimeout(() => { if (token === lab.learnRun && lab.view === "learn" && lab.learn.step === LAB_LEARN.length - 1) labLook(cell, text, 2200); }, wait + i * 2400));
     }
@@ -11927,6 +11923,7 @@
       "Hi! I'm Harty. I'm a computer program, and I learn by trying things. Tap me!",
       "Nobody tells me if a move was right. I only get rewards, and sometimes much later!",
       `All I'm told: treasure ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}. Everything else I work out myself.`,
+      "Sometimes I try a move I don't trust, on purpose. That's called exploring: it's how I find better ways!",
       "Game characters, robots and even self-driving cars learn a bit like me.",
       () => booth ? "Want to race me? Press Play. I know where the hidden thorns are!" : "Want to race me? Open the Lab: can you match my score?",
       `A reward later counts a little less for me: ${formatReward(REWARD_TREASURE)} three moves away is worth ${formatValue(DISCOUNT ** 2)}. So I hurry!`,
