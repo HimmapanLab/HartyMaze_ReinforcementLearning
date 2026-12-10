@@ -9548,7 +9548,18 @@
     //   moves: step, bump, slip, ouch (spikes), fall (hole), win (treasure), portal
     //   learning: dice, sweep, learn (many tries), star
     //   the page: click (buttons), pop (a piece placed), wall, right / wrong (quick checks), talk (Harty)
-    const sound = { on: true, context: null, master: null, lastTalk: 0 };
+    const sound = { on: true, context: null, master: null, lastTalk: 0, voice: null };
+    // ONE SOUND AT A TIME (KP, 2026-12-10: "there are overlaps in sfx now. mute unnecessary ones"): the
+    // effects share one channel, like the single effects channel of an old game console. While a sound plays,
+    // a less important one is dropped; an equally or more important one cuts it short with a quick fade.
+    // So a button's click gives way to the button's own sound, and Harty's chirp gives way to a win or a fall.
+    // The music has its own channel and is not affected.
+    const SFX_RANK = {
+      click: 0, talk: 0,
+      step: 1, pop: 1, wall: 1, bump: 1, sweep: 1,
+      slip: 2, dice: 2, learn: 2, right: 2, wrong: 2, star: 2,
+      ouch: 3, portal: 3, fall: 3, win: 3
+    };
     function audio() {
       if (sound.context === null) {
         sound.context = new (window.AudioContext || window.webkitAudioContext)();
@@ -9575,8 +9586,20 @@
       try {
         const context = audio();
         const start = context.currentTime + 0.005;
+        const rank = SFX_RANK[kind] ?? 1;
+        const playing = sound.voice;
+        if (playing && context.currentTime < playing.until) {
+          if (rank < playing.rank) return;                       // a more important sound is playing
+          playing.gain.gain.cancelScheduledValues(context.currentTime);
+          playing.gain.gain.setTargetAtTime(0, context.currentTime, 0.008);   // cut the old one short
+        }
+        // Every part of this sound goes through its own volume, so the next sound can cut it.
+        const voice = context.createGain();
+        voice.connect(sound.master);
+        let end = 0;                                              // when the last part of this sound ends
         // A short burst of bright noise (the "noise channel"), for crunches and clicks.
         const crunch = (at, length, volume, high = 1200) => {
+          end = Math.max(end, at + length);
           const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * length), context.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
@@ -9587,7 +9610,7 @@
           filter.frequency.value = high;
           const gain = context.createGain();
           gain.gain.value = volume;
-          source.connect(filter).connect(gain).connect(sound.master);
+          source.connect(filter).connect(gain).connect(voice);
           source.start(start + at);
         };
         // A chip voice playing a list of pitches, each "step" seconds long. A gentle low-pass keeps the
@@ -9601,11 +9624,12 @@
           oscillator.type = type;
           notes.forEach((frequency, i) => oscillator.frequency.setValueAtTime(frequency, start + at + i * step));
           const length = notes.length * step;
+          end = Math.max(end, at + length);
           gain.gain.setValueAtTime(0.0001, start + at);
           gain.gain.exponentialRampToValueAtTime(volume, start + at + 0.003);
           gain.gain.setValueAtTime(volume, start + at + length * 0.7);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + at + length);
-          oscillator.connect(soften).connect(gain).connect(sound.master);
+          oscillator.connect(soften).connect(gain).connect(voice);
           oscillator.start(start + at);
           oscillator.stop(start + at + length + 0.02);
         };
@@ -9636,6 +9660,7 @@
           }
         };
         sounds[kind]?.();
+        sound.voice = { gain: voice, rank, until: start + end };
       } catch {
         // No sound on this computer: everything works the same.
       }
