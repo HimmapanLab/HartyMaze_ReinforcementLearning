@@ -135,6 +135,46 @@ trial is short and stands alone, so the booth can offer just one, and the whole 
 - Small to build, so it can be played and tested soon; the Deep Dive then adds delayed reward as trial 2.
 - Risk: alone it lacks states and delayed reward, which is why it is trial 1, not the whole game.
 
+## KP's question: is it all really reinforcement learning?
+
+Yes. In all four, someone (you or Harty) picks actions, gets rewards and learns from them without ever being told
+the right answer. That is what makes it RL. None of them is supervised learning (learning from labelled
+examples), unsupervised learning, or a neural network. But they cover different parts of RL:
+
+| Trial | The RL problem | Harty's algorithm | What it does *not* have |
+|---|---|---|---|
+| Loot Hunt | A multi-armed bandit: RL with a single state | Greedy, epsilon-greedy, explore-then-commit, UCB | States, delayed reward |
+| Deep Dive | A small Markov decision process (floor = state, dig / climb = action), an optimal-stopping problem | Monte Carlo (average of how dives ended), starting from a prior | Many actions |
+| Dungeon in the Dark | A full MDP: state = room + key, delayed reward, credit assignment | Q-learning (model-free); you plan with a map in your head (model-based) | Large worlds |
+| Harty's Trainer | You design the reward and set discount and exploring for a Q-learner | Q-learning | You don't learn by trial and error yourself; it teaches rewards and reward hacking |
+
+Not covered by any of them: deep RL (neural networks instead of tables), policy-gradient methods, SARSA vs
+Q-learning.
+
+## Built so far (prototype, 2026-12-11): `harty-guild.html`
+
+One plain HTML file, no libraries. A guild hall hub with the four trials. KP: "i would like loot hunt, but make some
+smaller variety of the other ones too so i can try", so Loot Hunt is the main trial and the other three are small
+try-outs.
+
+Balance findings from simulation (scripts in the session scratchpad; numbers are averages):
+
+- **Loot Hunt** (5 grounds, 30 hunts, drop rates 15/30/45/60/75 % shuffled, ±5 %): random clicking 13.5 coins,
+  Greedy Harty 16.4, Curious 16.9, Careful 17.8, Bold (UCB) 18.1, knowing the rates 22.5. So the rival ladder gets
+  harder step by step. Fancier strategies (Thompson sampling, a larger UCB bonus) did *worse* over only 30 hunts,
+  so they are not in the ladder. "Same luck" (the k-th hunt at a ground gives everyone the same result) means a
+  player who copies Harty's rule draws with him.
+- **Deep Dive**: learning from 8 dives alone is far too slow. Learners starting from nothing banked 8-13 coins,
+  while "always climb out at floor 3" banked 19 (best plan 19.9). So Harty starts with a guess from past dungeons
+  and corrects it. This is itself an RL lesson (prior knowledge vs learning from scratch).
+- **Dungeon in the Dark**: Q-learning averages 34 loot in 10 runs vs 99 for the best plan, and needs about 200-400
+  runs to get within 10 % of it. A person who maps the dungeon wins. The results screen says why (model-based vs
+  model-free) and shows Harty's plan after 310 runs. To make it a real contest, Harty would need a model (a map)
+  or many more runs.
+- **Harty's Trainer**: a Q-learner that never stumbles on the dragon's gold "solves" puzzle 2 by accident, so
+  Harty trains 5 times and the puzzle counts as solved only if all 5 work. Puzzle 3 needs both high patience
+  (discount) and enough curiosity (exploring).
+
 ## References
 
 - Habgood, M. P. J., & Ainsworth, S. E. (2011). Motivating children to learn effectively: Exploring the value of
