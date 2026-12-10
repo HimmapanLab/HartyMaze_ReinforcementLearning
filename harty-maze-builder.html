@@ -1358,8 +1358,9 @@
     .booth-title h1 { margin: 0; color: var(--chalk); font: 800 min(13vh, 9vw)/1 var(--font-display); letter-spacing: -0.01em; }
     .booth-title h1::after { content: ""; display: block; height: 0.09em; margin: 0.12em auto 0; width: 62%; border-radius: 999px; background: var(--harty); }
     .booth-title-big { margin: 0; color: var(--chalk); font: 800 min(5.6vh, 3.6vw)/1.2 var(--font-display); }
-    .booth-title-big .title-hi { color: var(--harty); }      /* not <b>: a bold word would get a term tip */
+    .booth-title-big .title-hi { color: var(--harty); white-space: nowrap; }      /* not <b>: a bold word would get a term tip */
     .booth-title-small { margin: 0; max-width: 34em; color: var(--chalk-dim); font: 600 min(2.8vh, 1.9vw)/1.4 var(--font-body); }
+    .booth-title-big, .booth-title-small, .booth-choice span { text-wrap: balance; }   /* no word alone on a line ("game!", "6 mazes.") */
     .booth-title-start { margin-top: 1.5vh; padding: 0.35em 1.6em; border: 5px solid var(--ink); border-radius: 999px; background: var(--harty); color: var(--ink); font: 800 min(6vh, 4vw)/1.1 var(--font-display); box-shadow: 0 8px 0 var(--ink); cursor: pointer; animation: title-pulse 1.8s ease-in-out infinite; }
     .booth-title-start:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--ink); }
     @keyframes title-pulse { 50% { scale: 1.06; } }
@@ -2956,7 +2957,7 @@
       <svg class="booth-title-logo" viewBox="0 0 200 200" aria-hidden="true"><use href="#harty-crest"></use></svg>
       <h1>Harty's Maze</h1>
       <p class="booth-title-big">Come learn <span class="title-hi">reinforcement learning</span> with a game!</p>
-      <p class="booth-title-small">Harty is an AI that learned his mazes by himself. Can you beat his score?</p>
+      <p class="booth-title-small">That's how an AI learns by trial and error, like Harty did with his mazes. Can you beat his score?</p>
       <button id="booth-title-start" class="booth-title-start" type="button">Start</button>
     </div>
   </section>
