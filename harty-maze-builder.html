@@ -9541,7 +9541,7 @@
     // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
     // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
     // Tablets held upright and phones keep their one-column page.
-    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 930] };   // home: 8 chapters, Harty's chat, the "what is RL" line
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 950] };   // home: 8 chapters (taller once 4+ have their check mark: 940, plus rounding), Harty's chat, the "what is RL" line
     const appBox = document.querySelector(".app");
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
@@ -12081,6 +12081,13 @@
       speedButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.speed === "1")));
       if (showNumbers) numbersToggle.click();
       setPalette(PALETTE);
+      // The next visitor gets Sound and Music on again (one visitor's mute must not last all day), but the
+      // title screen stays quiet: the music stops here and the first tap starts it again.
+      sound.on = true;
+      music.on = true;
+      stopMusic();
+      showSoundButtons();
+      showMusicButtons();
       note("");
       refresh();
       showView("home");
@@ -12129,6 +12136,7 @@
           event.preventDefault();
           boothTitle.hidden = true;
         }
+        if (!boothTitle.hidden && event.key === "Tab") event.preventDefault();   // no focus on the page hidden under the title
       }, { capture: true });
     }
 
