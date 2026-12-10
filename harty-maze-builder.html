@@ -10006,7 +10006,7 @@
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
-        events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
+        events: [] });
       if (known.size > 0) {
         const mimics = [...known].some((cell) => world.mimics.has(cell));
         lab.talk = `You remember ${mimics ? "which chest bit you" : `the thorns you found`}: ${known.size === 1 ? "it stays" : "they stay"} marked. That's how I learn too: by trying!`;
@@ -10596,10 +10596,10 @@
         labPanel.innerHTML = levels +
         `<h2 class="lesson-title">You vs Harty, an AI</h2>` +
         // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
-        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesText(lab.level)} tries in the dark. Can you beat his score?</p>`) +
+        (lab.over ? "" : `<p class="lab-vs">He learned this maze by himself with <b>reinforcement learning</b>: ${labTriesText(lab.level)} tries in the dark.</p>`) +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo${lab.over ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
-          `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
+          `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score!`}</span>` +
           // KP 2026-12-11: "can we put the retry button somewhere a little easier to find?": in the orange card,
           // the same place as Try again when a game ends.
           (lab.intro && !lab.over ? "" : !lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
@@ -10617,7 +10617,7 @@
           (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="result">${icon("#fx-star")}See your result</button></div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
-        (lab.over ? "" : `<p class="lab-explain">Harty's average: his score on his best route. Below: what each of your moves was worth to him.</p>`) +
+        (lab.over || lab.moves === 0 ? "" : `<p class="lab-explain">What your moves are worth to Harty:</p>`) +
         `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         "";
       }
