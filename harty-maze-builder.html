@@ -2884,9 +2884,9 @@
           <li><strong>Ice</strong> is slippery: a move from ice goes your way 7 times in 10, and each other way 1 time in 10. <strong>Thorns</strong> cost −0.5, and the try goes on.</li>
           <li>
             <strong>Walls</strong> go between the dots.
-            <span data-walls="draw"><span class="builder-name">Draw walls:</span> Tap a dot, then the dot next to it.</span>
             <span data-walls="shapes"><span class="builder-name">Wall shapes:</span> Drag a shape onto the maze.
               <svg class="inline-icon" viewBox="0 0 24 24" role="img" aria-label="The turn button"><use href="#icon-again"></use></svg> turns the shapes.</span>
+            <span data-walls="draw"><span class="builder-name">Connect the dots:</span> Tap a dot, then the dot next to it.</span>
           </li>
           <li><strong>Mistakes</strong> are fine. Undo takes back a step. To remove something, drag a piece off the maze or tap a wall.</li>
           <li><strong>Try it:</strong> walk Harty around your maze with W A S D, the arrow keys or the arrow pad.</li>
@@ -2899,24 +2899,22 @@
           <circle cx="44" cy="44" r="36" fill="#f2661c" stroke="#1d1a3b" stroke-width="4"/>
           <use href="#icon-run" x="27" y="27" width="36" height="36" style="color: #fff"></use>
           <path d="M92 44 H 116 M108 36 L 117 44 L 108 52" filter="url(#chalk)" fill="none" stroke="#f2f0e6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M150 44 H 392" fill="none" stroke="#9fb3bf" stroke-width="3" stroke-dasharray="5 6"/>
+          <path d="M150 44 H 396" fill="none" stroke="#9fb3bf" stroke-width="3" stroke-dasharray="5 6"/>
           <g class="how-to-step-marks">
-            <circle cx="152" cy="44" r="16"/><circle cx="200" cy="44" r="16"/><circle cx="248" cy="44" r="16"/>
-            <circle cx="296" cy="44" r="16"/><circle cx="344" cy="44" r="16"/><circle cx="392" cy="44" r="16"/>
-            <text x="152" y="50">1</text><text x="200" y="50">2</text><text x="248" y="50">3</text>
-            <text x="296" y="50">4</text><text x="344" y="50">5</text><text x="392" y="50">6</text>
+            <circle cx="150" cy="44" r="14"/><text x="150" y="50">1</text>
+            <circle cx="185" cy="44" r="14"/><text x="185" y="50">2</text>
+            <circle cx="220" cy="44" r="14"/><text x="220" y="50">3</text>
+            <circle cx="255" cy="44" r="14"/><text x="255" y="50">4</text>
+            <circle cx="290" cy="44" r="14"/><text x="290" y="50">5</text>
+            <circle cx="325" cy="44" r="14"/><text x="325" y="50">6</text>
+            <circle cx="360" cy="44" r="14"/><text x="360" y="50">7</text>
+            <circle cx="395" cy="44" r="14"/><text x="395" y="50">8</text>
           </g>
         </svg>
         <h2>Pick a chapter on Home</h2>
-        <ol class="how-to-steps is-short">
-          <li><strong>The game:</strong> states, actions, rewards and returns. Then play Harty yourself.</li>
-          <li><strong>Policy evaluation:</strong> every value starts at 0. Step through the sweeps.</li>
-          <li><strong>Policy improvement:</strong> which way would you go? Policy 1.</li>
-          <li><strong>Policy iteration:</strong> evaluate, improve, repeat, until the policy is the best.</li>
-          <li><strong>Value iteration:</strong> the same best policy in far fewer sweeps.</li>
-          <li><strong>Extra, the discount:</strong> patient or short-sighted?</li>
-        </ol>
-        <p class="how-to-tip">Each chapter is short: do them in order, or pick one. The orange <strong>Your next step</strong> card says what to do, and Harty waits for you: press Next (<span data-fill="next-keys">or Enter, N or Page Down</span>) when the class is ready. The numbered circles jump to any chapter, and Home goes back to the chapters. <span data-fill="move-keys">The arrow keys, W A S D and the arrow pad move Harty when it is the class's turn.</span></p>
+        <!-- Filled from LESSON_CHAPTERS (fillHowTo), so the list never goes stale. -->
+        <ol class="how-to-steps is-short" data-fill="chapters"></ol>
+        <p class="how-to-tip">Do the chapters in order: each one opens when you finish the one before. The orange <strong>Your next step</strong> card says what to do, and Harty waits for you: press Next (<span data-fill="next-keys">or Enter, N or Page Down</span>) when you are ready. The numbered tiles go back to a chapter, and Home shows them all. <span data-fill="move-keys">The arrow keys, W A S D and the arrow pad move Harty when it is your turn.</span></p>
       </section>
 
       <section class="how-to-page" hidden>
@@ -5570,16 +5568,24 @@
     // (values and arrows) and what moves (Harty walking, values changing sweep by sweep).
     // =====================================================================
 
+    // Chapter names in plain words, so a beginner knows what each one is about (night review 2026-12-11:
+    // "Policy evaluation" means nothing yet on Home or in the top bar). The RL term is the "about" line under it
+    // on Home (kept short: a longer line makes the chapter tiles taller than Home's screen).
     const LESSON_CHAPTERS = [
       { name: "The game", about: "States, actions, rewards, returns." },
-      { name: "Policy evaluation", about: "How good is a policy? Sweep!" },
-      { name: "Policy improvement", about: "A better move in every square." },
-      { name: "Policy iteration", about: "Evaluate, improve, repeat." },
-      { name: "Value iteration", about: "The best move in every sweep." },
-      { name: "Extra: the discount", about: "Patient or short-sighted? Optional." },
-      { name: "Learning from tries", about: "No map: Monte Carlo and TD." },
-      { name: "Q-learning", about: "A score for every move, no map." }
+      { name: "How good is a square?", about: "Policy evaluation" },
+      { name: "Better moves", about: "Policy improvement" },
+      { name: "Keep improving", about: "Policy iteration" },
+      { name: "A faster way", about: "Value iteration" },
+      { name: "Extra: the discount", about: "Now or later? Optional." },
+      { name: "Learn from tries", about: "Monte Carlo and TD" },
+      { name: "Score every move", about: "Q-learning" }
     ];
+    // "chapter 2: How good is a square?" ends with its own "?"; other names get a full stop.
+    const chapterSentence = (chapter) => {
+      const name = LESSON_CHAPTERS[chapter - 1].name;
+      return /[?.!]$/.test(name) ? name : `${name}.`;
+    };
 
     let run = null;          // the lesson on screen, or null while building
     // The booth's "Learn how" (2026-12-10): chapter 1 only, then the Lab's "How Harty sees it" on the
@@ -6997,7 +7003,7 @@
             slide.todo = "Press <b>Next</b> to see how Harty learned his biggest maze.";
             slide.tools = [];
           } else {
-            slide.todo = `Press <b>Next</b> for chapter ${next}, ${LESSON_CHAPTERS[next - 1].name}.` + (isExtra(next) ? " It is an extra you can skip." : "");
+            slide.todo = `Press <b>Next</b> for chapter ${next}: ${chapterSentence(next)}` + (isExtra(next) ? " It is an extra you can skip." : "");
             slide.tools = isExtra(next) ? [{ label: `Skip to chapter ${next + 1}`, action: () => goToChapter(next + 1) }] : [];
           }
         }
@@ -9562,7 +9568,7 @@
         homeNextLabel.textContent = "Build a maze";
       } else {
         const started = next === lastChapter;        // the class left this chapter half-way
-        homeNextText.innerHTML = `${started ? "Carry on with" : "Start"} chapter ${next}: ${LESSON_CHAPTERS[next - 1].name}.` +
+        homeNextText.innerHTML = `${started ? "Carry on with" : "Start"} chapter ${next}: ${chapterSentence(next)}` +
           (chaptersDone.size > 0 ? ` <span class="home-progress">${chaptersDone.size} of ${LESSON_CHAPTERS.length} chapters done.</span>` : "");
         homeNextLabel.textContent = started ? "Continue" : "Start";
       }
@@ -11535,6 +11541,7 @@
     // Some sentences depend on the rules at the top of this script, so they are written in here.
     function fillHowTo() {
       howTo.querySelector('[data-fill="discount"]').textContent = DISCOUNT;
+      howTo.querySelector('[data-fill="chapters"]').innerHTML = LESSON_CHAPTERS.map(({ name, about }) => `<li><strong>${name}</strong> · ${about}</li>`).join("");
       howTo.querySelector('[data-fill="reward"]').textContent =
         `${formatReward(REWARD_TREASURE)} at the treasure, ${formatReward(REWARD_HOLE)} in a hole, ${formatReward(REWARD_SPIKES)} on thorns, ${formatReward(REWARD_STEP)} for any other move.`;
       // The walls tip only explains the wall builders this class can use.
@@ -11544,8 +11551,8 @@
       for (const name of howTo.querySelectorAll(".builder-name")) name.hidden = !LET_STUDENTS_SWITCH_BUILDER;
       howTo.querySelector('[data-fill="next-keys"]').textContent = ARROW_KEYS_MOVE_HARTY ? "or Enter, N or Page Down" : "or →, Enter, N or Page Down";
       howTo.querySelector('[data-fill="move-keys"]').textContent = ARROW_KEYS_MOVE_HARTY
-        ? "The arrow keys, W A S D and the arrow pad move Harty when it is the class's turn."
-        : "W A S D and the arrow pad move Harty when it is the class's turn; ← and → turn the slides.";
+        ? "The arrow keys, W A S D and the arrow pad move Harty when it is your turn."
+        : "W A S D and the arrow pad move Harty when it is your turn; ← and → turn the slides.";
     }
 
     function showHowToPage(number) {
