@@ -302,6 +302,74 @@
     .lab-panel .next-action .lesson-tool { padding: 0 12px; }
     .lab-views { display: grid; gap: 8px; }
     .lab-views .lesson-tool, .lab-side > .lesson-tool { justify-content: flex-start; width: 100%; }
+    /* The result (KP 2026-12-11: "color code the result when we win or lose against harty, maybe make it a result
+       popup with scoring details"): a card over the maze when a game ends. Green and gold: level beaten. Amber:
+       the treasure, but below Harty's score. Red: a hole, or out of moves. The same colors tint the orange card. */
+    .lab-end { --end: #1e7d46; --end-text: #fff; --end-ink: #1e7d46; --end-soft: #dcf2e3;
+      position: absolute; left: 4%; right: 4%; top: 50%; translate: 0 -50%; max-height: 94%; z-index: 9; display: flex; flex-direction: column; border: 4px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 0 var(--slate-deep), 0 18px 44px rgba(0, 0, 0, 0.35); overflow: hidden; animation: lab-end-in 460ms cubic-bezier(0.3, 1.45, 0.5, 1) both; }
+    .lab-end.is-close { --end: #f2a516; --end-text: var(--ink); --end-ink: #9a5f00; --end-soft: #fdefcf; }
+    .lab-end.is-lose { --end: #c9353b; --end-text: #fff; --end-ink: #c0323a; --end-soft: #fbe0e0; }
+    .lab-end.is-still { animation: none; }
+    @keyframes lab-end-in { from { opacity: 0; transform: translateY(28px) scale(0.9); } }
+    .lab-end-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 11px 12px 11px 16px; border-bottom: 4px solid var(--ink); background: var(--end); color: var(--end-text); overflow: hidden; }
+    .lab-end.is-win .lab-end-head { background: radial-gradient(circle at 12% 50%, #ffd54f55 0 18%, transparent 46%), linear-gradient(135deg, #1e7d46, #2a9d5c); }
+    .lab-end-badge { position: relative; display: grid; place-items: center; width: 66px; height: 66px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); box-shadow: 0 4px 0 rgba(29, 26, 59, 0.45); animation: star-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) 220ms backwards; }
+    .lab-end.is-still .lab-end-badge { animation: none; }
+    .lab-end.is-win .lab-end-badge { background: #ffc93c; }
+    .lab-end-badge svg { width: 46px; height: 46px; overflow: visible; }
+    .lab-end-badge svg.is-pixel { width: 40px; height: 40px; image-rendering: pixelated; }
+    .lab-end-kicker { margin: 0; font: 800 0.74rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.85; }
+    .lab-end-head h3 { margin: 1px 0 0; font: 900 2.05rem/1.05 var(--font-display); }
+    .lab-end-head p:last-child { margin: 4px 0 0; font: 700 0.98rem/1.3 var(--font-body); }
+    .lab-end-x { align-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2.5px solid currentColor; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: inherit; font: 800 0.82rem var(--font-display); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+    .lab-end-x svg { width: 14px; height: 14px; }
+    .lab-end-x:focus-visible, .lab-end .lesson-tool:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .lab-end-spark { position: absolute; width: 22px; height: 22px; pointer-events: none; animation: lab-end-spark 1600ms ease-in-out infinite; }
+    .lab-end-spark:nth-of-type(2) { width: 15px; height: 15px; animation-delay: 500ms; }
+    @keyframes lab-end-spark { 0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.5; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
+    .lab-end-body { flex: 1; display: grid; align-content: start; gap: 9px; min-height: 0; padding: 12px 16px 14px; overflow: auto; }
+    .lab-end-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+    .lab-end-vs > i { font: 900 1.05rem var(--font-display); font-style: normal; color: var(--muted); }
+    .lab-end-side { display: grid; justify-items: center; gap: 1px; padding: 6px 6px 7px; border: 3px solid var(--ink); border-radius: 16px; background: var(--end-soft); text-align: center; }
+    .lab-end-side.is-ai { background: #ffe6d4; }
+    .lab-end-side > span { display: inline-flex; align-items: center; gap: 5px; font: 900 0.76rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+    .lab-end-side > span svg { width: 18px; height: 18px; image-rendering: pixelated; }
+    .lab-end-side b { font: 900 2.3rem/1.05 var(--font-display); }
+    .lab-end-side.is-you b { color: var(--end-ink); }
+    .lab-end-side small { color: var(--muted); font: 700 0.8rem/1.25 var(--font-body); }
+    .lab-end-gap { justify-self: center; margin: -3px 0 0; padding: 3px 14px; border-radius: 999px; background: var(--end); color: var(--end-text); font: 800 0.9rem var(--font-display); }
+    .lab-end-sum { display: grid; gap: 5px; padding: 8px 14px; border: 2.5px solid var(--ink); border-radius: 14px; background: #f5f3ec; }
+    .lab-end-sum h4 { margin: 0; color: var(--muted); font: 900 0.72rem var(--font-display); letter-spacing: 0.09em; text-transform: uppercase; }
+    .lab-end-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; font: 700 0.93rem/1.25 var(--font-body); }
+    .lab-end-row > svg { width: 30px; height: 30px; overflow: visible; }
+    .lab-end-row small { display: block; color: var(--muted); font: 600 0.8rem/1.25 var(--font-body); }
+    .lab-end-row b { font: 900 1.08rem var(--font-display); text-align: right; white-space: nowrap; }
+    .lab-end-row b.is-plus { color: #1e7d46; }
+    .lab-end-row b.is-minus { color: #c0323a; }
+    .lab-end-row.is-total { padding-top: 5px; border-top: 2.5px dashed var(--ink); font-weight: 800; }
+    .lab-end-row.is-total b { color: var(--end-ink); font-size: 1.35rem; }
+    .lab-end-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .lab-end-facts li { padding: 3px 11px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font: 700 0.82rem var(--font-body); }
+    .lab-end .next-action { margin-top: 0; }
+    .lab-end .next-action .lesson-tool { min-height: 46px; padding: 0 12px; font-size: 0.95rem; }
+    .lab-end .next-action .lesson-tool.is-main { background: var(--harty); }
+    .lab-end .lab-kbd { opacity: 0.7; }
+    @media (prefers-reduced-motion: reduce) { .lab-end, .lab-end-badge, .lab-end-spark { animation: none; } }
+    @media (max-width: 900px) {      /* a phone's maze is small: the card takes the screen and scrolls inside */
+      .lab-end { position: fixed; left: 8px; right: 8px; top: 8px; translate: none; max-height: calc(100dvh - 16px); border-radius: 16px; }
+      .lab-end-head { grid-template-columns: auto minmax(0, 1fr); padding: 10px 12px; gap: 10px; }
+      .lab-end-badge { width: 48px; height: 48px; }
+      .lab-end-badge svg { width: 32px; height: 32px; }
+      .lab-end-head h3 { font-size: 1.45rem; }
+      .lab-end-x { grid-column: 1 / -1; justify-self: end; order: -1; min-height: 34px; }
+      .lab-end-body { padding: 10px 12px 12px; }
+      .lab-end-side b { font-size: 1.7rem; }
+    }
+    .lab-panel .lesson-todo.is-end-win { background: #8fdcaa; }
+    .lab-panel .lesson-todo.is-end-close { background: #ffc93c; }
+    .lab-panel .lesson-todo.is-end-lose { background: #f5a3a3; }
+    /* While the result is open, its buttons are the ones to press: the card's own wait until it closes. */
+    .lab.is-result-open .lab-panel .lesson-todo .next-action { display: none; }
     .lab-side .value-legend { grid-template-columns: auto 1fr auto; grid-template-areas: "label label label" "low bar high"; margin: 0; row-gap: 4px; }
     .lab-side .value-legend > span:first-child { grid-area: label; }
     .lab-side .legend-bar { grid-area: bar; }
@@ -10448,7 +10516,7 @@
         // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
         (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesToLearn(lab.level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(lab.level) / 50) * 50 || 50).toLocaleString("en")}`} tries in the dark. Can you beat his score?</p>`) +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
-        `<div class="lesson-todo">${label("Your next step")}` +
+        `<div class="lesson-todo${lab.over ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
           `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
           // KP 2026-12-11: "can we put the retry button somewhere a little easier to find?": in the orange card,
           // the same place as Try again when a game ends.
@@ -10464,6 +10532,7 @@
               // KP 2026-12-11: "The player should be able to move onto a next level even if they lost against Harty".
               (lab.level < LAB_LEVELS.length - 1 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>` : "") +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
+          (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="result">${icon("#fx-star")}See your result</button></div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
         (lab.over ? "" : `<p class="lab-explain">Harty's average: his score on his best route. Below: what each of your moves was worth to him.</p>`) +
@@ -10555,6 +10624,7 @@
           `<span class="row sum"><span>worth on average</span><span>${formatValue(world.score(world.values, lab.picked, action))}</span></span></div>`;
       }
       labBoard.innerHTML = cells;
+      labEndRender(harty);
       // A fall or spikes shake the maze a little.
       labBoard.classList.remove("is-shake");
       if (!harty && (lab.effect === "is-fall" || lab.effect === "is-hurt")) {
@@ -10647,6 +10717,134 @@
       renderLab();
       if (lab.view === "harty") hartyVoice(LAB_TOUR[lab.tour].say);
     }
+
+    // =====================================================================
+    // THE RESULT (KP 2026-12-11: "color code the result when we win or lose against harty, maybe make it a
+    // result popup with scoring details ... more like a game too"). When a game ends, a card opens over the
+    // maze once the confetti or the fall has played: who won, your score against Harty's, how your score adds
+    // up, and the end-of-game buttons. "Look at the maze" (or Escape) closes it; "See your result" in the
+    // orange card opens it again. It is drawn by renderLab (labEndRender), so it stays through a redraw.
+    // =====================================================================
+    const LAB_END_DELAY = { treasure: 1300, hole: 1500 };      // ms after the last move (any other ending: 800)
+    const labEnd = { game: null, open: false, timer: 0 };       // game: the run it is for (lab.rival, new each game)
+    // The result's color: "win" (level beaten), "close" (the treasure, below Harty's score), "lose"; "" while playing.
+    const labEndTone = () => !lab.over ? "" : lab.beaten ? "win" : lab.over === "treasure" ? "close" : "lose";
+
+    function labEndHtml(still = false) {
+      const world = labWorld(lab.level);
+      const average = world.values[world.start];
+      const tone = labEndTone();
+      const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+      const art = (href, size = 100, extra = "") => `<svg viewBox="0 0 ${size} ${size}"${extra} aria-hidden="true"><use href="#${href}"></use></svg>`;
+      const icon = (href) => art(href, 24);
+      const signed = (value) => Math.abs(value) < 0.005 ? "0" : value > 0 ? `+${formatValue(value)}` : formatValue(value);
+      const star = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1-5.4-4.9 7.2-.8z" fill="#fff6c9" stroke="#1d1a3b" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+      const [badge, title, line] = tone === "win"
+        ? [star, "Level beaten!", lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
+            : lab.total >= average - 1e-9 ? "You matched Harty, an AI: you found his best route!"
+            : "You played Harty's route exactly. The ice cost you points: that's luck, not you."]
+        : tone === "close" ? [art("piece-treasure"), "So close!", "You got the treasure, but not Harty's score. There is a better route."]
+        : lab.over === "time" ? [icon("log-clock"), "Out of moves!", `${LAB_RULES.moveLimit} moves and no ending.`]
+        : [art("harty-ko", 16, ' class="is-pixel"'), "Game over!", lab.over !== "hole" ? "This game is over."
+            : lab.offPlan === 0 && lab.slips > 0 ? "You played Harty's moves, but the ice slid you into a hole. Bad luck: it happens to him too!"
+            : "You fell into a hole. Harty's route stays away from it."];
+      // Harty's own run this time (the race beside the maze), and how far your score is from his average.
+      const his = lab.rival[lab.rival.length - 1];
+      const hisRun = !his?.over ? "this run: no ending" : world.at(his.cell) === "treasure" ? `this run: ${plural(lab.rival.length, "move")}` : "this run: fell in a hole!";
+      const diff = lab.total - average;
+      const gap = Math.abs(diff) < 0.005 ? "The same as Harty's average" : diff > 0 ? `${formatValue(diff)} more than Harty's average` : `${formatValue(-diff)} less than Harty's average`;
+      // How your score adds up: the ending's reward, shrunk ×DISCOUNT for each move before it, plus the rest
+      // (thorns, shrunk the same way). Read from lab.total, so the rows always add up to your score.
+      const ended = world.terminal(lab.at);
+      const kind = world.at(lab.at);
+      const endPart = ended ? world.reward(lab.at) * Math.pow(DISCOUNT, lab.moves - 1) : 0;
+      const rest = lab.total - endPart;
+      const shrunk = lab.moves > 1 ? `<small>×${DISCOUNT} for each of the ${plural(lab.moves - 1, "move")} before it</small>` : "";
+      const rows = [ended
+        ? [art(kind === "treasure" ? "piece-treasure" : "piece-hole"), `${kind === "treasure" ? "Treasure" : kind === "hole" ? "Hole" : "The ending"} ${formatReward(world.reward(lab.at))}, on move ${lab.moves}${shrunk}`, endPart]
+        : [icon("log-clock"), `No treasure in ${plural(lab.moves, "move")}`, 0]];
+      if (lab.spikesHit > 0) rows.push([art("lab-spikes"), `Thorns ×${lab.spikesHit}<small>${formatReward(LAB_RULES.spikesReward)} each, shrunk the same way</small>`, rest]);
+      else if (Math.abs(rest) >= 0.005) rows.push([icon("fx-star"), "Other rewards on the way", rest]);
+      const facts = [lab.offPlan === 0 ? "Every move was Harty's move ✓" : `${plural(lab.offPlan, "move")} off Harty's plan`];
+      if (lab.slips > 0 || Object.values(world.kinds).includes("ice")) facts.push(lab.slips === 0 ? "No slips on the ice" : `The ice slipped you ${plural(lab.slips, "time")}`);
+      // The buttons, the main one first (and focused): the same choices the orange card had.
+      const hasNext = lab.level < LAB_LEVELS.length - 1;
+      const again = (main) => `<button type="button" class="lesson-tool${main ? " is-main" : ""}" data-lab="again" aria-keyshortcuts="R">${icon("icon-again")}${main ? "Try again" : "Play again"} <kbd class="lab-kbd">R</kbd></button>`;
+      const buttons = lab.beaten
+        ? (hasNext ? `<button type="button" class="lesson-tool is-main" data-lab="next">${icon("icon-run")}Next level: ${LAB_LEVELS[lab.level + 1].name}</button>`
+            : `<button type="button" class="lesson-tool is-main" data-lab="build">${icon("icon-pen")}${lab.level === LAB_YOURS ? "Change your maze" : "Make your own maze"}</button>`) +
+          `<button type="button" class="lesson-tool" data-tour="start">${icon("icon-flag")}How does Harty do it?</button>` + again(false)
+        : again(true) +
+          (hasNext ? `<button type="button" class="lesson-tool" data-lab="next">${icon("icon-run")}Next level</button>` : "") +
+          `<button type="button" class="lesson-tool" data-tour="start">${icon("icon-flag")}Show me Harty's route</button>`;
+      return `<section class="lab-end is-${tone}${still ? " is-still" : ""}" role="dialog" aria-labelledby="lab-end-title">` +
+        `<div class="lab-end-head">` +
+          (tone === "win" ? `<svg class="lab-end-spark" style="left: 64px; top: 8px" viewBox="0 0 24 24" aria-hidden="true"><use href="#fx-star"></use></svg><svg class="lab-end-spark" style="left: 12px; bottom: 8px" viewBox="0 0 24 24" aria-hidden="true"><use href="#fx-star"></use></svg>` : "") +
+          `<span class="lab-end-badge">${badge}</span>` +
+          `<div><p class="lab-end-kicker">${lab.level === LAB_YOURS ? "Your maze" : `Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`}</p><h3 id="lab-end-title">${title}</h3><p>${line}</p></div>` +
+          `<button type="button" class="lab-end-x" data-end="close">Look at the maze <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>` +
+        `</div><div class="lab-end-body">` +
+          `<div class="lab-end-vs">` +
+            `<div class="lab-end-side is-you"><span>You</span><b>${formatValue(lab.total)}</b><small>your score · ${plural(lab.moves, "move")}</small></div>` +
+            `<i aria-hidden="true">vs</i>` +
+            `<div class="lab-end-side is-ai"><span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>Harty (AI)</span><b>${formatValue(average)}</b><small>his average · ${hisRun}</small></div>` +
+          `</div>` +
+          `<p class="lab-end-gap">${gap}</p>` +
+          `<div class="lab-end-sum"><h4>How your score adds up</h4>` +
+            rows.map(([picture, text, value]) => `<div class="lab-end-row">${picture}<span>${text}</span><b class="${value > 0.005 ? "is-plus" : value < -0.005 ? "is-minus" : ""}">${signed(value)}</b></div>`).join("") +
+            `<div class="lab-end-row is-total"><span></span><span>Your score</span><b>${formatValue(lab.total)}</b></div>` +
+          `</div>` +
+          `<ul class="lab-end-facts">${facts.map((fact) => `<li>${fact}</li>`).join("")}</ul>` +
+          `<div class="next-action">${buttons}</div>` +
+        `</div></section>`;
+    }
+    // Called by renderLab once the maze is drawn: a game that just ended waits for its effects, then opens the
+    // card; a card already open is drawn again (still, no entrance); a new game forgets the old card.
+    function labEndRender(harty) {
+      if (!lab.over) {
+        clearTimeout(labEnd.timer);
+        Object.assign(labEnd, { game: null, open: false });
+      } else if (labEnd.game !== lab.rival) {
+        clearTimeout(labEnd.timer);
+        Object.assign(labEnd, { game: lab.rival, open: false });
+        labEnd.timer = setTimeout(() => labEndOpen(false), LAB_END_DELAY[lab.over] ?? 800);
+      } else if (labEnd.open && !harty) {
+        labBoard.insertAdjacentHTML("beforeend", labEndHtml(true));
+      }
+      labBox.classList.toggle("is-result-open", labEnd.open && !harty && lab.over !== "");
+    }
+    function labEndOpen(byHand) {
+      clearTimeout(labEnd.timer);
+      if (!lab.over || labEnd.game !== lab.rival) return;
+      if (labEnd.open && labBoard.querySelector(".lab-end")) return;
+      labEnd.open = true;
+      if (view !== "lab" || lab.view !== "ours") return;      // in the tour: it shows when you come back
+      labBoard.insertAdjacentHTML("beforeend", labEndHtml(false));
+      labBox.classList.add("is-result-open");
+      labBoard.querySelector(".lab-end .is-main")?.focus({ preventScroll: true });
+      if (!byHand && !lab.beaten) sfx(lab.over === "treasure" ? "pop" : "wrong");     // a win already plays its star
+    }
+    function labEndClose() {
+      labEnd.open = false;
+      labBoard.querySelector(".lab-end")?.remove();
+      labBox.classList.remove("is-result-open");
+      labPanel.querySelector('[data-lab="result"]')?.focus({ preventScroll: true });
+    }
+    labBoard.addEventListener("click", (event) => {
+      if (!event.target.closest(".lab-end")) return;
+      if (event.target.closest('[data-end="close"]')) { labEndClose(); return; }
+      const act = event.target.closest("[data-lab]")?.dataset.lab;
+      if (act === "again") labStart();
+      if (act === "next") labStart(Math.min(LAB_LEVELS.length - 1, lab.level + 1));
+      if (act === "build") labBuild();
+      labTourClick(event);
+    });
+    labPanel.addEventListener("click", (event) => {
+      if (event.target.closest("[data-lab]")?.dataset.lab === "result") labEndOpen(true);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && view === "lab" && labEnd.open && labBoard.querySelector(".lab-end")) labEndClose();
+    });
 
     // =====================================================================
     // LEARN HOW: Harty learns the maze live, in the dark.
