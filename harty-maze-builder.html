@@ -9671,9 +9671,9 @@
       }
     }
 
-    // BACKGROUND MUSIC (2026-12-10): a cheerful 8-bar loop, written here note by note and played with
-    // the same simple tones (no music file). Chords C, Am, F, G; a melody on the notes of the
-    // pentatonic scale; and a soft bass. The Music switch in the top bar turns it off.
+    // BACKGROUND MUSIC (2026-12-10): a cheerful 8-bar loop, written here note by note and played by
+    // chip voices made in the browser (no music file; see scheduleMusic). Chords C, Am, F, G; a melody on
+    // the notes of the pentatonic scale. The Music switch in the top bar turns it off.
     const MUSIC_BPM = 104;
     const MUSIC_VOLUME = 0.55;          // under the sound effects
     const MUSIC_CHORDS = [[48, 60, 64, 67], [45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62]];   // bass + triad (MIDI notes)
@@ -9683,7 +9683,7 @@
       76, null, 79, 81, 79, null, 76, null,   74, 72, 69, null, 72, null, 74, null,
       72, null, 69, 72, 74, null, 76, null,   74, null, 72, null, 67, null, null, null
     ];
-    const music = { on: true, timer: null, next: 0, step: 0, gain: null };
+    const music = { on: true, timer: null, next: 0, step: 0, gain: null, pulse: null, noise: null };
     const midi = (note) => 440 * Math.pow(2, (note - 69) / 12);
     function startMusic() {
       if (!music.on || music.timer !== null) return;
@@ -9711,29 +9711,82 @@
       if (context && music.gain) music.gain.gain.setTargetAtTime(0.0001, context.currentTime, 0.2);
     }
     // Notes are put in place a little ahead of time, so the beat stays steady.
+    // Retro arrangement (2026-12-10, to go with the retro sound effects): the same tune and chords, played
+    // by chip voices like an old game console: a pulse-wave lead, a quick arpeggio of the chord under it,
+    // a bouncing triangle bass (root, octave, root, octave) and a soft drum kit made from noise. Original
+    // music; it copies no game's songs.
+    function pulseWave(context, duty) {
+      // A pulse wave that is "on" for duty of each cycle (0.25 = the thin, bright sound of old consoles).
+      const real = new Float32Array(32);
+      const imag = new Float32Array(32);
+      for (let n = 1; n < 32; n += 1) {
+        real[n] = Math.sin(2 * Math.PI * n * duty) / (Math.PI * n);
+        imag[n] = (1 - Math.cos(2 * Math.PI * n * duty)) / (Math.PI * n);
+      }
+      return context.createPeriodicWave(real, imag);
+    }
     function scheduleMusic() {
       const context = sound.context;
       const eighth = 60 / MUSIC_BPM / 2;
+      if (!music.pulse) music.pulse = pulseWave(context, 0.25);
+      if (!music.noise) {
+        music.noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+        const data = music.noise.getChannelData(0);
+        for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      }
       while (music.next < context.currentTime + 0.5) {
         const at = music.next;
         const step = music.step;
         const [bass, ...chord] = MUSIC_CHORDS[Math.floor(step / 8) % 4];
-        const note = (frequency, length, type, volume, attack = 0.01) => {
+        // One chip note: a sharp start, held, then a quick fade (no long ring, like a console voice).
+        const note = (frequency, when, length, volume, type) => {
           const oscillator = context.createOscillator();
           const gain = context.createGain();
-          oscillator.type = type;
+          const soften = context.createBiquadFilter();
+          soften.type = "lowpass";
+          soften.frequency.value = 3400;
+          if (type === "pulse") oscillator.setPeriodicWave(music.pulse);
+          else oscillator.type = type;
           oscillator.frequency.value = frequency;
-          gain.gain.setValueAtTime(0.0001, at);
-          gain.gain.exponentialRampToValueAtTime(volume, at + attack);
-          gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-          oscillator.connect(gain).connect(music.gain);
-          oscillator.start(at);
-          oscillator.stop(at + length + 0.05);
+          gain.gain.setValueAtTime(0.0001, when);
+          gain.gain.exponentialRampToValueAtTime(volume, when + 0.004);
+          gain.gain.setValueAtTime(volume, when + length * 0.6);
+          gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+          oscillator.connect(soften).connect(gain).connect(music.gain);
+          oscillator.start(when);
+          oscillator.stop(when + length + 0.02);
         };
-        if (step % 8 === 0) chord.forEach((n) => note(midi(n), eighth * 7.5, "sine", 0.018, 0.25));   // the chord, soft and long
-        if (step % 4 === 0) note(midi(bass), eighth * 1.8, "triangle", 0.06);                       // the bass
+        // A short burst from the noise channel, for the drums.
+        const drum = (when, length, volume, type, frequency) => {
+          const source = context.createBufferSource();
+          source.buffer = music.noise;
+          const filter = context.createBiquadFilter();
+          filter.type = type;
+          filter.frequency.value = frequency;
+          const gain = context.createGain();
+          gain.gain.setValueAtTime(volume, when);
+          gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+          source.connect(filter).connect(gain).connect(music.gain);
+          source.start(when, Math.random() * 0.5, length + 0.02);
+        };
         const melody = MUSIC_MELODY[step];
-        if (melody) note(midi(melody), eighth * 1.6, "triangle", 0.035);                           // the tune
+        if (melody) note(midi(melody), at, eighth * 1.5, 0.022, "pulse");                                  // the tune
+        for (const half of [0, 1]) note(midi(chord[(step * 2 + half) % chord.length]), at + half * eighth / 2, eighth * 0.45, 0.006, "square");   // the arpeggio
+        note(midi(bass + (step % 2 ? 12 : 0)), at, eighth * 0.85, 0.035, "triangle");                      // the bass
+        if (step % 4 === 0) {                                                                               // kick
+          const kick = context.createOscillator();
+          const gain = context.createGain();
+          kick.type = "triangle";
+          kick.frequency.setValueAtTime(150, at);
+          kick.frequency.exponentialRampToValueAtTime(45, at + 0.08);
+          gain.gain.setValueAtTime(0.06, at);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.1);
+          kick.connect(gain).connect(music.gain);
+          kick.start(at);
+          kick.stop(at + 0.12);
+        }
+        if (step % 8 === 4) drum(at, 0.09, 0.018, "bandpass", 1800);                                        // snare
+        if (step % 2 === 1) drum(at, 0.025, 0.006, "highpass", 7500);                                       // hi-hat
         music.next += eighth;
         music.step = (step + 1) % MUSIC_MELODY.length;
       }
