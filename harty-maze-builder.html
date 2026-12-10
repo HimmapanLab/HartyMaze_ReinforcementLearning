@@ -10745,6 +10745,7 @@
             : "You played Harty's route exactly. The ice cost you points: that's luck, not you."]
         : tone === "close" ? [art("piece-treasure"), "So close!", "You got the treasure, but not Harty's score. There is a better route."]
         : lab.over === "time" ? [icon("log-clock"), "Out of moves!", `${LAB_RULES.moveLimit} moves and no ending.`]
+        : lab.mimic ? [art("lab-mimic"), "Game over!", "A mimic! That chest was a fake. Harty knows which one is real: he learned it by trying. Now you do too."]
         : [art("harty-ko", 16, ' class="is-pixel"'), "Game over!", lab.over !== "hole" ? "This game is over."
             : lab.offPlan === 0 && lab.slips > 0 ? "You played Harty's moves, but the ice slid you into a hole. Bad luck: it happens to him too!"
             : "You fell into a hole. Harty's route stays away from it."];
@@ -10761,7 +10762,7 @@
       const rest = lab.total - endPart;
       const shrunk = lab.moves > 1 ? `<small>×${DISCOUNT} for each of the ${plural(lab.moves - 1, "move")} before it</small>` : "";
       const rows = [ended
-        ? [art(kind === "treasure" ? "piece-treasure" : "piece-hole"), `${kind === "treasure" ? "Treasure" : kind === "hole" ? "Hole" : "The ending"} ${formatReward(world.reward(lab.at))}, on move ${lab.moves}${shrunk}`, endPart]
+        ? [art(kind === "treasure" ? "piece-treasure" : lab.mimic ? "lab-mimic" : "piece-hole"), `${kind === "treasure" ? "Treasure" : lab.mimic ? "Mimic" : kind === "hole" ? "Hole" : "The ending"} ${formatReward(world.reward(lab.at))}, on move ${lab.moves}${shrunk}`, endPart]
         : [icon("log-clock"), `No treasure in ${plural(lab.moves, "move")}`, 0]];
       if (lab.spikesHit > 0) rows.push([art("lab-spikes"), `Thorns ×${lab.spikesHit}<small>${formatReward(LAB_RULES.spikesReward)} each, shrunk the same way</small>`, rest]);
       else if (Math.abs(rest) >= 0.005) rows.push([icon("fx-star"), "Other rewards on the way", rest]);
