@@ -9920,6 +9920,31 @@
       }
       return steps;
     }
+    // A lucky win, made honest (night 2026-12-11: on Thin ice and Two portals the risky obvious way often beats Harty
+    // by luck, and the game said "You matched me!"): your same keys, played again and again with the ice's real
+    // chances, and their average score. Harty's average is the best any way can do, so a risky way averages less.
+    const LAB_LUCK_RUNS = 1000;
+    function labKeysAverage(world, keys) {
+      let sum = 0;
+      for (let run = 0; run < LAB_LUCK_RUNS; run += 1) {
+        let at = world.start, total = 0, weight = 1;
+        for (const action of keys) {
+          const outs = world.outcomes(at, action);
+          let roll = Math.random();
+          let out = outs[outs.length - 1];
+          for (const each of outs) { if (roll < each.chance) { out = each; break; } roll -= each.chance; }
+          total += weight * out.reward;
+          weight *= DISCOUNT;
+          at = out.next;
+          if (world.terminal(at)) break;
+        }
+        sum += total;
+      }
+      const average = sum / LAB_LUCK_RUNS;
+      // 1,000 runs wobble a little: only say it when it is clearly below Harty's average.
+      return average < world.values[world.start] - 0.02 ? average : null;
+    }
+
     // How many moves each square is from the treasure, around walls and holes (for the race track).
     function labDistances(world) {
       if (world.distances) return world.distances;
@@ -9974,7 +9999,7 @@
       const sameMaze = lab.at !== null && lab.revealedFor === `${level}|${world.signature}`;
       const known = sameMaze ? lab.revealed : new Set();
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, mimic: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       if (known.size > 0) {
@@ -10049,6 +10074,7 @@
       lab.total += lab.weight * out.reward;
       lab.weight *= DISCOUNT;
       lab.moves += 1;
+      lab.keys.push(action);
       lab.from = here;
       lab.at = out.next;
       lab.face = out.way;
@@ -10065,6 +10091,8 @@
         lab.stars[lab.level] = true;
         setTimeout(() => labBeep("star"), 1300);
       }
+      // A lucky win: above Harty's average, but not on his route (only the ice's luck can do that).
+      lab.luck = lab.beaten && lab.offPlan > 0 && lab.total > world.values[world.start] + 1e-9 ? labKeysAverage(world, lab.keys) : null;
       labBeep(lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
         : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step");
       if (lab.over) saveProgress();
@@ -10494,7 +10522,8 @@
       document.querySelector("#lab-where").textContent = lab.level === LAB_YOURS ? "Lab · Your maze" : `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
       // The panel: levels, the next step, the score, what happened, the floors.
       const outcome = {
-        treasure: lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
+        treasure: lab.luck !== null ? `★ A lucky win! Your keys average ${formatValue(lab.luck)} over ${LAB_LUCK_RUNS.toLocaleString("en")} games. Harty's way: ${formatValue(average)}.`
+          : lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
           : lab.total >= average - 1e-9 ? `★ Level beaten! You matched Harty's score: ${formatValue(lab.total)}. You found the best route.`
           : lab.beaten
             ? `★ Level beaten! You took Harty's route exactly. The ice slipped you, so you scored ${formatValue(lab.total)} (he averages ${formatValue(average)}): that's luck, not you.`
@@ -10756,7 +10785,8 @@
       const signed = (value) => Math.abs(value) < 0.005 ? "0" : value > 0 ? `+${formatValue(value)}` : formatValue(value);
       const star = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1-5.4-4.9 7.2-.8z" fill="#fff6c9" stroke="#1d1a3b" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
       const [badge, title, line] = tone === "win"
-        ? [star, "Level beaten!", lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
+        ? [star, "Level beaten!", lab.luck !== null ? `Lucky! The same keys, played ${LAB_LUCK_RUNS.toLocaleString("en")} times, average only ${formatValue(lab.luck)}. Harty's safer way wins in the long run.`
+            : lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
             : lab.total >= average - 1e-9 ? "You matched Harty, an AI: you found his best route!"
             : "You played Harty's route exactly. The ice cost you points: that's luck, not you."]
         : tone === "close" ? [art("piece-treasure"), "So close!", "You got the treasure, but not Harty's score. There is a better route."]
@@ -11859,6 +11889,8 @@
       const average = world.values[world.start];
       if (kind === "treasure") {
         const slips = `${lab.slips} time${lab.slips === 1 ? "" : "s"}`;
+        if (lab.luck !== null) return `Lucky you! That way scores ${formatValue(lab.luck)} on average: it often slips. I play the odds, so I average ${formatValue(average)}.`;
+        if (lab.total > average + 1e-9) return lab.offPlan === 0 ? "My moves, and the ice was kind: you beat my average! When I slip, I score less too." : "You beat my average this time: the ice was kind to you!";
         if (lab.total >= average - 1e-9) return `You matched me! Every move shrinks the ${formatReward(REWARD_TREASURE)} a little (× ${DISCOUNT}), so the shortest safe way wins.`;
         if (lab.offPlan === 0 && lab.slips > 0) return `You played my moves exactly! The ice slipped you ${slips}: that's luck, not you. When I slip, I score less too.`;
         if (lab.slips > 0) return `The treasure! The ice slipped you ${slips}, and ${lab.offPlan} of your moves ${lab.offPlan === 1 ? "was" : "were"} off my plan. Peek at How Harty sees it.`;
