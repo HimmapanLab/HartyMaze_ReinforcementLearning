@@ -9766,6 +9766,9 @@
       return false;
     }
 
+    // The tries count in words: "about 150", rounded to 50 (the run is random, so the exact number changes).
+    const labTriesText = (level) => labTriesToLearn(level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(level) / 50) * 50 || 50).toLocaleString("en")}`;
+
     // "Your maze" (KP 2026-12-10: "when I edit a maze, the game actually doesn't allow me and Harty to go through
     // the stages again"): one more Lab level after the 3, made from the maze in the builder.
     const LAB_YOURS = LAB_LEVELS.length;
@@ -9889,13 +9892,13 @@
     // Only how far he is from the treasure shows, never where he is.
     function labRivalRun(world) {
       const steps = [];
-      let at = world.start;
-      let total = 0;
-      let weight = 1;
       // His run is one game with the ice's luck; the score to beat is his average (night 2026-12-11: the card
       // said "His score: 0.21" while the stats said "Harty's average 0.17", with nothing to tie them together).
       const average = world.values[world.start];
       const toBeat = (total) => Math.abs(total - average) < 0.005 ? "" : ` His average, the score to beat: <b>${formatValue(average)}</b>.`;
+      let at = world.start;
+      let total = 0;
+      let weight = 1;
       while (steps.length < LAB_RULES.moveLimit) {
         const action = world.best[at];
         const outs = world.outcomes(at, action);
@@ -10074,7 +10077,7 @@
     function labKeyHtml(kindsHere) {
       const art = (href) => `<span class="lab-key-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${href}"></use></svg></span>`;
       const rows = [
-        [art("piece-harty"), "Harty", "That's you: the agent."],
+        [art("piece-harty"), "Harty", "You move him: the agent."],
         [art("piece-treasure"), "Treasure", `${formatReward(REWARD_TREASURE)}, and you win.`],
         ...(kindsHere.has("hole") ? [[art("piece-hole"), "Hole", `${formatReward(REWARD_HOLE)}, and the game is over.`]] : []),
         ...(kindsHere.has("spikes") ? [[art("lab-spikes"), "Thorns", `${formatReward(LAB_RULES.spikesReward)}, and you keep going. Hidden!`]] : []),
@@ -10527,13 +10530,13 @@
         labPanel.innerHTML = levels +
         `<h2 class="lesson-title">You vs Harty, an AI</h2>` +
         // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
-        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesToLearn(lab.level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(lab.level) / 50) * 50 || 50).toLocaleString("en")}`} tries in the dark. Can you beat his score?</p>`) +
+        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesText(lab.level)} tries in the dark. Can you beat his score?</p>`) +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo${lab.over ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
           `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
           // KP 2026-12-11: "can we put the retry button somewhere a little easier to find?": in the orange card,
           // the same place as Try again when a game ends.
-          (!lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
+          (lab.intro && !lab.over ? "" : !lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
             ? `<div class="next-action">` +
               (lab.level < LAB_LEVELS.length - 1
                 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>`
@@ -10613,12 +10616,12 @@
         const chip = (value, text) => `<span class="lab-chip ${value > 0 ? "is-good" : "is-bad"}">${text}</span>`;
         cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3>` +
           `<p class="lab-intro-goal"><b>The goal: beat Harty's score.</b> Reaching the treasure is not enough: find the best route, like he did.</p><ul>` +
-          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You are Harty. In reinforcement learning he is the <b>agent</b>.</span></li>` +
+          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty. In reinforcement learning, the one who moves is the <b>agent</b>.</span></li>` +
           `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
           `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
           (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
           `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the computer, learned this maze with no map, by trying it thousands of times. Match his score to beat the level.</p>` +
+          `</ul><p>Harty, the AI, already learned this maze by himself, with no map: ${labTriesText(lab.level)} tries. Match his score to beat the level.</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
