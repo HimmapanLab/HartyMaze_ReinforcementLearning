@@ -19,13 +19,14 @@ The whole app is one file, `harty-maze-builder.html`. It needs no server and no 
 
 **Easiest (Mac):** double-click `Start Harty booth.command`. Chrome opens full screen in kiosk mode (no tabs, no address bar, no bookmarks) with booth mode on, and the screen stays awake. Press ⌘Q to leave. (The first time, macOS may ask before running it: right-click it, choose Open, then Open.)
 
-**From the page itself:** press **Booth mode** at the bottom of Home (press it again to leave), and use the browser's own full screen. Opening the page as `harty-maze-builder.html?booth` does the same, and `BOOTH_MODE = true` at the top of the script turns it on for good. The **Sound** switch at the top turns all sounds on or off.
+**From the page itself:** press **Booth mode** at the bottom of Home, and use the browser's own full screen. To leave booth mode, open the page again without `?booth` (in kiosk mode, press ⌘Q first). Visitors get no button for it. Opening the page as `harty-maze-builder.html?booth` does the same, and `BOOTH_MODE = true` at the top of the script turns it on for good. The **Sound** switch at the top turns all sounds on or off.
 
 In booth mode:
 
 - nothing is saved, so every visitor starts fresh;
 - after 90 seconds with no tap, click or key, a "Still there?" countdown starts, and after 10 more seconds the page goes back to Home as new (open dialogs close, the maze empties, the Lab goes back to level 1). It never interrupts while Harty is moving;
-- Home is one clear start: two big buttons, **Play** (the Lab's hardest level, "The big maze") and **Learn how** (chapter 1, on the 6 × 6 maze with ice and spikes), and one small link to all the chapters and the maze builder. After a Lab level, "Watch Harty learn it" opens chapter 8 on that same maze ("Learn until he finds it" does the many tries for you).
+- Home is one clear start: a line that says what reinforcement learning is, then two big buttons with a time on each, **Play** (the Lab's hardest level, "The big maze", about 2 minutes) and **Learn how** (about 5 minutes: chapter 1 on the 6 × 6 maze with ice and thorns, then "How Harty sees it" on the big maze), and one small link to all the chapters and the maze builder. After a Lab level, "Watch Harty learn it" opens chapter 8 on that same maze ("Learn until he finds it" does the many tries for you);
+- the top bars show only Music, Sound and Home: How to play, Words, Credits, the Dark switch and Edit maze are hidden, and so is the Booth mode switch.
 
 The times are `BOOTH_IDLE_SECONDS` and `BOOTH_COUNTDOWN_SECONDS` at the top of the script. Switch off notifications (Do Not Disturb) for the day.
 

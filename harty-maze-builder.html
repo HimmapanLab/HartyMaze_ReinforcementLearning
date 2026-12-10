@@ -181,6 +181,22 @@
     .lab-tour-text { font: 700 1.02rem/1.4 var(--font-body); }
     .lab-tour-back { align-self: flex-start; color: var(--chalk); }
     .lab-harty.is-tour { transition: left 300ms ease, top 300ms ease; }
+    .lab-key { display: grid; gap: 6px; padding: 10px 12px; border: 2px solid var(--rule); border-radius: 14px; }
+    .lab-key h3 { margin: 0 0 2px; font: 800 0.95rem var(--font-display); }
+    .lab-key-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--chalk-dim); font-size: 0.84rem; line-height: 1.3; }
+    .lab-key-row b { color: var(--chalk); }
+    .lab-key-art { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--floor); }
+    .lab-key-art svg { width: 30px; height: 30px; }
+    .lab-key-wall { display: block; width: 26px; height: 6px; border-radius: 3px; background: #1d1a3b; }
+    .lab-tries { display: grid; gap: 6px; padding: 10px; border: 2px solid var(--rule); border-radius: 14px; }
+    .lab-tries h3 { margin: 0; font: 800 0.95rem var(--font-display); }
+    .lab-tries-map { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--floor); }
+    .lab-tries-map i { display: grid; place-items: center; transition: background-color 250ms ease; }
+    .lab-tries-map i svg { width: 80%; height: 80%; }
+    .lab-tries-dot { position: absolute; width: 9%; height: 9%; translate: -50% -50%; border: 2px solid var(--ink); border-radius: 50%; background: var(--harty); transition: left 60ms linear, top 60ms linear; }
+    .lab-tries p { margin: 0; color: var(--chalk-dim); font-size: 0.85rem; }
+    .lab-tries p b { color: var(--chalk); font: 900 1.05rem var(--font-display); }
+    .lab-tries .text-btn { justify-self: start; min-height: 32px; padding: 0; color: var(--accent-text); }
     .lab-board.is-walk .lab-cell:not(.is-way) .lab-arrow { opacity: 0.25; }
     .lab-board.is-walk .lab-cell.is-way .lab-arrow { background: var(--harty); }
     .lab-harty.is-tour.is-win svg { animation: lab-win 800ms ease; }
@@ -231,6 +247,8 @@
     .home-hello { flex: 1 1 380px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .home-hello h2 { margin: 0; font: 800 2.1rem/1.12 var(--font-display); }
     .home-hello p { margin: 0; color: var(--chalk-dim); font-size: 1.1rem; }
+    .home-hello .home-what { max-width: 640px; color: var(--chalk); font: 600 1.08rem/1.45 var(--font-body); }
+    .home-what b { font-weight: 800; }
     .home-next { flex: 1 1 340px; max-width: 470px; margin: 0; align-content: start; }
     .home-area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
     .home-area-head h2 { margin: 0; font: 800 1.6rem var(--font-display); }
@@ -418,6 +436,18 @@
     .theme-switch[aria-checked="true"] .theme-knob { background: var(--chalk); }
     .theme-switch[aria-checked="true"] .theme-knob::after { transform: translateX(16px); background: var(--slate); }
     .theme-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .music-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; touch-action: manipulation; }
+    .music-btn svg { width: 20px; height: 20px; }
+    .music-btn .music-off { display: none; }
+    .music-btn[aria-pressed="false"] .music-off { display: inline; }
+    .music-btn[aria-pressed="false"] { color: var(--chalk-dim); }
+    .music-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    /* A term with a meaning: dotted underline; hover, tap or focus shows its card (TERMS). */
+    b.term { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: help; }
+    .lesson-todo b.term { text-decoration: underline dotted; text-decoration-thickness: 2px; }
+    .term-tip { position: fixed; z-index: 60; max-width: 300px; padding: 10px 12px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); font: 600 0.95rem/1.35 var(--font-body); pointer-events: none; }
+    .term-tip b { display: block; margin-bottom: 2px; font: 800 1rem var(--font-display); text-transform: capitalize; }
+    .term-tip[hidden] { display: none; }
     .sound-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; touch-action: manipulation; }
     .sound-btn svg { width: 20px; height: 20px; }
     .sound-btn .sound-off, .sound-btn[aria-pressed="false"] .sound-waves { display: none; }
@@ -1224,6 +1254,7 @@
     .is-booth:not(.booth-all) .home-hero { justify-content: center; }
     .is-booth:not(.booth-all) .home-hello { flex: 0 1 760px; align-items: center; text-align: center; }
     .is-booth:not(.booth-all) .home-hello h2 { font-size: 2.6rem; }
+    .is-booth:not(.booth-all) .home-hello .home-what { max-width: 700px; font-size: 1.25rem; }
     .is-booth:not(.booth-all) .home-chat { width: 100%; text-align: left; }
     /* The start sits in the middle of the screen: the bar stays at the top and the footer at the bottom. */
     .is-booth:not(.booth-all) .home { min-height: 860px; }
@@ -1235,6 +1266,7 @@
     .booth-choice svg { width: 44px; height: 44px; }
     .booth-choice strong { font: 900 2rem var(--font-display); }
     .booth-choice span { font: 700 1.05rem/1.3 var(--font-body); }
+    .booth-choice .booth-time { margin-top: 4px; padding: 2px 12px; border: 2px solid currentColor; border-radius: 999px; font: 800 0.92rem var(--font-body); font-style: normal; opacity: 0.85; }
     .booth-choice:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--slate-deep); }
     .booth-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .booth-more { margin: 0; color: var(--chalk-dim); font-size: 1rem; }
@@ -1321,6 +1353,7 @@
 
     /* The steps of the lesson: a row of numbered circles. Each one jumps to its step. */
     .lesson-steps { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 10px -4px; padding: 0; list-style: none; }
+    .lesson-steps[hidden] { display: none; }
     .lesson-step {
       display: grid;
       place-items: center;
@@ -2213,8 +2246,8 @@
 <path class="dd-b" d="M30 58 q40 -30 80 0 v40 h-80 z M30 70 h80 M66 64 v14"/><path class="dd-c" d="M24 40 l6 6 M114 36 l-6 8 M70 22 v10"/></g>
 <text x="70" y="116" class="dd-text" text-anchor="middle">+1 !!</text></svg>
 <svg class="doodle" viewBox="0 0 140 110" aria-hidden="true"><g filter="url(#chalk)" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M18 74 L32 34 L46 74 M46 74 L60 24 L74 74 M74 74 L88 34 L102 74 M14 74 H106 V84 H14 Z"/></g>
-<text x="70" y="104" class="dd-text" text-anchor="middle">ouch! −0.5</text></svg></div>
+<path class="dd-c" d="M14 78 C 40 70, 70 52, 120 40"/><path d="M34 72 l-6 -12 M52 64 l2 -13 M70 56 l-5 -12 M88 50 l4 -12 M104 44 l-3 -12 M44 68 l7 9 M78 53 l7 9 M98 46 l6 8"/><path class="dd-a" d="M60 58 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M112 42 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0"/></g>
+<text x="70" y="104" class="dd-text" text-anchor="middle">thorns! ouch −0.5</text></svg></div>
   <div class="home-art is-right" aria-hidden="true"><svg class="doodle" viewBox="0 0 130 120" aria-hidden="true"><g filter="url(#chalk)" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M30 30 h60 v60 h-60 z M30 30 l14 -14 h60 l-14 14 M104 16 v60 l-14 14"/></g>
 <g class="dd-a" fill="currentColor"><circle cx="45" cy="45" r="5"/><circle cx="60" cy="60" r="5"/><circle cx="75" cy="75" r="5"/></g>
@@ -2232,15 +2265,18 @@
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
       </div>
       <div class="home-top-right">
+        <button class="music-btn" type="button" aria-pressed="true" title="Music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="music-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Music</span></button>
         <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
-        <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
-        <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+        <p class="home-links booth-hide"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
+        <button class="theme-switch booth-hide" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       </div>
     </header>
 
     <section class="home-hero">
       <div class="home-hello">
         <h2 id="home-title">Learn how a computer learns, with Harty.</h2>
+        <!-- What this is, in one line that stays put (KP 2026-12-10: Home must say it is reinforcement learning). -->
+        <p class="home-what">Harty learns by <b>trial and error</b>. Nobody shows him the way: he tries moves, gets <b>rewards</b>, and slowly gets better. This is called <b>reinforcement learning</b>.</p>
         <!-- Harty talks: a new line every few seconds, or when you tap him (HOME_CHAT in the script). -->
         <div class="home-chat">
           <button id="home-harty" class="home-harty" type="button" aria-label="Harty. Tap him to hear more.">
@@ -2264,14 +2300,16 @@
     <section class="booth-start" aria-label="Start here">
       <div class="booth-choices">
         <button id="booth-play" class="booth-choice is-play" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>
           <strong>Play</strong>
           <span>Can you beat Harty at his biggest maze?</span>
+          <em class="booth-time">About 2 minutes</em>
         </button>
         <button id="booth-learn" class="booth-choice" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-run"></use></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-learn"></use></svg>
           <strong>Learn how</strong>
-          <span>See how Harty learns, step by step.</span>
+          <span>The basics, then how Harty learned his maze.</span>
+          <em class="booth-time">About 5 minutes</em>
         </button>
       </div>
       <p class="booth-more"><button id="booth-all" class="link-btn" type="button">All chapters</button> · <button id="booth-build" class="link-btn" type="button">Build a maze</button></p>
@@ -2298,17 +2336,17 @@
         </button>
         <button id="home-lab" class="home-card" type="button">
           <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
-          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>4 levels with hidden spikes and slippery ice. Can you match Harty?</small></span>
+          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>4 levels with hidden thorns and slippery ice. Can you match Harty?</small></span>
           <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </section>
 
-    <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez<span class="booth-hide"> · <button id="home-start-over" class="link-btn" type="button">Start over</button></span><span class="booth-back"> · <button id="booth-back" class="link-btn" type="button">Back to the start</button></span> · <button id="booth-toggle" class="link-btn" type="button">Booth mode</button></p></footer>
+    <footer class="home-foot"><p>Made by Khant Phyo Wai · Advisor: Irving Gomez<span class="booth-hide"> · <button id="home-start-over" class="link-btn" type="button">Start over</button></span><span class="booth-back"> · <button id="booth-back" class="link-btn" type="button">Back to the start</button></span><span class="booth-hide"> · <button id="booth-toggle" class="link-btn" type="button">Booth mode</button></span></p></footer>
   </main>
 
   <!-- THE LAB: play yourself (stage 17). Its own mazes, so the class's maze is never touched.
-       The floors: hidden spikes and slippery ice (see LAB_RULES). -->
+       The floors: hidden thorns and slippery ice (see LAB_RULES). -->
   <main id="lab" class="lab" aria-label="Lab: play yourself">
     <header class="brand lab-top">
       <div class="brand-text">
@@ -2317,8 +2355,9 @@
       </div>
       <p id="lab-where" class="top-where">Lab</p>
       <span class="brand-gap"></span>
-      <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
-      <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+      <button class="music-btn" type="button" aria-pressed="true" title="Music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="music-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Music</span></button>
+        <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
+      <button class="theme-switch booth-hide" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <button class="run-btn is-stop" type="button" data-go-home><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"></use></svg><span>Home</span></button>
     </header>
     <aside id="lab-panel" class="lab-panel"></aside>
@@ -2338,11 +2377,12 @@
       </div>
       <p id="top-where" class="top-where"></p>
       <span class="brand-gap"></span>
-      <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
-      <p class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
-      <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
+      <button class="music-btn" type="button" aria-pressed="true" title="Music on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/><path class="music-off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Music</span></button>
+        <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
+      <p class="brand-links booth-hide"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
+      <button class="theme-switch booth-hide" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <!-- In the lesson: go back to the builder, like Stop used to. -->
-      <button id="edit-maze" class="edit-btn run-only" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Edit maze</button>
+      <button id="edit-maze" class="edit-btn run-only booth-hide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Edit maze</button>
       <!-- Done while building, Home during the lesson. -->
       <button id="run" class="run-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use id="run-icon" href="#icon-run"></use></svg>
@@ -2428,7 +2468,7 @@
             <button class="token" type="button" data-type="spikes" style="--i: 5">
               <span class="token-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-spikes"></use></svg></span>
               <span class="token-badge" hidden></span>
-              <span class="token-name">Spikes</span>
+              <span class="token-name">Thorns</span>
               <span class="token-info">−0.5, go on</span>
             </button>
           </div>
@@ -2560,7 +2600,7 @@
         </div>
         <button id="example-ice" class="text-btn example-ice" type="button">
           <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg>
-          Ice and spikes example
+          Ice and thorns example
         </button>
       </section>
       <!-- Walk Harty around the maze while building it, like the professor's HartyPlay notebook. -->
@@ -2667,7 +2707,7 @@
         <ul class="how-to-list">
           <li><strong>Drag</strong> Harty and the treasure onto the maze, or tap a piece and then tap a square.</li>
           <li><strong>Holes</strong> end Harty's try. <strong>Portals</strong> come in pairs: step into one, pop out of the other.</li>
-          <li><strong>Ice</strong> is slippery: a move from ice goes your way 7 times in 10, and each other way 1 time in 10. <strong>Spikes</strong> cost −0.5, and the try goes on.</li>
+          <li><strong>Ice</strong> is slippery: a move from ice goes your way 7 times in 10, and each other way 1 time in 10. <strong>Thorns</strong> cost −0.5, and the try goes on.</li>
           <li>
             <strong>Walls</strong> go between the dots.
             <span data-walls="draw"><span class="builder-name">Draw walls:</span> Tap a dot, then the dot next to it.</span>
@@ -2676,7 +2716,7 @@
           </li>
           <li><strong>Mistakes</strong> are fine. Undo takes back a step. To remove something, drag a piece off the maze or tap a wall.</li>
           <li><strong>Try it:</strong> walk Harty around your maze with W A S D, the arrow keys or the arrow pad.</li>
-          <li><strong>No time?</strong> Press Example maze for a ready-made one, or Ice and spikes example.</li>
+          <li><strong>No time?</strong> Press Example maze for a ready-made one, or Ice and thorns example.</li>
         </ul>
       </section>
 
@@ -2779,7 +2819,7 @@
           <li>The maze builder: pieces to drag and drop, walls to draw or drop in as shapes, portals, maze sizes, example mazes, and walking Harty around.</li>
           <li>The learning engine in JavaScript, checked against the project's Python code.</li>
           <li>The lesson in 8 chapters: policy evaluation, policy improvement, policy iteration, value iteration, the discount, learning from tries (Monte Carlo and TD) and Q-learning, with live values, sweeps, quick checks and "your turn" games.</li>
-          <li>Slippery ice and hidden spikes, from the advisor's review, in the builder, every chapter and the Lab.</li>
+          <li>Slippery ice and hidden thorns, from the advisor's review, in the builder, every chapter and the Lab.</li>
           <li>Harty's animations, the how-to guide, and the layouts for computers, tablets and phones.</li>
           <li>The Docker setup for hosting it on a server.</li>
         </ul>
@@ -2873,7 +2913,7 @@
     // The two floors from the advisor's review (stage 19). The builder has them as pieces, and every
     // chapter and the Lab use the same rules.
     const ICE_KEEPS_COURSE = 0.7;       // on ice a move goes the chosen way 7 times in 10, and each other way 1 time in 10
-    const REWARD_SPIKES = -0.5;         // ASSUMPTION: landing on spikes hurts, but the try goes on
+    const REWARD_SPIKES = -0.5;         // ASSUMPTION: landing on thorns hurts, but the try goes on
     const DISCOUNT = 0.9;               // the notebook's DISCOUNT_RATE (gamma): closer to 1 = more patient
     const MAX_MOVES_PER_ATTEMPT = 50;   // an episode is cut off after this many moves
     const HAND_MOVE_TIME_MS = 380;      // how long Harty takes for a move the class chose
@@ -3363,12 +3403,12 @@
 
     // Names used in messages to students.
     function titleOf(type) {
-      return { harty: "Harty", treasure: "Treasure", hole: "Hole", portal: "Portal", ice: "Ice", spikes: "Spikes" }[type];
+      return { harty: "Harty", treasure: "Treasure", hole: "Hole", portal: "Portal", ice: "Ice", spikes: "Thorns" }[type];
     }
 
     function describe(piece) {
       if (piece.type === "portal") return `portal ${piece.pair + 1}`;
-      return { harty: "Harty", treasure: "the treasure", hole: "a hole", ice: "ice", spikes: "spikes" }[piece.type];
+      return { harty: "Harty", treasure: "the treasure", hole: "a hole", ice: "ice", spikes: "thorns" }[piece.type];
     }
 
     function findCell(type) {
@@ -3538,10 +3578,10 @@
           : `Portal ${piece.pair + 1} linked! It only goes one way.`);
       } else if ((type === "hole" || type === "ice" || type === "spikes") && byTapping && KEEP_HOLDING_HOLES) {
         holding = { type, from: null };
-        note({ hole: `Hole dug on ${squareName(target)}.`, ice: `Ice on ${squareName(target)}.`, spikes: `Spikes on ${squareName(target)}.` }[type] + " Tap more squares for more.");
+        note({ hole: `Hole dug on ${squareName(target)}.`, ice: `Ice on ${squareName(target)}.`, spikes: `Thorns on ${squareName(target)}.` }[type] + " Tap more squares for more.");
       } else {
         note({ harty: "Here I am!", treasure: `Treasure hidden. Reaching it is my reward: ${formatReward(REWARD_TREASURE)}.`, hole: `Hole dug on ${squareName(target)}. Falling in costs me ${formatReward(REWARD_HOLE)} and ends my try.`,
-          ice: `Ice on ${squareName(target)}: moves from here slip 3 times in 10.`, spikes: `Spikes on ${squareName(target)}: ${formatReward(REWARD_SPIKES)}, and the try goes on.` }[type]);
+          ice: `Ice on ${squareName(target)}: moves from here slip 3 times in 10.`, spikes: `Thorns on ${squareName(target)}: ${formatReward(REWARD_SPIKES)}, and the try goes on.` }[type]);
       }
       refresh();
       celebrate(piece, target, isNew);
@@ -3669,7 +3709,7 @@
       example.walls.forEach((key) => { walls.add(key); justBuilt.add(key); });
       example.pieces.forEach(([key, piece]) => { pieces.set(key, piece); justPlaced.add(key); });
       if (!quietly) note(drawing === ICE_EXAMPLE
-        ? "Ice and spikes! Moves from ice slip 3 times in 10. Spikes cost −0.5. Undo brings yours back."
+        ? "Ice and thorns! Moves from ice slip 3 times in 10. Thorns cost −0.5. Undo brings yours back."
         : "Example maze loaded. Undo brings yours back.");
       refresh();
     }
@@ -4684,7 +4724,7 @@
           treasure: "Tap a square to hide the treasure.",
           hole: "Tap a square to dig a hole.",
           ice: "Tap squares to make them icy.",
-          spikes: "Tap squares to hide spikes."
+          spikes: "Tap squares to hide thorns."
         }[type];
       }
       if (selectedDot !== null) return "Now tap a glowing dot beside it to build a wall.";
@@ -5351,6 +5391,9 @@
     ];
 
     let run = null;          // the lesson on screen, or null while building
+    // The booth's "Learn how" (2026-12-10): chapter 1 only, then the Lab's "How Harty sees it" on the
+    // big maze. The full course (51 steps) is too long for a visitor; "All chapters" still has it.
+    let learnShort = false;
     let runSpeed = 1;        // 1, 2 or 4, from the speed buttons
 
     // Thrown to cut a movement short when the class moves to another slide or presses Stop.
@@ -5620,12 +5663,13 @@
 
     function showLessonText(slide) {
       chapterButtons.forEach((button, chapter) => {
-        const done = chapter > 0 && chapter < slide.chapter;
+        const done = chapter > 0 && chapter !== slide.chapter && chaptersDone.has(chapter);
         button.classList.toggle("is-now", chapter === slide.chapter);
         button.classList.toggle("is-done", done);
         if (chapter > 0) button.firstElementChild.textContent = done ? "✓" : String(chapter);
         button.setAttribute("aria-current", chapter === slide.chapter ? "step" : "false");
       });
+      lessonSteps.hidden = learnShort;
       const inChapter = run.slides.filter((other) => other.chapter === slide.chapter);
       lessonCount.textContent = `Step ${inChapter.indexOf(slide) + 1} of ${inChapter.length}`;
       topWhere.textContent = `Chapter ${slide.chapter} · ${LESSON_CHAPTERS[slide.chapter - 1].name}`;
@@ -5753,6 +5797,10 @@
 
     function nextSlide() {
       if (run === null) return;
+      if (learnShort && run.slides[run.slide + 1]?.chapter !== run.slides[run.slide].chapter) {
+        learnTour();
+        return;
+      }
       if (run.slide === run.slides.length - 1) {
         goHome();
       } else {
@@ -5837,7 +5885,7 @@
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
         todo: `Find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
-        text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for spikes (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
+        text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for thorns (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
         show: () => markRewards(maze)
       });
       add(1, {
@@ -5875,7 +5923,9 @@
         thought: "?",
         say: "You can see the way. I have to work it out!",
         todo: "",                // the next-chapter button is added at the end of buildSlides
-        text: "<ul class=\"lesson-list\"><li>Harty is the <b>agent</b>, the maze is his <b>environment</b>, and each square is a <b>state</b>.</li><li>Each <b>action</b> earns a <b>reward</b>. One try is an <b>episode</b>.</li><li>The <b>return</b> adds up an episode's rewards, and later ones count less.</li></ul>Harty knows the rules, but not which moves pay off later. He learns in three steps: find out how good his way of choosing moves is (chapter 2), improve it (chapter 3), and repeat (chapter 4).",
+        text: "<ul class=\"lesson-list\"><li>Harty is the <b>agent</b>, the maze is his <b>environment</b>, and each square is a <b>state</b>.</li><li>Each <b>action</b> earns a <b>reward</b>. One try is an <b>episode</b>.</li><li>The <b>return</b> adds up an episode's rewards, and later ones count less.</li></ul>" + (learnShort
+          ? "Harty knows the rules, but not which moves pay off later. Next: how he worked out his biggest maze, by trial and error."
+          : "Harty knows the rules, but not which moves pay off later. He learns in three steps: find out how good his way of choosing moves is (chapter 2), improve it (chapter 3), and repeat (chapter 4)."),
         play: lightRecipe
       });
 
@@ -6546,7 +6596,7 @@
           ? `Every square has the same 4 moves. Into a wall, Harty stays put. From ice, a move goes his way ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10.`
           : "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
         "Rewards": maze.spikes.size > 0
-          ? `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Spikes give ${formatReward(REWARD_SPIKES)}, and the try goes on.`
+          ? `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Thorns give ${formatReward(REWARD_SPIKES)}, and the try goes on.`
           : `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Every other move gives ${formatReward(REWARD_STEP)}.`,
         "The return": returnText,
         "Your try": returnText,
@@ -6649,6 +6699,9 @@
           const next = slide.chapter + 1;
           if (next > LESSON_CHAPTERS.length) {
             slide.todo = "You finished the course! Press <b>Finish</b>, then try the Lab.";
+            slide.tools = [];
+          } else if (learnShort) {
+            slide.todo = "Press <b>Next</b> to see how Harty learned his biggest maze.";
             slide.tools = [];
           } else {
             slide.todo = `Press <b>Next</b> for chapter ${next}, ${LESSON_CHAPTERS[next - 1].name}.` + (isExtra(next) ? " It is an extra you can skip." : "");
@@ -7623,7 +7676,7 @@
           ...(c.maze.ice.size > 0 ? [ideaOp("·"), ideaGroup(ideaArt("lab-ice", true) + `<span class="idea-ice-odds">${Math.round(ICE_KEEPS_COURSE * 100)}%</span>`, "ice: may slip")] : []))
       }),
       rewards: (c) => ({
-        label: `Rewards: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole,${c.maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for spikes,` : ""} ${formatReward(REWARD_STEP)} for any other move.`,
+        label: `Rewards: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole,${c.maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for thorns,` : ""} ${formatReward(REWARD_STEP)} for any other move.`,
         html: ideaRow(
           ideaGroup(ideaArt("piece-treasure") + ideaChip(REWARD_TREASURE, formatReward(REWARD_TREASURE)), "ends the try"),
           ...(c.holes ? [ideaGroup(ideaArt("piece-hole") + ideaChip(REWARD_HOLE, formatReward(REWARD_HOLE)), "ends the try")] : []),
@@ -9130,7 +9183,7 @@
     // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
     // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
     // Tablets held upright and phones keep their one-column page.
-    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 880] };   // home: 8 chapters and Harty's chat
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 910] };   // home: 8 chapters, Harty's chat, the "what is RL" line
     const appBox = document.querySelector(".app");
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
@@ -9147,6 +9200,7 @@
     window.addEventListener("resize", fitToScreen);
 
     function goHome() {
+      learnShort = false;
       if (run !== null) leaveRun();
       stopEverything();
       showView("home");
@@ -9208,7 +9262,8 @@
 
     // Start a chapter on the maze as it is. A blank maze gets the example maze first, so Learn
     // works straight away. If a maze the class started can't run yet, the builder says why.
-    function startChapter(chapter) {
+    function startChapter(chapter, short = false) {
+      learnShort = short;
       // A blank maze gets an example: in booth mode the 6 × 6 one with ice and spikes (more to see).
       if (walls.size === 0 && pieces.size === 0) loadExample(true, booth ? ICE_EXAMPLE : undefined);
       const problem = whyRunIsBlocked();
@@ -9228,7 +9283,18 @@
       labStart(LAB_LEVELS.length - 1);      // the hardest level: the easier ones are one tap away
       showView("lab");
     });
-    document.querySelector("#booth-learn").addEventListener("click", () => startChapter(1));
+    document.querySelector("#booth-learn").addEventListener("click", () => startChapter(1, true));
+
+    // The end of the short path: the Lab's big maze, straight into "How Harty sees it".
+    function learnTour() {
+      learnShort = false;
+      if (run !== null) leaveRun();
+      stopEverything();
+      labStart(LAB_LEVELS.length - 1);
+      Object.assign(lab, { intro: false, view: "harty", tour: 0, fromLearn: true });
+      showView("lab");
+      hartyVoice(LAB_TOUR[0].say);
+    }
     document.querySelector("#booth-build").addEventListener("click", () => {
       showView("build");
       refresh();
@@ -9257,7 +9323,7 @@
     // =====================================================================
     // THE LAB: play yourself (stage 17)
     // Three levels on their own mazes, so the class's maze is never touched. The two floors from the
-    // advisor's review, with the same rules as everywhere else: slippery ice and hidden spikes.
+    // advisor's review, with the same rules as everywhere else: slippery ice and hidden thorns.
     // "How Harty sees it" shows what the computer knows: every trap, the value of each square, his
     // best move, and its chances.
     // =====================================================================
@@ -9267,38 +9333,49 @@
       spikesReward: REWARD_SPIKES,        // spikes hurt, but the game goes on
       moveLimit: 60
     };
-    // Each map: . floor  S Harty  T treasure  O hole  I ice  X spikes (hidden until Harty steps on
-    // them). Walls are pairs of squares ("row,column"). Checked with value iteration (2026-11-26):
-    //   1. the short way down column F has 2 hidden spikes; Harty takes the long way round (start 0.17)
-    //   2. Harty crosses the middle of the ice, not its edges by the holes (start 0.40)
-    //   3. both: he crosses the middle of the ice and steps round the spikes on D7 (start 0.33)
+    // Each map: . floor  S Harty  T treasure  O hole  I ice  X thorns (hidden until Harty steps on
+    // them). Walls are pairs of squares ("row,column"). Real mazes since 2026-12-10 (KP: "make it look
+    // more like a challenging maze"): made by a maze generator (corridors, dead ends, a few loops) with
+    // the traps put where they matter, and checked with value iteration: Harty's best way is never the
+    // obvious one.
     const LAB_LEVELS = [
-      { name: "Hidden spikes", about: "The short way looks clear. Is it?",
-        map: ["S.....", "......", ".....X", "......", ".....X", ".....T"],
-        walls: [["1,4", "1,5"], ["2,4", "2,5"], ["3,4", "3,5"], ["4,4", "4,5"],
-                ["1,0", "2,0"], ["1,1", "2,1"], ["1,2", "2,2"], ["1,3", "2,3"],
-                ["3,1", "4,1"], ["3,2", "4,2"], ["3,3", "4,3"], ["3,4", "4,4"]] },
-      { name: "Slippery ice", about: "Ice next to holes. Where is it safe to cross?",
-        map: [".S....", "......", "OIIIIO", "OIIIIO", "......", "....T."], walls: [] },
-      { name: "Ice and spikes", about: "Slippery ice, holes and hidden spikes.",
-        map: ["...S....", "........", "........", "OOIIIOO.", "OOIIIOO.", ".......X", "...X....", "...T...."],
-        walls: [["1,0", "1,1"], ["2,0", "2,1"], ["1,6", "2,6"], ["1,7", "2,7"], ["6,5", "6,6"], ["5,5", "6,5"]] },
-      // 4. The hard one (2026-12-10, for the booth): 4 hidden spikes, an ice field between holes, and a
-      // walled corridor down the right that looks like the short way. Checked with value iteration:
-      // Harty's average 0.20; his 14-move way slips past C3 and D6 and crosses the ice in column E.
-      { name: "The big maze", about: "Hidden spikes, slippery ice and holes. The hardest one!",
-        map: ["S.......", "........", "..X....X", "OOIIIIO.", "OOIIIIO.", "...X...X", "........", ".......T"],
-        walls: [["1,6", "1,7"], ["2,6", "2,7"], ["3,6", "3,7"], ["4,6", "4,7"], ["5,6", "5,7"], ["6,6", "6,7"],
-                ["0,2", "1,2"], ["0,3", "1,3"], ["0,4", "1,4"], ["0,5", "1,5"],
-                ["6,1", "7,1"], ["6,2", "7,2"], ["6,3", "7,3"], ["6,4", "7,4"], ["6,5", "7,5"]] }
+      // a 6 × 6 maze; two hidden thorns on the short way: Harty goes round (16 moves, not 10), average 0.21
+      { name: "Hidden thorns", about: "The short way looks clear. Is it?",
+        map: ["S...O.", "..O...", "......", ".X.X..", "......", ".....T"],
+        walls: [["0,0", "0,1"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,1", "1,2"],
+                ["1,2", "1,3"], ["1,3", "2,3"], ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
+                ["2,4", "2,5"], ["3,0", "3,1"], ["3,2", "4,2"], ["3,3", "3,4"], ["3,4", "4,4"], ["4,1", "4,2"],
+                ["4,3", "4,4"], ["4,5", "5,5"], ["5,1", "5,2"]] },
+      // a 6 × 6 maze; a corridor of ice with holes beside it (average 0.28)
+      { name: "Slippery ice", about: "An icy corridor beside holes. Cross it, or go round?",
+        map: ["S...O.", "......", "..IO..", "..IO..", "..I...", "O...OT"],
+        walls: [["0,0", "1,0"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,2", "1,3"],
+                ["1,3", "2,3"], ["1,4", "1,5"], ["2,0", "2,1"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
+                ["2,4", "3,4"], ["3,1", "3,2"], ["3,1", "4,1"], ["3,3", "4,3"], ["3,4", "4,4"], ["3,5", "4,5"],
+                ["4,0", "5,0"], ["4,4", "5,4"], ["5,3", "5,4"]] },
+      // a 7 × 7 maze; 2 hidden thorns on the short way, ice beside a hole on the other: Harty takes the ice
+      // (average 0.21; learned in the dark in 4 to 7 presses of 100 tries)
+      { name: "Ice and thorns", about: "Thorns on one way, ice beside a hole on the other.",
+        map: ["S......", "..OII..", "...I...", "..X....", "...XO..", "..O....", "......T"],
+        walls: [["0,3", "1,3"], ["0,5", "1,5"], ["1,1", "1,2"], ["1,2", "1,3"], ["1,2", "2,2"], ["1,4", "1,5"],
+                ["1,4", "2,4"], ["1,5", "2,5"], ["1,6", "2,6"], ["2,0", "3,0"], ["2,2", "2,3"], ["2,3", "3,3"],
+                ["2,4", "3,4"], ["2,5", "3,5"], ["3,1", "3,2"], ["3,4", "4,4"], ["3,5", "3,6"], ["4,0", "4,1"],
+                ["4,1", "5,1"], ["4,2", "4,3"], ["4,2", "5,2"], ["4,3", "4,4"], ["4,4", "5,4"], ["4,5", "4,6"],
+                ["5,0", "6,0"], ["5,1", "5,2"], ["5,2", "6,2"], ["5,3", "6,3"], ["5,5", "5,6"], ["6,4", "6,5"]] },
+      // an 8 × 8 maze with dead ends; Harty walks round 2 thorns and over the ice (average 0.17)
+      { name: "The big maze", about: "Dead ends, hidden thorns, ice and holes. The hardest one!",
+        map: ["SO......", "....O...", "O..X....", "..II....", "...I....", "...OX...", "........", ".......T"],
+        walls: [["0,0", "0,1"], ["0,1", "1,1"], ["0,2", "1,2"], ["0,4", "1,4"], ["0,5", "0,6"], ["1,0", "2,0"],
+                ["1,1", "2,1"], ["1,3", "1,4"], ["1,3", "2,3"], ["1,4", "1,5"], ["1,5", "2,5"], ["1,6", "2,6"],
+                ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "3,3"], ["2,4", "2,5"], ["2,6", "2,7"], ["3,1", "3,2"],
+                ["3,2", "4,2"], ["3,3", "3,4"], ["3,5", "3,6"], ["3,6", "4,6"], ["3,7", "4,7"], ["4,0", "4,1"],
+                ["4,1", "4,2"], ["4,1", "5,1"], ["4,3", "4,4"], ["4,3", "5,3"], ["4,4", "4,5"], ["4,5", "4,6"],
+                ["5,1", "6,1"], ["5,3", "5,4"], ["5,3", "6,3"], ["5,4", "5,5"], ["5,6", "5,7"], ["5,6", "6,6"],
+                ["6,0", "6,1"], ["6,2", "6,3"], ["6,4", "6,5"], ["6,5", "6,6"], ["7,1", "7,2"]] }
     ];
+
     const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
     const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes" };
-    const LAB_FLOORS = {
-      spikes: `${formatReward(REWARD_SPIKES)}, and you go on. Hidden until you step on them.`,
-      ice: "slippery: 70% your way, 10% each other way.",
-      hole: `${formatReward(REWARD_HOLE)}, and the game ends.`
-    };
 
     const labWorlds = [];
     function labWorld(level) {
@@ -9373,7 +9450,7 @@
     function labStart(level = lab.level) {
       const world = labWorld(level);
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       renderLab();
     }
@@ -9390,13 +9467,15 @@
       const events = [];
       const here = lab.at;
       lab.effect = "";
+      if (world.score(world.values, here, action) < world.values[here] - 1e-9) lab.offPlan += 1;
+      if (world.at(here) === "ice" && out.way !== action) lab.slips += 1;
       if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
       const kind = world.at(out.next);
       if (kind === "hole") lab.effect = "is-fall";
       else if (kind === "spikes" && out.next !== here) lab.effect = "is-hurt";
       else if (kind === "treasure") lab.effect = "is-win";
       if (out.next === here) events.push({ text: "Bump! A wall blocks the way.", tone: "info" });
-      if (kind === "spikes") { events.push({ text: `Ouch, hidden spikes on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
+      if (kind === "spikes") { events.push({ text: `Ouch, hidden thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
       if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
       if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
       if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
@@ -9424,6 +9503,21 @@
       lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
       lab.talk = labTalk(events, action, out, here, world) ?? lab.talk;
       renderLab();
+    }
+
+    // What's in the maze: each thing on this level, with what it does (beside the maze, next to what it explains).
+    function labKeyHtml(kindsHere) {
+      const art = (href) => `<span class="lab-key-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${href}"></use></svg></span>`;
+      const rows = [
+        [art("piece-harty"), "Harty", "That's you: the agent."],
+        [art("piece-treasure"), "Treasure", `${formatReward(REWARD_TREASURE)}, and you win.`],
+        ...(kindsHere.has("hole") ? [[art("piece-hole"), "Hole", `${formatReward(REWARD_HOLE)}, and the game is over.`]] : []),
+        ...(kindsHere.has("spikes") ? [[art("lab-spikes"), "Thorns", `${formatReward(LAB_RULES.spikesReward)}, and you keep going. Hidden!`]] : []),
+        ...(kindsHere.has("ice") ? [[art("lab-ice"), "Ice", "Slippery: 3 moves in 10 slide another way."]] : []),
+        ['<span class="lab-key-art"><i class="lab-key-wall"></i></span>', "Wall", "You can't walk through. A bump costs a move."]
+      ];
+      return `<section class="lab-key" aria-label="What's in the maze"><h3>What's in the maze</h3>` +
+        rows.map(([icon, name, what]) => `<div class="lab-key-row">${icon}<span><b>${name}</b> ${what}</span></div>`).join("") + "</section>";
     }
 
     // The three stars at the end of a game, each with what it is for.
@@ -9516,6 +9610,75 @@
         // No sound on this computer: everything works the same.
       }
     }
+    // BACKGROUND MUSIC (2026-12-10): a cheerful 8-bar loop, written here note by note and played with
+    // the same simple tones (no music file). Chords C, Am, F, G; a melody on the notes of the
+    // pentatonic scale; a soft bass and a light tick. The Music switch in the top bar turns it off.
+    const MUSIC_BPM = 104;
+    const MUSIC_VOLUME = 0.55;          // under the sound effects
+    const MUSIC_CHORDS = [[48, 60, 64, 67], [45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62]];   // bass + triad (MIDI notes)
+    const MUSIC_MELODY = [
+      72, null, 76, null, 79, 76, 74, null,   69, null, 72, null, 74, 76, 72, null,
+      69, 72, 74, null, 72, null, 69, null,   67, null, 74, 72, 74, null, 79, null,
+      76, null, 79, 81, 79, null, 76, null,   74, 72, 69, null, 72, null, 74, null,
+      72, null, 69, 72, 74, null, 76, null,   74, null, 72, null, 67, null, null, null
+    ];
+    const music = { on: true, timer: null, next: 0, step: 0, gain: null };
+    const midi = (note) => 440 * Math.pow(2, (note - 69) / 12);
+    function startMusic() {
+      if (!music.on || music.timer !== null) return;
+      try {
+        const context = audio();
+        if (music.gain === null) {
+          music.gain = context.createGain();
+          music.gain.connect(context.destination);
+        }
+        music.gain.gain.cancelScheduledValues(context.currentTime);
+        music.gain.gain.setValueAtTime(0.0001, context.currentTime);
+        music.gain.gain.exponentialRampToValueAtTime(MUSIC_VOLUME, context.currentTime + 1.5);   // fade in
+        music.next = context.currentTime + 0.1;
+        music.timer = setInterval(scheduleMusic, 120);
+        scheduleMusic();
+      } catch {
+        // No sound on this computer.
+      }
+    }
+    function stopMusic() {
+      if (music.timer === null) return;
+      clearInterval(music.timer);
+      music.timer = null;
+      const context = sound.context;
+      if (context && music.gain) music.gain.gain.setTargetAtTime(0.0001, context.currentTime, 0.2);
+    }
+    // Notes are put in place a little ahead of time, so the beat stays steady.
+    function scheduleMusic() {
+      const context = sound.context;
+      const eighth = 60 / MUSIC_BPM / 2;
+      while (music.next < context.currentTime + 0.5) {
+        const at = music.next;
+        const step = music.step;
+        const [bass, ...chord] = MUSIC_CHORDS[Math.floor(step / 8) % 4];
+        const note = (frequency, length, type, volume, attack = 0.01) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = type;
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(volume, at + attack);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+          oscillator.connect(gain).connect(music.gain);
+          oscillator.start(at);
+          oscillator.stop(at + length + 0.05);
+        };
+        if (step % 8 === 0) chord.forEach((n) => note(midi(n), eighth * 7.5, "sine", 0.018, 0.25));   // the chord, soft and long
+        if (step % 4 === 0) note(midi(bass), eighth * 1.8, "triangle", 0.06);                       // the bass
+        const melody = MUSIC_MELODY[step];
+        if (melody) note(midi(melody), eighth * 1.6, "triangle", 0.035);                           // the tune
+        if (step % 2 === 1) note(6000, 0.03, "square", 0.004);                                     // a light tick
+        music.next += eighth;
+        music.step = (step + 1) % MUSIC_MELODY.length;
+      }
+    }
+
     // Harty chirps when he says something new (not more than once a second).
     function hartyVoice(text) {
       const now = performance.now();
@@ -9524,6 +9687,80 @@
       sfx("talk", text);
     }
     const labBeep = sfx;
+
+    // "Harty's tries": Q-learning on this level, many tries a second, on a small copy of the maze.
+    // Each square shows its best box (the same colors as the big maze); a dot is Harty on his
+    // current try. It stops after LAB_TRIES_SHOWN tries, when the colors look like the big maze's.
+    const LAB_TRIES_SHOWN = 3000;
+    let labTriesRun = 0;
+    function labTries(world) {
+      const run = ++labTriesRun;
+      const box = labSide.querySelector(".lab-tries-map");
+      if (!box) return;
+      const cells = [];
+      for (let r = 0; r < world.n; r += 1) for (let c = 0; c < world.n; c += 1) cells.push(`${r},${c}`);
+      box.innerHTML = cells.map((cell) => {
+        const kind = world.at(cell);
+        const art = kind === "treasure" || kind === "hole" ? `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg>` : "";
+        const [r, c] = cell.split(",").map(Number);
+        const wall = (other) => world.walls.has([cell, other].sort().join("|"));
+        const sides = [r > 0 && wall(`${r - 1},${c}`) ? "inset 0 2px 0 #1d1a3b" : "", r < world.n - 1 && wall(`${r + 1},${c}`) ? "inset 0 -2px 0 #1d1a3b" : "",
+          c > 0 && wall(`${r},${c - 1}`) ? "inset 2px 0 0 #1d1a3b" : "", c < world.n - 1 && wall(`${r},${c + 1}`) ? "inset -2px 0 0 #1d1a3b" : ""].filter(Boolean);
+        return `<i data-cell="${cell}" style="box-shadow: ${sides.join(", ") || "none"}">${art}</i>`;
+      }).join("") + '<b class="lab-tries-dot"></b>';
+      const square = new Map([...box.querySelectorAll("i")].map((element) => [element.dataset.cell, element]));
+      const dot = box.querySelector(".lab-tries-dot");
+      const count = labSide.querySelector(".lab-tries-count");
+      const found = labSide.querySelector(".lab-tries-found");
+      const q = Object.fromEntries(world.states.map((cell) => [cell, { up: 0, down: 0, left: 0, right: 0 }]));
+      let tries = 0;
+      let wins = 0;
+      const one = () => {
+        let at = world.states[Math.floor(Math.random() * world.states.length)];   // start anywhere: see every square
+        const path = [at];
+        for (let move = 0; move < 60; move += 1) {
+          const row = q[at];
+          const best = Math.max(...ACTIONS.map((a) => row[a]));
+          const action = Math.random() < 0.2 ? ACTIONS[Math.floor(Math.random() * 4)] : ACTIONS.filter((a) => row[a] === best)[Math.floor(Math.random() * ACTIONS.filter((a) => row[a] === best).length)];
+          const outs = world.outcomes(at, action);
+          let roll = Math.random();
+          let out = outs[outs.length - 1];
+          for (const each of outs) { if (roll < each.chance) { out = each; break; } roll -= each.chance; }
+          const aim = out.done ? out.reward : out.reward + DISCOUNT * Math.max(...ACTIONS.map((a) => q[out.next][a]));
+          row[action] += 0.3 * (aim - row[action]);
+          at = out.next;
+          path.push(at);
+          if (out.done) {
+            if (world.at(at) === "treasure") wins += 1;
+            break;
+          }
+        }
+        tries += 1;
+        return path;
+      };
+      const frame = () => {
+        if (run !== labTriesRun || !box.isConnected) return;
+        let path = [];
+        const batch = tries < 20 ? 1 : tries < 200 ? 6 : 40;      // slow at first, then fast forward
+        for (let i = 0; i < batch && tries < LAB_TRIES_SHOWN; i += 1) path = one();
+        for (const cell of world.states) square.get(cell).style.background = valueColor(Math.max(...ACTIONS.map((a) => q[cell][a])));
+        for (const [cell, element] of square) {
+          const kind = world.at(cell);
+          if (kind === "hole" || kind === "spikes") element.style.background = valueColor(kind === "hole" ? REWARD_HOLE : LAB_RULES.spikesReward);
+        }
+        const last = path[path.length - 1] ?? world.start;
+        const [r, c] = last.split(",").map(Number);
+        dot.style.left = `${(c + 0.5) / world.n * 100}%`;
+        dot.style.top = `${(r + 0.5) / world.n * 100}%`;
+        count.textContent = tries.toLocaleString("en");
+        found.textContent = wins.toLocaleString("en");
+        if (tries < LAB_TRIES_SHOWN) setTimeout(frame, tries < 20 ? 220 : 60);
+      };
+      frame();
+    }
+    labSide.addEventListener("click", (event) => {
+      if (event.target.closest("[data-tries]")) labTries(labWorld(lab.level));
+    });
 
     // The squares Harty's arrows take him through from the start (each move as he means it).
     function labWay(world) {
@@ -9540,15 +9777,15 @@
     const LAB_TOUR = [
       { title: "What Harty is told",
         say: "Nobody showed me the way. All I ever got were rewards!",
-        text: () => `Harty is never told the way. When he moves, the maze only gives him a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for spikes. That is all he knows at first.` },
+        text: () => `Harty is never told the way. When he moves, the maze only gives him a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. That is all he knows at first.` },
       { title: "What each square is worth",
-        say: "After thousands of tries, I know how good every square is.",
-        text: () => `Trying again and again, he worked out how good each square is: its <b>value</b>. Blue: the treasure is near and the way is safe. Red: danger is close.` },
+        say: "I tried thousands of times. Beside the maze: my very first tries!",
+        text: () => `Trying again and again, thousands of times (his first tries are beside the maze), he worked out how good each square is: its <b>value</b>. Darker blue: the treasure is near and the way is safe. Red: danger.` },
       { title: "His plan",
         say: "So in every square I take the move toward the best square. That's my plan!",
         text: () => `In every square he takes the move that leads to the best value. All these arrows together are his plan: in reinforcement learning it is called a <b>policy</b>.` },
       { title: "Watch him follow it",
-        say: "Watch me go! Round the spikes you couldn't see.",
+        say: "Watch me go! Round the thorns you couldn't see.",
         text: () => `He follows his arrows from the start. He learned all of it by <b>trial and error</b>, from rewards alone. That's reinforcement learning! Want to see how?` }
     ];
 
@@ -9561,6 +9798,8 @@
       const outcome = {
         treasure: lab.total > average + 1e-9 ? `★ Lucky you! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)}.`
           : lab.total >= average - 1e-9 ? `★ You matched Harty: ${formatValue(lab.total)}. That is the best way.`
+          : lab.offPlan === 0 && lab.slips > 0
+            ? `The treasure: ${formatValue(lab.total)}. You played Harty's moves: the ice cost you, not your choices. Harty averages ${formatValue(average)}.`
           : `The treasure: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Try again?`,
         hole: `A hole: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Look at How Harty sees it.`,
         time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
@@ -9580,7 +9819,9 @@
             `<div class="next-action">` +
               (lab.tour < LAB_TOUR.length - 1
                 ? `<button type="button" class="lesson-tool" data-tour="next">${icon("#icon-run")}Next</button>`
-                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#chapter-8")}Watch Harty learn it</button><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Play again</button>`) +
+                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#chapter-8")}Watch Harty learn it</button>` +
+                  (lab.fromLearn ? `<button type="button" class="lesson-tool" data-lab="play">${icon("#chapter-1")}Your turn: play it</button>`
+                    : `<button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Play again</button>`)) +
             `</div></div>` +
           (lab.tour > 0 ? `<button type="button" class="text-btn lab-tour-back" data-tour="back">‹ Back</button>` : "");
       } else {
@@ -9595,9 +9836,7 @@
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
         (lab.over ? "" : `<p class="lab-explain">Harty's average: his score from the start with his best moves (in reinforcement learning the score is called the return). Match it to win a star.</p>`) +
         `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
-        // When the level is over the card has more buttons, so the floors' key makes room.
-        (lab.over ? [] : Object.keys(LAB_FLOORS).filter((kind) => kindsHere.has(kind))).map((kind) =>
-          `<div class="lab-floor"><span class="lab-floor-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg></span><span><b>${{ spikes: "Spikes", ice: "Ice", hole: "Hole" }[kind]}:</b> ${LAB_FLOORS[kind]}</span></div>`).join("");
+        "";
       }
       // The maze.
       labBoard.style.gridTemplateColumns = `repeat(${world.n}, minmax(0, 1fr))`;
@@ -9611,7 +9850,9 @@
         const value = world.values[cell];
         const floor = (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
         const colored = harty && lab.tour >= 1 && value !== undefined;      // values from step 2 on
-        const background = colored ? valueColor(value) : floor;
+        // From step 2 on, danger is red: holes at -1 and thorns at their sting, so the picture shows it.
+        const danger = harty && lab.tour >= 1 ? { hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind] : undefined;
+        const background = danger !== undefined ? valueColor(danger) : colored ? valueColor(value) : floor;
         const sides = [];
         const wall = (other) => world.walls.has([cell, other].sort().join("|"));
         if (r > 0 && wall(`${r - 1},${c}`)) sides.push("inset 0 4px 0 #1d1a3b");
@@ -9657,7 +9898,7 @@
         cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3><ul>` +
           `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You are Harty. In reinforcement learning he is the <b>agent</b>.</span></li>` +
           `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
-          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} spikes`)}</span><span>The maze answers with <b>rewards</b>. The spikes are hidden!</span></li>` +
+          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
           (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
           `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
           `</ul><p>Harty, the computer, learned this maze by trying it thousands of times. Can you match his score?</p>` +
@@ -9708,14 +9949,19 @@
       // Beside the maze: the two views, the arrow pad, start again, the legend.
       labSide.innerHTML = harty
         ? (lab.tour >= 1 ? `<div class="value-legend"><span>What each square is worth to Harty (its value)</span><span>−1</span><span class="legend-bar"></span><span>+1</span></div>` : "") +
+          (lab.tour === 1 || lab.tour === 2 ? `<section class="lab-tries" aria-label="Harty's tries"><h3>Harty's tries</h3><div class="lab-tries-map" style="--n: ${world.n}"></div><p><b class="lab-tries-count">0</b> tries · <span class="lab-tries-found">0</span> found the treasure</p><button type="button" class="text-btn" data-tries="again">Watch again</button></section>` : "") +
           (lab.tour === LAB_TOUR.length - 1 ? `<p class="idea-note" style="color: var(--chalk-dim)">Tap a square to see what can happen there.</p>` : "") +
-          `<button type="button" class="lesson-tool" data-tour="exit">${icon("#icon-again")}Back to the game</button>`
+          // From Learn how: a way to play on steps 1-3; step 4's card has "Your turn: play it" (no second button).
+          (lab.fromLearn ? (lab.tour < LAB_TOUR.length - 1 ? `<button type="button" class="lesson-tool" data-lab="play">${icon("#chapter-1")}Play it yourself</button>` : "")
+            : `<button type="button" class="lesson-tool" data-tour="exit">${icon("#icon-again")}Back to the game</button>`)
         : `<div class="pad-box"><span class="pad-label">Move Harty</span><div id="lab-pad" class="pad" role="group" aria-label="Move Harty"></div></div>` +
+          labKeyHtml(kindsHere) +
           // When a level is over, "Try again" in the orange card does this: no second button.
           (lab.over ? "" : `<button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Start again</button>`) +
           // When the level is over, the orange card's "How does Harty do it?" opens the same tour.
           (lab.over ? "" : `<button type="button" class="lesson-tool lab-peek" data-tour="start">${icon("#icon-flag")}How Harty sees it</button>`);
       if (!harty) makePad(labSide.querySelector("#lab-pad"));
+      if (harty && (lab.tour === 1 || lab.tour === 2)) labTries(world);
       document.querySelector("#home-lab-stars").textContent = "★".repeat(lab.stars.filter(Boolean).length);
     }
 
@@ -9724,6 +9970,7 @@
       if (level) labStart(Number(level.dataset.level));
       const act = event.target.closest("[data-lab]")?.dataset.lab;
       if (act === "again") labStart();
+      if (act === "play") labPlayFresh();
       if (act === "next") labStart(Math.min(LAB_LEVELS.length - 1, lab.level + 1));
       if (act === "learn") learnLabLevel(lab.level);
       labTourClick(event);
@@ -9767,8 +10014,14 @@
       startChapter(8);
       note(`This is the Lab's ${def.name} maze. Harty starts in the dark.`);
     }
+    // From the tour after Learn how: a new game, with the "How to play" card first.
+    function labPlayFresh() {
+      lab.intro = true;
+      labStart();
+    }
     labSide.addEventListener("click", (event) => {
       if (event.target.closest("[data-lab]")?.dataset.lab === "again") labStart();
+      if (event.target.closest("[data-lab]")?.dataset.lab === "play") labPlayFresh();
       labTourClick(event);
     });
     // On a touch screen: swipe on the maze to move Harty, or tap a square next to him.
@@ -9992,7 +10245,7 @@
     function fillHowTo() {
       howTo.querySelector('[data-fill="discount"]').textContent = DISCOUNT;
       howTo.querySelector('[data-fill="reward"]').textContent =
-        `${formatReward(REWARD_TREASURE)} at the treasure, ${formatReward(REWARD_HOLE)} in a hole, ${formatReward(REWARD_SPIKES)} on spikes, ${formatReward(REWARD_STEP)} for any other move.`;
+        `${formatReward(REWARD_TREASURE)} at the treasure, ${formatReward(REWARD_HOLE)} in a hole, ${formatReward(REWARD_SPIKES)} on thorns, ${formatReward(REWARD_STEP)} for any other move.`;
       // The walls tip only explains the wall builders this class can use.
       for (const tip of howTo.querySelectorAll("[data-walls]")) {
         tip.hidden = !LET_STUDENTS_SWITCH_BUILDER && tip.dataset.walls !== WALL_BUILDER;
@@ -10082,7 +10335,7 @@
       [1, "Environment", "The maze. It answers each move with a reward and a new state."],
       [1, "State", "The square Harty is on."],
       [1, "Action", "A move: up, down, left or right."],
-      [1, "Reward", `What one move pays right now: ${formatReward(REWARD_TREASURE)} the treasure, ${formatReward(REWARD_HOLE)} a hole, ${formatReward(REWARD_SPIKES)} spikes, ${formatReward(REWARD_STEP)} anything else.`],
+      [1, "Reward", `What one move pays right now: ${formatReward(REWARD_TREASURE)} the treasure, ${formatReward(REWARD_HOLE)} a hole, ${formatReward(REWARD_SPIKES)} thorns, ${formatReward(REWARD_STEP)} anything else.`],
       [1, "Episode, a try", `One try, from the start until the treasure, a hole or ${MAX_MOVES_PER_ATTEMPT} moves.`],
       [1, "Return", `All the rewards of a try added up, each one × ${DISCOUNT} for every move later.`],
       [1, "Discount", `How much a reward one move later is worth: ${DISCOUNT}. Chapter 6 tries others.`],
@@ -10107,6 +10360,70 @@
       [8, "Explore, exploit", "Try something new, or use what you already know."],
       [8, "ε-greedy", `Exploit most of the time, explore ${Math.round(DARK_EXPLORE * 10)} move in 10.`]
     ];
+    // Every highlighted word that is a term gets a card with its meaning: hover, tap or focus it.
+    // The meanings come from WORDS; a few more forms of the same words are added here.
+    const TERMS = new Map();
+    for (const [, word, meaning] of WORDS) for (const name of word.toLowerCase().split(/,\s*/)) TERMS.set(name.replace(/^the\s+/, ""), meaning);
+    for (const [alias, word] of [["actions", "action"], ["rewards", "reward"], ["states", "state"], ["values", "value"], ["policies", "policy"],
+      ["episodes", "episode"], ["a try", "episode"], ["try", "episode"], ["tries", "episode"], ["sweeps", "sweep"], ["score", "score of a move"],
+      ["scores", "score of a move"], ["optimal", "optimal policy"], ["the map", "model"], ["map", "model"], ["q-values", "q-value"],
+      ["explores", "explore"], ["exploits", "exploit"], ["epsilon-greedy", "ε-greedy"], ["bellman optimality equation", "value iteration"]]) {
+      if (TERMS.has(word)) TERMS.set(alias, TERMS.get(word));
+    }
+    TERMS.set("trial and error", "Learning by trying things and keeping what works. That is how Harty learns, and how reinforcement learning works.");
+    TERMS.set("reinforcement learning", "A computer learns from rewards by trial and error, like Harty in the maze. No one shows it the answers.");
+    TERMS.set("average", "Add the numbers up and divide by how many there are: the usual result over many tries.");
+    TERMS.set("aim", `What a guess moves toward after one move: the reward + ${DISCOUNT} × the guess for the square Harty lands on.`);
+    TERMS.set("ice", TERMS.get("ice") ?? "Slippery: a move from ice sometimes goes another way.");
+    const termTip = document.createElement("div");
+    termTip.className = "term-tip";
+    termTip.hidden = true;
+    termTip.setAttribute("role", "tooltip");
+    document.body.append(termTip);
+    const termOf = (element) => TERMS.get(element.textContent.trim().toLowerCase().replace(/[().,!?:]/g, "").replace(/^the\s+/, ""));
+    // Marks the terms in new text (the lesson, the Lab and the dialogs write their text as they go).
+    function markTerms(root) {
+      for (const element of root.querySelectorAll?.("b, strong") ?? []) {
+        if (element.classList.contains("term") || element.closest("button, .term-tip, .home-card, .home-chapter, .lab-stat") || !termOf(element)) continue;
+        element.classList.add("term");
+        element.tabIndex = 0;
+      }
+    }
+    new MutationObserver((changes) => {
+      // Once per changed box, and never inside the maze drawings (they change many times a second).
+      const roots = new Set(changes.map((change) => change.target).filter((target) => !(target instanceof SVGElement) && !target.closest?.("#lab-board, .lab-tries-map")));
+      for (const root of roots) markTerms(root);
+    }).observe(document.body, { childList: true, subtree: true });
+    markTerms(document.body);
+    function showTerm(element) {
+      termTip.innerHTML = `<b>${element.textContent.trim()}</b>${termOf(element)}`;
+      termTip.hidden = false;
+      const box = element.getBoundingClientRect();
+      const tip = termTip.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - tip.width - 8, Math.max(8, box.left + box.width / 2 - tip.width / 2));
+      const above = box.top - tip.height - 8;
+      termTip.style.left = `${left}px`;
+      termTip.style.top = `${above > 8 ? above : box.bottom + 8}px`;
+    }
+    const hideTerm = () => { termTip.hidden = true; };
+    document.addEventListener("pointerover", (event) => {
+      const term = event.target.closest?.("b.term");
+      if (term && event.pointerType === "mouse") showTerm(term);
+    });
+    document.addEventListener("pointerout", (event) => {
+      if (event.target.closest?.("b.term") && event.pointerType === "mouse") hideTerm();
+    });
+    document.addEventListener("click", (event) => {
+      const term = event.target.closest?.("b.term");
+      if (term) showTerm(term);
+      else hideTerm();
+    });
+    document.addEventListener("focusin", (event) => {
+      if (event.target.matches?.("b.term")) showTerm(event.target);
+    });
+    document.addEventListener("focusout", hideTerm);
+    window.addEventListener("scroll", hideTerm, true);
+
     const wordsDialog = document.querySelector("#words");
     document.querySelector("#words-list").innerHTML = LESSON_CHAPTERS.map((chapter, index) => {
       const words = WORDS.filter(([number]) => number === index + 1);
@@ -10193,10 +10510,10 @@
 
     const HOME_CHAT = [
       "Hi! I'm Harty. I'm a computer program, and I learn by trying things. Tap me!",
-      "Nobody shows me the way. I try moves, I get rewards, and I slowly get better. That's reinforcement learning!",
+      "Nobody tells me if a move was right. I only get rewards, and sometimes much later!",
       `All I'm told: treasure ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}. Everything else I work out myself.`,
       "Game characters, robots and even self-driving cars learn a bit like me.",
-      () => booth ? "Want to race me? Press Play. I know where the hidden spikes are!" : "Want to race me? Open the Lab: can you match my score?",
+      () => booth ? "Want to race me? Press Play. I know where the hidden thorns are!" : "Want to race me? Open the Lab: can you match my score?",
       `A reward later counts a little less for me: ${formatReward(REWARD_TREASURE)} three moves away is worth ${formatValue(DISCOUNT ** 2)}. So I hurry!`,
       "On ice I slip 3 times in 10. That's the maze being random, not me being clumsy!",
       "When I can't see the maze, I keep a table: a score for every move in every square. It's my brain!",
@@ -10228,12 +10545,14 @@
       const kind = world.at(out.next);
       const average = world.values[world.start];
       if (kind === "treasure") {
-        return lab.total >= average - 1e-9
-          ? `You matched me! Every move shrinks the ${formatReward(REWARD_TREASURE)} a little (× ${DISCOUNT}), so the shortest safe way wins.`
-          : `The treasure! Your way was longer or bumpier than mine. Peek at How Harty sees it: the arrows are my plan.`;
+        const slips = `${lab.slips} time${lab.slips === 1 ? "" : "s"}`;
+        if (lab.total >= average - 1e-9) return `You matched me! Every move shrinks the ${formatReward(REWARD_TREASURE)} a little (× ${DISCOUNT}), so the shortest safe way wins.`;
+        if (lab.offPlan === 0 && lab.slips > 0) return `You played my moves exactly! The ice slipped you ${slips}: that's luck, not you. When I slip, I score less too.`;
+        if (lab.slips > 0) return `The treasure! The ice slipped you ${slips}, and ${lab.offPlan} of your moves ${lab.offPlan === 1 ? "was" : "were"} off my plan. Peek at How Harty sees it.`;
+        return `The treasure! Your way was longer or bumpier than mine. Peek at How Harty sees it: the arrows are my plan.`;
       }
       if (kind === "hole") return `A hole: ${formatReward(REWARD_HOLE)}. Don't worry, I fell in holes thousands of times while I was learning!`;
-      if (kind === "spikes" && out.next !== here) return `Ouch! Spikes: ${formatReward(REWARD_SPIKES)}. I learned to walk round them. Now you know where they are too.`;
+      if (kind === "spikes" && out.next !== here) return `Ouch! Thorns: ${formatReward(REWARD_SPIKES)}. I learned to walk round them. Now you know where they are too.`;
       if (world.at(here) === "ice" && out.way !== action) return "Whee, you slipped! On ice the maze is random 3 times in 10. That's why I cross in the middle.";
       if (kind === "ice" && world.at(here) !== "ice") return "Careful: moves from ice can slip, and nobody can control that. Not even me.";
       if (out.next === here) return "A wall! You stayed put, and that move still cost time.";
@@ -10242,10 +10561,10 @@
     }
     function labStartTalk(level) {
       return [
-        "This maze looks easy. The short way looks clear... I know something you don't!",
-        "Ice beside holes! On ice even I can't control where I slide. Where would you cross?",
-        "Everything at once: ice, holes and hidden spikes. Take your time!",
-        "My biggest maze! Hidden spikes, ice and holes. I bet you can't match me..."
+        "A maze! The short way looks clear... I know something you don't!",
+        "An icy corridor beside holes. On ice even I can't control where I slide!",
+        "Two ways through: one has thorns, one has ice beside a hole. Which would you take?",
+        "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
       ][level] ?? "Your turn! Get to the treasure. Can you match my score?";
     }
 
@@ -10262,7 +10581,9 @@
     // Everything back as it was when the page opened: Home, no lesson, no progress, an empty maze
     // (Learn fills in the example maze), the Lab on level 1, the usual colors and speed.
     function boothReset() {
+      learnShort = false;
       boothIdle.hidden = true;
+      termTip.hidden = true;
       document.body.classList.remove("booth-all");
       document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
       if (run !== null) leaveRun();
@@ -10320,6 +10641,21 @@
       setInterval(boothTick, 1000);
     }
 
+    // The Music switches in the top bars (all the same switch).
+    function showMusicButtons() {
+      document.querySelectorAll(".music-btn").forEach((button) => {
+        button.setAttribute("aria-pressed", String(music.on));
+        button.querySelector("span").textContent = music.on ? "Music" : "No music";
+      });
+    }
+    document.querySelectorAll(".music-btn").forEach((button) => button.addEventListener("click", () => {
+      music.on = !music.on;
+      showMusicButtons();
+      if (music.on) startMusic();
+      else stopMusic();
+    }));
+    for (const kind of ["pointerdown", "keydown"]) window.addEventListener(kind, () => { if (music.on) startMusic(); }, { capture: true });
+
     // The Sound switches in the top bars (all the same switch).
     function showSoundButtons() {
       document.querySelectorAll(".sound-btn").forEach((button) => {
@@ -10334,7 +10670,7 @@
     }));
     document.addEventListener("click", (event) => {
       const button = event.target.closest("button");
-      if (button && !button.closest(".pad, .is-check, .sound-btn, #lab-board")) sfx("click");
+      if (button && !button.closest(".pad, .is-check, .sound-btn, .music-btn, #lab-board")) sfx("click");
     }, true);
 
     // The switch at the bottom of Home: the same page, opened again with or without "?booth".
@@ -10467,7 +10803,7 @@
       </symbol>
 
       <!-- Icons for the Run button: run, stop, and run again. -->
-      <symbol id="lab-spikes" viewBox="0 0 100 100" overflow="visible"><rect x="10" y="66" width="80" height="14" rx="4" fill="#7d8796" stroke="#1d1a3b" stroke-width="4"/><path d="M16 66 L27 28 L38 66 Z M39 66 L50 18 L61 66 Z M62 66 L73 28 L84 66 Z" fill="#e3e8ee" stroke="#1d1a3b" stroke-width="4" stroke-linejoin="round"/><path d="M27 36 L24 52 M50 28 L47 48 M73 36 L70 52" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="lab-spikes" viewBox="0 0 100 100" overflow="visible"><ellipse cx="50" cy="86" rx="36" ry="5" fill="#1d1a3b" opacity="0.18"/><g fill="#f6efd9" stroke="#1d1a3b" stroke-width="3" stroke-linejoin="round"><path d="M22 50 L8 44 L19 58 Z"/><path d="M34 34 L30 18 L42 30 Z"/><path d="M58 28 L64 12 L68 30 Z"/><path d="M80 40 L95 34 L86 50 Z"/><path d="M88 66 L99 72 L84 75 Z"/><path d="M12 72 L2 78 L16 80 Z"/><path d="M48 30 L48 16 L56 28 Z"/></g><path d="M16 80 C 6 64, 14 48, 28 48 C 28 32, 48 24, 58 32 C 72 26, 90 40, 84 56 C 96 64, 88 84, 74 82 L 26 83 C 18 84, 14 82, 16 80 Z" fill="#4f8f3f" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/><path d="M30 76 C 36 62, 44 54, 56 50 M50 78 C 54 66, 62 58, 74 56 M40 66 L33 60 M62 64 L70 66" fill="none" stroke="#6b3f22" stroke-width="3.5" stroke-linecap="round"/><path d="M33 60 l-5 -3 M70 66 l5 2 M56 50 l3 -5" stroke="#f6efd9" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="58" r="4.5" fill="#e34948" stroke="#1d1a3b" stroke-width="2"/><circle cx="66" cy="44" r="4.5" fill="#e34948" stroke="#1d1a3b" stroke-width="2"/><circle cx="58" cy="70" r="4" fill="#e34948" stroke="#1d1a3b" stroke-width="2"/></symbol>
       <symbol id="lab-ice" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="100" fill="#bfe7f7" style="fill-opacity: var(--ice-floor, 1)"/><path d="M10 34 L34 10 M14 58 L58 14 M50 90 L90 50 M70 92 L92 70" stroke="#ffffff" stroke-width="6" stroke-linecap="round" style="opacity: var(--ice-shine, 0.9)"/><path d="M24 78 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#ffffff"/></symbol>
       <!-- Harty's face in 16 × 16 pixels: the logo by the title and the browser tab's icon. -->
       <symbol id="harty-pixel" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1" fill="#1d1a3b"/><rect x="13" y="0" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="1" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="1" width="1" height="1" fill="#f07a2a"/><rect x="3" y="1" width="1" height="1" fill="#1d1a3b"/><rect x="12" y="1" width="1" height="1" fill="#1d1a3b"/><rect x="13" y="1" width="1" height="1" fill="#f07a2a"/><rect x="14" y="1" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="2" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="2" width="2" height="1" fill="#f07a2a"/><rect x="4" y="2" width="1" height="1" fill="#1d1a3b"/><rect x="11" y="2" width="1" height="1" fill="#1d1a3b"/><rect x="12" y="2" width="2" height="1" fill="#f07a2a"/><rect x="14" y="2" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="3" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="3" width="1" height="1" fill="#f07a2a"/><rect x="3" y="3" width="1" height="1" fill="#ffbf80"/><rect x="4" y="3" width="1" height="1" fill="#f07a2a"/><rect x="5" y="3" width="1" height="1" fill="#1d1a3b"/><rect x="10" y="3" width="1" height="1" fill="#1d1a3b"/><rect x="11" y="3" width="1" height="1" fill="#f07a2a"/><rect x="12" y="3" width="1" height="1" fill="#ffbf80"/><rect x="13" y="3" width="1" height="1" fill="#f07a2a"/><rect x="14" y="3" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="4" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="4" width="1" height="1" fill="#f07a2a"/><rect x="3" y="4" width="2" height="1" fill="#ffbf80"/><rect x="5" y="4" width="1" height="1" fill="#f07a2a"/><rect x="6" y="4" width="4" height="1" fill="#1d1a3b"/><rect x="10" y="4" width="1" height="1" fill="#f07a2a"/><rect x="11" y="4" width="2" height="1" fill="#ffbf80"/><rect x="13" y="4" width="1" height="1" fill="#f07a2a"/><rect x="14" y="4" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="5" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="5" width="12" height="1" fill="#33343e"/><rect x="14" y="5" width="1" height="1" fill="#1d1a3b"/><rect x="0" y="6" width="1" height="1" fill="#5c5e6b"/><rect x="1" y="6" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="6" width="12" height="1" fill="#33343e"/><rect x="14" y="6" width="1" height="1" fill="#1d1a3b"/><rect x="15" y="6" width="1" height="1" fill="#5c5e6b"/><rect x="0" y="7" width="1" height="1" fill="#5c5e6b"/><rect x="1" y="7" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="7" width="12" height="1" fill="#f8a24e"/><rect x="14" y="7" width="1" height="1" fill="#1d1a3b"/><rect x="15" y="7" width="1" height="1" fill="#5c5e6b"/><rect x="0" y="8" width="1" height="1" fill="#5c5e6b"/><rect x="1" y="8" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="8" width="1" height="1" fill="#f8a24e"/><rect x="3" y="8" width="2" height="1" fill="#1d1a3b"/><rect x="5" y="8" width="6" height="1" fill="#f8a24e"/><rect x="11" y="8" width="2" height="1" fill="#1d1a3b"/><rect x="13" y="8" width="1" height="1" fill="#f8a24e"/><rect x="14" y="8" width="1" height="1" fill="#1d1a3b"/><rect x="15" y="8" width="1" height="1" fill="#5c5e6b"/><rect x="0" y="9" width="1" height="1" fill="#5c5e6b"/><rect x="1" y="9" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="9" width="1" height="1" fill="#f8a24e"/><rect x="3" y="9" width="2" height="1" fill="#1d1a3b"/><rect x="5" y="9" width="6" height="1" fill="#f8a24e"/><rect x="11" y="9" width="2" height="1" fill="#1d1a3b"/><rect x="13" y="9" width="1" height="1" fill="#f8a24e"/><rect x="14" y="9" width="1" height="1" fill="#1d1a3b"/><rect x="15" y="9" width="1" height="1" fill="#5c5e6b"/><rect x="1" y="10" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="10" width="3" height="1" fill="#f07a2a"/><rect x="5" y="10" width="6" height="1" fill="#ffffff"/><rect x="11" y="10" width="3" height="1" fill="#f07a2a"/><rect x="14" y="10" width="1" height="1" fill="#1d1a3b"/><rect x="1" y="11" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="11" width="2" height="1" fill="#f07a2a"/><rect x="4" y="11" width="3" height="1" fill="#ffffff"/><rect x="7" y="11" width="2" height="1" fill="#1d1a3b"/><rect x="9" y="11" width="3" height="1" fill="#ffffff"/><rect x="12" y="11" width="2" height="1" fill="#f07a2a"/><rect x="14" y="11" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="12" width="1" height="1" fill="#1d1a3b"/><rect x="3" y="12" width="1" height="1" fill="#f07a2a"/><rect x="4" y="12" width="2" height="1" fill="#ffffff"/><rect x="6" y="12" width="1" height="1" fill="#1d1a3b"/><rect x="7" y="12" width="2" height="1" fill="#ffffff"/><rect x="9" y="12" width="1" height="1" fill="#1d1a3b"/><rect x="10" y="12" width="2" height="1" fill="#ffffff"/><rect x="12" y="12" width="1" height="1" fill="#f07a2a"/><rect x="13" y="12" width="1" height="1" fill="#1d1a3b"/><rect x="2" y="13" width="1" height="1" fill="#1d1a3b"/><rect x="3" y="13" width="4" height="1" fill="#ffffff"/><rect x="7" y="13" width="2" height="1" fill="#1d1a3b"/><rect x="9" y="13" width="4" height="1" fill="#ffffff"/><rect x="13" y="13" width="1" height="1" fill="#1d1a3b"/><rect x="3" y="14" width="2" height="1" fill="#1d1a3b"/><rect x="5" y="14" width="6" height="1" fill="#ffffff"/><rect x="11" y="14" width="2" height="1" fill="#1d1a3b"/><rect x="5" y="15" width="6" height="1" fill="#1d1a3b"/><rect x="3" y="8" width="1" height="1" fill="#ffffff"/><rect x="11" y="8" width="1" height="1" fill="#ffffff"/></symbol>
@@ -10486,6 +10822,7 @@
       <symbol id="chapter-8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.3h18M3 14.7h18M8.5 4v16M14.5 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.3h18M3 14.7h18M8.5 4v16M14.5 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
       <symbol id="chapter-6" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12 M7 3c0 4 5 6 5 9s-5 5-5 9 M17 3c0 4-5 6-5 9s5 5 5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="icon-learn" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z M9.5 18.5h5 M10.5 21h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="icon-run" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
       <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
       <symbol id="icon-step" viewBox="0 0 24 24"><path d="M5 5.2v13.6L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="16.5" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
