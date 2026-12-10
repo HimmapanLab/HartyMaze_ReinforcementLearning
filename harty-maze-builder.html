@@ -5647,7 +5647,7 @@
       return null;
     }
 
-    function startRun(chapter = 1) {
+    function startRun(chapter = 1, step = 0) {
       const problem = whyRunIsBlocked();
       if (problem !== null) {
         note(problem.message, true);
@@ -5707,7 +5707,7 @@
       run.numbers = addSvg("g", { class: "lesson-numbers" }, effects);   // values, on top of Harty
       run.marks = addSvg("g", { class: "lesson-marks" }, effects);       // labels for one slide
       refresh();
-      goToChapter(chapter);
+      goToChapter(chapter, step);
     }
 
     // Stop the lesson and go back to building.
@@ -5741,6 +5741,7 @@
       const slide = run.slides[index];
       run.slide = index;
       lastChapter = slide.chapter;
+      lastStep = run.slides.filter((other) => other.chapter === slide.chapter).indexOf(slide);
       if (run.slides[index + 1]?.chapter !== slide.chapter) chaptersDone.add(slide.chapter);
       saveProgress();
       const play = startPlay();
@@ -5829,8 +5830,11 @@
       });
     }
 
-    function goToChapter(chapter) {
-      goToSlide(run.slides.findIndex((slide) => slide.chapter === chapter));
+    // "step" (from 0) opens the chapter part-way, where the class left it.
+    function goToChapter(chapter, step = 0) {
+      const first = run.slides.findIndex((slide) => slide.chapter === chapter);
+      const count = run.slides.filter((slide) => slide.chapter === chapter).length;
+      goToSlide(first + Math.max(0, Math.min(step, count - 1)));
     }
 
     // The small line in Harty's bubble for a slide. On one column (tablets held upright, phones)
@@ -9456,6 +9460,7 @@
 
     let view = "home";                // "home", "build", "lesson" or "lab"
     let lastChapter = 0;              // the chapter the class was in last, or 0
+    let lastStep = 0;                 // the step of that chapter the class was on (from 0), for Continue
     const chaptersDone = new Set();   // the chapters the class reached the end of
     const HOME_PARTS = [
       { name: "Part 1 · The game", chapters: [1] },
@@ -9585,7 +9590,7 @@
 
     // Start a chapter on the maze as it is. A blank maze gets the example maze first, so Learn
     // works straight away. If a maze the class started can't run yet, the builder says why.
-    function startChapter(chapter, short = false) {
+    function startChapter(chapter, short = false, step = 0) {
       learnShort = short;
       // A blank maze gets an example: in booth mode the 6 × 6 one with ice and spikes (more to see).
       if (walls.size === 0 && pieces.size === 0) loadExample(true, booth ? ICE_EXAMPLE : undefined);
@@ -9598,7 +9603,7 @@
         return;
       }
       showView("lesson");
-      startRun(chapter);
+      startRun(chapter, step);
     }
 
     // The booth's start screen (see BOOTH MODE).
@@ -9627,10 +9632,12 @@
         window.scrollTo(0, 0);
       });
     }
+    // "Continue" opens the chapter at the step the class left (night review 2026-12-11: it went back to the
+    // chapter's first step, so a class that went Home half-way through chapter 3 redid its quiz slides).
     document.querySelector("#home-next-button").addEventListener("click", () => {
       const next = nextChapter();
       if (next === null) showView("build");
-      else startChapter(next);
+      else startChapter(next, false, next === lastChapter ? lastStep : 0);
     });
     document.querySelector("#home-build").addEventListener("click", () => {
       showView("build");
@@ -11732,7 +11739,7 @@
       if (!progressLoaded || booth) return;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          done: [...chaptersDone], last: lastChapter, palette,
+          done: [...chaptersDone], last: lastChapter, step: lastStep, palette,
           starNames: [...Array(LAB_YOURS + 1).keys()].filter((level) => lab.stars[level]).map((level) => labInfo(level).name),
           maze: { size: gridSize, walls: [...walls], pieces: [...pieces] }
         }));
@@ -11753,6 +11760,7 @@
       const chapters = LESSON_CHAPTERS.length;
       (saved.done ?? []).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= chapters).forEach((chapter) => chaptersDone.add(chapter));
       if (Number.isInteger(saved.last) && saved.last >= 0 && saved.last <= chapters) lastChapter = saved.last;
+      if (Number.isInteger(saved.step) && saved.step >= 0) lastStep = saved.step;
       // Stars by level name; older saves kept them by position (3 levels, then Your maze).
       const starNames = Array.isArray(saved.starNames) ? saved.starNames
         : Array.isArray(saved.stars) ? ["The short road", "Thin ice", "The big maze", "Your maze"].filter((_, i) => saved.stars[i] === true) : [];
@@ -11776,6 +11784,7 @@
       }
       chaptersDone.clear();
       lastChapter = 0;
+      lastStep = 0;
       lab.stars = lab.stars.map(() => false);
       walls.clear();
       pieces.clear();
