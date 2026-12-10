@@ -9961,10 +9961,19 @@
 
     function labStart(level = lab.level) {
       const world = labWorld(level);
-      Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
+      // What you found stays found (night 2026-12-11: Retry used to hide the thorns and mimics again, right after
+      // Harty said "now you know where they are"): on the same level (and the same maze) a new game keeps them
+      // marked, like Harty keeps what his tries taught him. Another level, or a new visitor (lab.at null), forgets.
+      const sameMaze = lab.at !== null && lab.revealedFor === `${level}|${world.signature}`;
+      const known = sameMaze ? lab.revealed : new Set();
+      Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, mimic: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
+      if (known.size > 0) {
+        const mimics = [...known].some((cell) => world.mimics.has(cell));
+        lab.talk = `You remember ${mimics ? "which chest bit you" : `the thorns you found`}: ${known.size === 1 ? "it stays" : "they stay"} marked. That's how I learn too: by trying!`;
+      }
       renderLab();
     }
     const labName = (cell) => { const [r, c] = cell.split(",").map(Number); return `${"ABCDEFGHIJ"[c]}${r + 1}`; };
@@ -10009,7 +10018,7 @@
       else if (kind === "spikes" && out.next !== here) lab.effect = "is-hurt";
       else if (kind === "treasure") lab.effect = "is-win";
       if (out.next === here) events.push({ text: "Bump! A wall blocks the way.", tone: "info" });
-      if (kind === "spikes") { events.push({ text: `Ouch, hidden thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
+      if (kind === "spikes") { events.push({ text: `Ouch, ${lab.revealed.has(out.next) ? "" : "hidden "}thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
       if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
       const mimic = world.mimics.has(out.next);
       if (mimic) lab.revealed.add(out.next);
