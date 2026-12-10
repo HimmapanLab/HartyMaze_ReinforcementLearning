@@ -155,7 +155,9 @@
     .lab-look { position: absolute; z-index: 6; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 5px var(--harty); animation: lab-look ease both; }
     .lab-look-dim { position: absolute; inset: 0; z-index: 5; pointer-events: none; animation: lab-look-tag ease both; }
     @keyframes lab-look { 0% { opacity: 0; transform: scale(1.7); } 12% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
-    .lab-look-tag { position: absolute; z-index: 8; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 46%; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: #1d1a3b; font: 800 0.95rem/1.25 var(--font-body); box-shadow: 0 4px 0 var(--slate-deep); pointer-events: none; animation: lab-look-tag ease both; }
+    .lab-look-tag { position: absolute; z-index: 8; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 46%; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: #1d1a3b; font: 800 0.95rem/1.25 var(--font-body); box-shadow: 0 4px 0 var(--slate-deep); cursor: pointer; animation: lab-look-tag ease both; }
+    .lab-look-tag .lab-look-x { margin-left: 2px; color: #6b6880; font-size: 1.1rem; line-height: 1; }
+    .lab-learn-skip { align-self: flex-start; min-height: 36px; color: var(--chalk-dim); }
     .lab-look-tag svg { flex: none; width: 28px; height: 28px; }
     @keyframes lab-look-tag { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
     .lab-side .is-look { animation: lab-side-look ease both; }
@@ -9579,14 +9581,19 @@
       const key = `${level}|${world.signature}`;
       if (labPractice[key] !== undefined) return labPractice[key];
       const learn = { q: {}, seen: new Set(), tries: 0, found: 0, history: [] };
+      labLearnToBest(world, learn);
+      labPractice[key] = learn.tries;
+      return learn.tries;
+    }
+    // Tries until his way scores the best possible (or 20,000 tries): found a way, then explore more.
+    function labLearnToBest(world, learn) {
       const best = world.values[world.start];
       while (learn.tries < 20000) {
         const found = labLearnWay(world, learn) !== null;
         for (let i = 0; i < 50; i += 1) found ? labLearnTry(world, learn, LAB_BETTER_EXPLORE, LAB_BETTER_RATE) : labLearnTry(world, learn);
-        if (found && labPlanScore(world, learn) >= best - 0.005) break;
+        if (found && labPlanScore(world, learn) >= best - 0.005) return true;
       }
-      labPractice[key] = learn.tries;
-      return learn.tries;
+      return false;
     }
 
     // "Your maze" (KP 2026-12-10: "when I edit a maze, the game actually doesn't allow me and Harty to go through
@@ -10654,7 +10661,7 @@
           learn.say = `Found it! After ${learn.tries} tries, my arrows lead to the treasure. My way scores ${formatValue(learn.planScore)}.`;
           sfx("star");
           labLearnWalk(world, way, token);
-          labLook(world.start, "His arrows now lead from here to the treasure. Watch him walk them!");
+          labLook("harty", "His arrows now lead to the treasure. Watch him walk them!", way.length * 320 + 600);
           setTimeout(() => { if (token === lab.learnRun && lab.view === "learn") labLook("moves", "Look at the bars: his last tries are short and blue. He learned!"); }, way.length * 320 + 900);
         }
         renderLab();
@@ -10709,7 +10716,7 @@
             : `Still ${formatValue(learn.planScore)} (the best possible is ${formatValue(best)}). The ice's luck makes it hard to be sure. More tries?`;
         if (learn.bestYet) sfx("star");
         labLearnWalk(world, learn.way, token);
-        labLook(world.start, learn.bestYet ? "The best way: watch him walk it!" : "His way now: watch him walk it.");
+        labLook("harty", learn.bestYet ? "The best way: watch him walk it!" : "His way now: watch him walk it.", learn.way.length * 320 + 600);
         renderLab();
         hartyVoice(learn.say);
       };
@@ -10760,11 +10767,47 @@
       }
       return best;
     }
+    // The last step: point at each thing as its word comes up.
+    function labLearnWords(wait) {
+      const learn = lab.learn;
+      const world = labWorld(lab.level);
+      const hole = [...learn.seen].find((cell) => world.at(cell) === "hole");
+      const series = [["harty", "Harty: the agent."]];
+      if (hole) series.push([hole, `${formatReward(REWARD_HOLE)}: a reward (a bad one).`]);
+      series.push([labLearnBestCell(world, learn), "The color: this square's value."]);
+      if (learn.way) series.push([learn.way[1], "The arrows: his policy."]);
+      const token = lab.learnRun;
+      series.forEach(([cell, text], i) => setTimeout(() => { if (token === lab.learnRun && lab.view === "learn" && lab.learn.step === LAB_LEARN.length - 1) labLook(cell, text, 2200); }, wait + i * 2400));
+    }
+    // Skip to the end (KP 2026-12-11: "Some parts should be skippable right?"): all his tries at once, then the words.
+    function labLearnSkip() {
+      const learn = lab.learn;
+      if (learn.busy) return;
+      const world = labWorld(lab.level);
+      lab.learnRun += 1;      // stops a walk that is still going
+      learn.walk = null;
+      labLearnToBest(world, learn);
+      learn.way = labLearnWay(world, learn);
+      learn.planScore = labPlanScore(world, learn);
+      learn.bestYet = learn.planScore >= world.values[world.start] - 0.005;
+      learn.batches = Math.max(1, learn.batches);
+      learn.planAt = null;
+      learn.step = LAB_LEARN.length - 1;
+      learn.say = `${learn.tries.toLocaleString("en")} tries in a blink! My way scores ${formatValue(learn.planScore)}${learn.bestYet ? ": the best possible." : "."}`;
+      sfx("sweep");
+      renderLab();
+      hartyVoice(learn.say);
+      if (learn.way) labLearnWalk(world, learn.way, lab.learnRun);
+      labLearnWords(learn.way ? learn.way.length * 320 + 700 : 600);
+    }
     function labLearnClick(event) {
       const act = event.target.closest("[data-learn]")?.dataset.learn;
       if (!act || lab.view !== "learn") return;
       const learn = lab.learn;
-      if (act === "once") labLearnOnce();
+      // A spotlight never stays on after you do something (tap it to close it, too).
+      if (learn.look) { learn.look = null; if (act === "look") { renderLab(); return; } }
+      if (act === "skip") labLearnSkip();
+      else if (act === "once") labLearnOnce();
       else if (act === "many") labLearnMany(100, false);
       else if (act === "until") labLearnMany(DARK_UNTIL_LIMIT, true);
       else if (act === "more") labLearnBetter(1000);
@@ -10773,16 +10816,7 @@
         learn.say = null;
         renderLab();
         hartyVoice(LAB_LEARN[learn.step].say);
-        if (learn.step === LAB_LEARN.length - 1) {
-          const world = labWorld(lab.level);
-          const hole = [...learn.seen].find((cell) => world.at(cell) === "hole");
-          const series = [[learn.planAt ?? world.start, "Harty: the agent."]];
-          if (hole) series.push([hole, `${formatReward(REWARD_HOLE)}: a reward (a bad one).`]);
-          series.push([labLearnBestCell(world, learn), "The color: this square's value."]);
-          if (learn.way) series.push([learn.way[1], "The arrows: his policy."]);
-          const token = lab.learnRun;
-          series.forEach(([cell, text], i) => setTimeout(() => { if (token === lab.learnRun && lab.view === "learn" && lab.learn.step === LAB_LEARN.length - 1) labLook(cell, text, 2200); }, 600 + i * 2400));
-        }
+        if (learn.step === LAB_LEARN.length - 1) labLearnWords(600);
       } else if (act === "over") labLearnStart(lab.level);
       else if (act === "play") labPlayFresh();
       else if (act === "course") {
@@ -10815,7 +10849,8 @@
         `<ol class="lab-tour-dots" aria-label="Steps">${LAB_LEARN.map((each, i) => `<li class="${i === learn.step ? "is-now" : i < learn.step ? "is-done" : ""}"><button type="button" disabled aria-label="Step ${i + 1}: ${each.title}">${i + 1}</button></li>`).join("")}</ol>` +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${learn.say ?? step.say}</span></p>` +
         `<div class="lesson-todo">${label(`Step ${learn.step + 1} of ${LAB_LEARN.length} · ${step.title}`)}<span class="lab-tour-text">${step.text()}</span>` +
-        `<div class="next-action">${buttons}</div></div>`;
+        `<div class="next-action">${buttons}</div></div>` +
+        (learn.step < LAB_LEARN.length - 1 ? `<button type="button" class="text-btn lab-learn-skip" data-learn="skip"${learn.busy ? " disabled" : ""}>Skip to the end ›</button>` : "");
       // The maze as Harty knows it.
       const seen = (cell) => learn.walk ? learn.walk.before.has(cell) || learn.walk.path.slice(0, learn.walk.i + 1).includes(cell) : learn.seen.has(cell);
       labBoard.classList.remove("is-shake");
@@ -10847,17 +10882,20 @@
       // Where to look, continued across redraws (the negative delay keeps each animation where it was).
       const look = learn.look && Date.now() - learn.look.at < learn.look.ms ? learn.look : null;
       const lookTime = look ? `animation-duration: ${look.ms}ms; animation-delay: ${-(Date.now() - look.at)}ms` : "";
-      if (look && look.target.includes(",")) {
-        const [lr, lc] = look.target.split(",").map(Number);
+      const hartyAt = learn.walk ? learn.walk.path[learn.walk.i] : learn.planAt ?? world.start;
+      // "harty" follows him while he walks (KP 2026-12-11: "Some of the spotlights are delayed when harty already moves").
+      const lookAt = look?.target === "harty" ? hartyAt : look?.target;
+      if (look && lookAt.includes(",")) {
+        const [lr, lc] = lookAt.split(",").map(Number);
         const size = 100 / world.n;
         const glow = size * 0.95;
         cells += `<span class="lab-look-dim" style="background: radial-gradient(${glow}% ${glow}% at ${(lc + 0.5) * size}% ${(lr + 0.5) * size}%, transparent 80%, rgba(13, 10, 30, 0.45) 100%); ${lookTime}"></span>`;
         cells += `<span class="lab-look" style="left: ${lc * size}%; top: ${lr * size}%; width: ${size}%; height: ${size}%; ${lookTime}"></span>`;
         const across = lc >= world.n / 2 ? `right: ${(world.n - lc - 1) * size}%` : `left: ${lc * size}%`;
         const upDown = lr >= 2 ? `bottom: ${(world.n - lr) * size + 1.5}%` : `top: ${(lr + 1) * size + 1.5}%`;
-        cells += `<span class="lab-look-tag" role="note" style="${across}; ${upDown}; ${lookTime}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${look.text}</span>`;
+        cells += `<button type="button" class="lab-look-tag" data-learn="look" aria-label="${look.text} (tap to close)" style="${across}; ${upDown}; ${lookTime}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${look.text}<span class="lab-look-x" aria-hidden="true">×</span></button>`;
       }
-      const at = learn.walk ? learn.walk.path[learn.walk.i] : learn.planAt ?? world.start;
+      const at = hartyAt;
       const [hr, hc] = at.split(",").map(Number);
       cells += `<span class="lab-harty is-tour" style="left: ${hc / world.n * 100}%; top: ${hr / world.n * 100}%; width: ${100 / world.n}%; height: ${100 / world.n}%"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
       labBoard.innerHTML = cells;
@@ -10934,6 +10972,7 @@
       if (way) moveHarty(way);
     });
     labBoard.addEventListener("click", (event) => {
+      if (event.target.closest("[data-learn]")) { labLearnClick(event); return; }     // a spotlight's note: close it
       if (event.target.closest("[data-lab]")?.dataset.lab === "go") {
         lab.intro = false;
         lab.talk = labStartTalk(lab.level);
