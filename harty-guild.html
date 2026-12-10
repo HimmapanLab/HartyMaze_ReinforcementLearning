@@ -9,6 +9,11 @@
     Harty's Trainer      reward design: Harty learns what you reward, not what you mean
   One plain HTML file, no libraries, opens by double-click. Made by Khant Phyo Wai; advisor Irving Gomez.
   Design notes: design/new-game-concepts.md.
+  File layout: each trial owns its own blocks, so work on one trial stays inside them:
+    CSS  "/* ----- <Trial name> ----- */"   HTML  <section id="loot|dive|dungeon|trainer">   JS  "// TRIAL n: ..." (ends with GUIDES.<id>)
+  Shared by all: helpers, saved progress, fit/show, sound (a trial adds sounds with SFX_MORE.<kind>), the How it works
+  engine, the hub, and Harty's looks (a trial adds a look with FACES.<key>; hartyActor/hartyAct draw and animate it).
+  A trial that needs new pictures can put its own <svg class="sprites"><defs> inside its <section>.
 -->
 <html lang="en">
 <head>
@@ -1074,6 +1079,9 @@
     // one effects channel, so sounds never pile up (a lower rank is dropped while a higher one plays).
     // ======================================================================
     const sound = { on: true, context: null, master: null, voice: null };
+    // Extra sounds registered by a trial's own section: SFX_MORE.<kind> = ({ chip, slide, crunch }) => { ... };
+    // plus SFX_RANK.<kind> = 0..3. (So trials never need to edit sfx() itself.)
+    const SFX_MORE = {};
     const SFX_RANK = { click: 0, step: 1, coin: 1, miss: 1, rune: 1, key: 2, chest: 2, learn: 2, bank: 2, cave: 3, win: 3, lose: 3 };
     function audio() {
       if (sound.context === null) {
@@ -1150,7 +1158,8 @@
           win: () => { chip([523, 659, 784, 1047], 0, 0.07, 0.05); chip([784, 1047, 1319, 1568], 0, 0.07, 0.03, "triangle"); chip([1568], 0.28, 0.32, 0.04); },
           lose: () => slide(523, 196, 6, 0, 0.09, 0.045, "triangle")
         };
-        sounds[kind]?.();
+        if (sounds[kind]) sounds[kind]();
+        else SFX_MORE[kind]?.({ chip, slide, crunch });
         sound.voice = { gain: voice, rank, until: start + end };
       } catch {
         // No sound on this computer: everything works the same.
@@ -1185,6 +1194,9 @@
       renderGuide();
       $("#guide-next").focus();
     }
+    // Small builders for guide pages: numbered steps, and a picture step in a row (Key → Quiet → Chest).
+    const gSteps = (list) => `<ol class="g-steps">${list.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>`;
+    const gStep = (art, label, sub) => `<div class="step">${svgUse(art)}<b>${label}</b><span>${sub}</span></div>`;
     function closeGuide() {
       guide.open = false;
       $("#guide").classList.remove("on");
@@ -1354,6 +1366,9 @@
     }
     const DOING = { check: "Checking every ground", random: "Trying a random ground", bonus: "Trying a little-known ground", best: "Going to his best", tie: "No favourite yet" };
 
+    // SHARED BY ALL TRIALS: FACES, poseSvg, hartyActor, hartyAct, emote. Another trial adds its own Harty look in its
+    // own section with FACES.<key> = { hat, face, side, prop?, back? } (and ACT_STYLE.<key>, CSS .p-<key>), without
+    // editing these functions.
     // Each personality's own face and hat, drawn over the Harty pictures (front-facing poses use "face", side poses
     // use "side", drawn facing left and mirrored for right). Coordinates match hartyActor(): in the front picture his
     // eyes are at (76, 100) and (117, 100), nose (97, 119), head top (97, 52); side picture: eye (78, 86), nose (39, 94).
@@ -1362,6 +1377,7 @@
     const FACES = {
       // Greedy: a scheming tycoon. Top hat, monocle, villain moustache; his eyes turn to coins when he gets one.
       greedy: {
+        prop: `<use href="#prop-sack"/>`,
         hat: `<g class="hat"><ellipse cx="97" cy="50" rx="37" ry="7.5" fill="#2a2540" stroke="${INK}" stroke-width="3.5"/>
           <path d="M75 49 L77 6 Q97 1 117 6 L119 49 Z" fill="#2a2540" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M75.6 35 L118.4 35 L118.9 45 L75.1 45 Z" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/>
@@ -1382,6 +1398,7 @@
       },
       // Curious: a goofball. Propeller beanie, googly eyes (one bigger), tongue out.
       curious: {
+        prop: `<use href="#prop-lens"/>`,
         hat: `<g class="hat"><path d="M69 57 Q69 25 97 23 Q125 25 125 57 Z" fill="#2f6bb5" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M97 23 Q87 38 85 56 L109 56 Q107 38 97 23 Z" fill="#ffc93c" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
           <path d="M67 52 Q97 45 127 52 L127 59 Q97 52 67 59 Z" fill="#c8463a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
@@ -1397,6 +1414,7 @@
       },
       // Careful: a nervous bookkeeper. Green eyeshade, thick glasses, worried brows, a sweat drop.
       careful: {
+        prop: () => clipboardSvg(),
         hat: `<g class="hat"><path d="M64 57 Q97 45 130 57 L136 69 Q97 58 58 69 Z" fill="#3fa66b" fill-opacity="0.88" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
           <path d="M64 57 Q97 46 130 57" fill="none" stroke="#1f6b3f" stroke-width="3.5"/></g>`,
         face: `<path d="M58 86 Q70 76 86 73 M108 73 Q124 76 136 86" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
@@ -1415,6 +1433,8 @@
       },
       // Bold: the evil twin. Horned helmet, angry brows, glowing red eyes, a fanged smirk, a dark tint and a purple aura.
       bold: {
+        back: `<ellipse class="aura" cx="98" cy="128" rx="88" ry="108" fill="url(#aura-grad)"/><g class="cape"><use href="#prop-cape"/></g>`,
+        prop: `<use href="#prop-brooch"/>`,
         hat: `<g class="hat"><path d="M74 58 Q50 54 42 16 Q58 36 80 45 Z" fill="#f3ead2" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M120 58 Q144 54 152 16 Q136 36 114 45 Z" fill="#f3ead2" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M56 44 L64 40 M52 34 L59 31 M138 44 L130 40 M142 34 L135 31" stroke="#b9ab86" stroke-width="2.5" stroke-linecap="round"/></g>`,
@@ -1450,8 +1470,9 @@
 
     // Harty in one of his four personalities: his own face, hat, prop, and ways of standing and moving.
     function hartyActor(key, cls = "") {
-      const back = key === "bold" ? `<ellipse class="aura" cx="98" cy="128" rx="88" ry="108" fill="url(#aura-grad)"/><g class="cape"><use href="#prop-cape"/></g>` : "";
-      const front = { greedy: `<use href="#prop-sack"/>`, curious: `<use href="#prop-lens"/>`, careful: clipboardSvg(), bold: `<use href="#prop-brooch"/>` }[key];
+      const look = FACES[key];
+      const back = look.back || "";
+      const front = typeof look.prop === "function" ? look.prop() : look.prop || "";
       return `<svg class="actor-svg ${cls}" viewBox="-40 -16 280 256" aria-hidden="true">
         <g class="actor p-${key}">
           <g class="mover">
@@ -1511,7 +1532,7 @@
       const actor = svg.querySelector(".actor");
       clearAct(actor);
       void actor.getBoundingClientRect();            // restart the animations if he is still moving
-      const [face, move, pop] = ACT_STYLE[key][d.kind] || ["right", "dash", ""];
+      const [face, move, pop] = (ACT_STYLE[key] || {})[d.kind] || ["right", "dash", ""];
       actor.classList.add("acting", "face-" + face, "act-" + move);
       if (d.roll !== undefined) emote(actor, dieSvg(d.roll), "die");
       else emote(actor, pop ? `<use href="#emo-${pop}"/>` : "");
@@ -2269,6 +2290,47 @@
       $("#dv-again").focus();
     }
 
+    // ----- Deep Dive: how it works -----
+    GUIDES.dive = () => [
+      { title: "Dig deeper, or climb out?", html: `
+        <div class="g-two">
+          <div>
+            <p>Every floor you dig adds loot to your bag. But any floor can cave in, and then the whole bag is lost.</p>
+            <p>Deeper floors are riskier. How risky is secret, and new every dungeon. Your loot only counts once you climb out.</p>
+            <p><b>So every floor asks the same question: is the loot below worth the risk?</b></p>
+          </div>
+          <div class="g-card">
+            <table class="nb">
+              <thead><tr><th>Floor</th><th>Loot</th><th>Bag if you get here</th><th>Cave-in chance</th></tr></thead>
+              <tbody>${DV_LOOT.slice(1).map((l, i) => `<tr><td>${i + 1}</td><td>+${l}</td><td>${DV_BAG[i + 1]}</td><td><div class="rate"><div class="meter"><i style="width:${8 + i * 13}%;background:${valueColor(1 - i / 7)}"></i></div>?</div></td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </div>` },
+      { title: "What a floor is worth", html: `
+        <p>Standing on a floor with a bag can be worth more than the bag, if digging on is a good bet. A floor's worth is the better of two choices:</p>
+        ${gSteps(["<b>Climb out:</b> you get the bag.", "<b>Dig:</b> if the next floor holds, you stand on it with a bigger bag, and its worth."])}
+        <div class="g-two">
+          <div class="g-card"><h3>Floor 3, bag of 4</h3><p>Floor 4 adds 2 and caves in 20% of the time. Dig, then climb out: 80% × 6 = <b>4.8</b> on average. More than 4: <b>dig</b>.</p></div>
+          <div class="g-card"><h3>Floor 5, bag of 9</h3><p>Floor 6 adds 3 and caves in 40% of the time. Dig, then climb out: 60% × 12 = <b>7.2</b>. Less than 9: <b>climb out</b>.</p></div>
+        </div>
+        <p class="dim" style="margin-top:12px">The results screen works this out for the real chances, from the deepest floor up. RL calls a floor's worth the <b>value</b> of a state, and this way of working it out the <b>Bellman equation</b>.</p>` },
+      { title: "Why deep loot counts for less", html: `
+        <p>Loot 3 floors down only counts if you get past 3 cave-in chances. If each floor holds 80% of the time, a coin down there is worth 0.8 × 0.8 × 0.8, about half a coin, to you now.</p>
+        <div class="g-shrink">${[1, 0.8, 0.64, 0.51, 0.41].map((v, i) => `<div>${svgUse("coin")}<b>${v.toFixed(2)}</b><span>${i === 0 ? "in your bag" : `${i} floor${i > 1 ? "s" : ""} down`}</span></div>`).join("")}</div>
+        <p>RL calls this <b>discounting</b>: rewards further away count for less. In Deep Dive the discount is simply the chance of getting there.</p>`,
+        init: (root) => $$(".g-shrink svg", root).forEach((svg, i) => { const size = 56 * [1, 0.8, 0.64, 0.51, 0.41][i]; svg.style.width = svg.style.height = `${Math.max(18, size)}px`; }) },
+      { title: "How Harty learns from his dives", html: `
+        <div class="g-two wide-left">
+          <div>
+            <p>Nobody tells Harty the cave-in chances. For every floor he keeps one number: the average he finally banked, on the dives when he chose to dig there.</p>
+            ${gSteps(["On a floor: if that average is more than his bag, he digs. Otherwise he climbs out.",
+                      "After each dive, every floor where he dug adds what he banked in the end (0 if it caved in) to its average."])}
+          </div>
+          <div class="g-card"><h3>An example</h3><p>Say his guess for digging on floor 4 is 7 coins, counted like 2 dives. This dive he dug there and it caved in: (7 + 7 + 0) ÷ 3 ≈ <b>4.7</b>. That's less than the 6 in his bag on floor 4, so next time he climbs out there.</p></div>
+        </div>
+        <p class="dim">He starts from a guess taken from past dungeons, because 8 dives alone are far too few to learn from. Learning from how whole runs ended, like this, is called <b>Monte Carlo</b>.</p>` }
+    ];
+
     // ======================================================================
     // TRIAL 3: DUNGEON IN THE DARK (small try-out): states, actions, delayed reward, Q-learning.
     // 4 layers of 3 rooms; from a room you can go to the 2-3 rooms in front of it. Room contents are fixed for
@@ -2578,6 +2640,51 @@
       $("#dg-map-btn").focus();
     }
 
+    // ----- Dungeon in the Dark: how it works -----
+    GUIDES.dungeon = () => [
+      { title: "A dark dungeon, the same one 10 times", html: `
+        <div class="g-two">
+          <div>
+            <p>Each step, you pick one of the doors ahead. After 4 rooms you reach the stairs, and the run ends.</p>
+            <p>You only see a room once you've been in it. But it's the same dungeon all 10 runs, so what you learn carries over.</p>
+            <p class="dim">Harty explores the same dungeon, with the same luck in each room.</p>
+          </div>
+          <div class="g-card">
+            <table class="nb"><tbody>
+              <tr><td class="name">${svgUse("r-coins")}Coins</td><td>+2, 8 times in 10</td></tr>
+              <tr><td class="name">${svgUse("r-goblin")}Goblin</td><td>+4 or −3, half and half</td></tr>
+              <tr><td class="name">${svgUse("r-trap")}Trap</td><td>−3, 6 times in 10</td></tr>
+              <tr><td class="name">${svgUse("r-quiet")}Quiet</td><td>nothing</td></tr>
+              <tr><td class="name">${svgUse("r-key")}Key</td><td>nothing now, but it opens the chest</td></tr>
+              <tr><td class="name">${svgUse("t-loot")}Chest</td><td>+8, only if you have the key</td></tr>
+            </tbody></table>
+          </div>
+        </div>` },
+      { title: "The key pays later", html: `
+        <div class="g-path">${gStep("r-key", "Key", "0")}<span class="to">→</span>${gStep("r-quiet", "Quiet", "0")}<span class="to">→</span>${gStep("t-loot", "Chest", "+8")}</div>
+        <p style="margin-top:14px">Taking the key gives you nothing at the time. The payoff comes two rooms later. So which step earned the 8? Taking the key did, but nothing said so then.</p>
+        <p>You can work that out by thinking. Someone who only learns from what each room gives right away would decide the key is worthless.</p>
+        <p class="dim">RL calls a reward that comes later a <b>delayed reward</b>, and working out which step earned it <b>credit assignment</b>.</p>` },
+      { title: "How Harty learns: a score for every door", html: `
+        <div class="g-two wide-left">
+          <div>
+            <p>For each room, and each door out of it, Harty keeps a score: the loot he expects from that door to the stairs. With the key and without it count as different situations, with separate scores.</p>
+            ${gSteps(["Every score starts at 2: hopeful, so he tries things.",
+                      "1 step in 10 he picks a random door (exploring). Otherwise, the door with the best score.",
+                      "After each step: new score = old + half of (what he got + the best score in the next room − old)."])}
+          </div>
+          <div class="g-card"><h3>An example</h3><p>Door into the key room: score 2. He goes in and gets 0, but from there (now with the key) his best door scores 5. New score = 2 + ½ × (0 + 5 − 2) = <b>3.5</b>.</p><p>Run after run, the chest's 8 flows back, door by door, to the key.</p></div>
+        </div>
+        <p class="dim">This is <b>Q-learning</b>: Q is the score of taking a door in a room.</p>` },
+      { title: "Why you learn faster than Harty", html: `
+        <div class="g-two">
+          <div class="g-card"><h3>You: a map in your head</h3><p>See the key once and the chest once, and you can plan a path that takes both. A few runs are enough.</p></div>
+          <div class="g-card"><h3>Harty: scores only</h3><p>He has no map. He nudges one score at a time, a little each step, so he needs hundreds of runs.</p></div>
+        </div>
+        <p style="margin-top:14px">The results screen shows where Harty would get to after 300 more runs.</p>
+        <p class="dim">RL calls your way <b>model-based</b> (learn how the world works, then plan) and his way <b>model-free</b> (learn the scores directly). Model-free is slower, but it works even when the world is too big to map.</p>` }
+    ];
+
     // ======================================================================
     // TRIAL 4: HARTY'S TRAINER (small try-out): rewards, discount (patience), exploring (curiosity), reward hacking.
     // An island of spots joined by paths. Harty starts at camp; walking into a spot gives him its reward
@@ -2805,93 +2912,8 @@
     renderSoundButtons();
     show("hub");
 
-    // ======================================================================
-    // How it works: Deep Dive, Dungeon in the Dark, Harty's Trainer
-    // ======================================================================
-    const gSteps = (list) => `<ol class="g-steps">${list.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x}</span></li>`).join("")}</ol>`;
-    const gStep = (art, label, sub) => `<div class="step">${svgUse(art)}<b>${label}</b><span>${sub}</span></div>`;
-    GUIDES.dive = () => [
-      { title: "Dig deeper, or climb out?", html: `
-        <div class="g-two">
-          <div>
-            <p>Every floor you dig adds loot to your bag. But any floor can cave in, and then the whole bag is lost.</p>
-            <p>Deeper floors are riskier. How risky is secret, and new every dungeon. Your loot only counts once you climb out.</p>
-            <p><b>So every floor asks the same question: is the loot below worth the risk?</b></p>
-          </div>
-          <div class="g-card">
-            <table class="nb">
-              <thead><tr><th>Floor</th><th>Loot</th><th>Bag if you get here</th><th>Cave-in chance</th></tr></thead>
-              <tbody>${DV_LOOT.slice(1).map((l, i) => `<tr><td>${i + 1}</td><td>+${l}</td><td>${DV_BAG[i + 1]}</td><td><div class="rate"><div class="meter"><i style="width:${8 + i * 13}%;background:${valueColor(1 - i / 7)}"></i></div>?</div></td></tr>`).join("")}</tbody>
-            </table>
-          </div>
-        </div>` },
-      { title: "What a floor is worth", html: `
-        <p>Standing on a floor with a bag can be worth more than the bag, if digging on is a good bet. A floor's worth is the better of two choices:</p>
-        ${gSteps(["<b>Climb out:</b> you get the bag.", "<b>Dig:</b> if the next floor holds, you stand on it with a bigger bag, and its worth."])}
-        <div class="g-two">
-          <div class="g-card"><h3>Floor 3, bag of 4</h3><p>Floor 4 adds 2 and caves in 20% of the time. Dig, then climb out: 80% × 6 = <b>4.8</b> on average. More than 4: <b>dig</b>.</p></div>
-          <div class="g-card"><h3>Floor 5, bag of 9</h3><p>Floor 6 adds 3 and caves in 40% of the time. Dig, then climb out: 60% × 12 = <b>7.2</b>. Less than 9: <b>climb out</b>.</p></div>
-        </div>
-        <p class="dim" style="margin-top:12px">The results screen works this out for the real chances, from the deepest floor up. RL calls a floor's worth the <b>value</b> of a state, and this way of working it out the <b>Bellman equation</b>.</p>` },
-      { title: "Why deep loot counts for less", html: `
-        <p>Loot 3 floors down only counts if you get past 3 cave-in chances. If each floor holds 80% of the time, a coin down there is worth 0.8 × 0.8 × 0.8, about half a coin, to you now.</p>
-        <div class="g-shrink">${[1, 0.8, 0.64, 0.51, 0.41].map((v, i) => `<div>${svgUse("coin")}<b>${v.toFixed(2)}</b><span>${i === 0 ? "in your bag" : `${i} floor${i > 1 ? "s" : ""} down`}</span></div>`).join("")}</div>
-        <p>RL calls this <b>discounting</b>: rewards further away count for less. In Deep Dive the discount is simply the chance of getting there.</p>`,
-        init: (root) => $$(".g-shrink svg", root).forEach((svg, i) => { const size = 56 * [1, 0.8, 0.64, 0.51, 0.41][i]; svg.style.width = svg.style.height = `${Math.max(18, size)}px`; }) },
-      { title: "How Harty learns from his dives", html: `
-        <div class="g-two wide-left">
-          <div>
-            <p>Nobody tells Harty the cave-in chances. For every floor he keeps one number: the average he finally banked, on the dives when he chose to dig there.</p>
-            ${gSteps(["On a floor: if that average is more than his bag, he digs. Otherwise he climbs out.",
-                      "After each dive, every floor where he dug adds what he banked in the end (0 if it caved in) to its average."])}
-          </div>
-          <div class="g-card"><h3>An example</h3><p>Say his guess for digging on floor 4 is 7 coins, counted like 2 dives. This dive he dug there and it caved in: (7 + 7 + 0) ÷ 3 ≈ <b>4.7</b>. That's less than the 6 in his bag on floor 4, so next time he climbs out there.</p></div>
-        </div>
-        <p class="dim">He starts from a guess taken from past dungeons, because 8 dives alone are far too few to learn from. Learning from how whole runs ended, like this, is called <b>Monte Carlo</b>.</p>` }
-    ];
-    GUIDES.dungeon = () => [
-      { title: "A dark dungeon, the same one 10 times", html: `
-        <div class="g-two">
-          <div>
-            <p>Each step, you pick one of the doors ahead. After 4 rooms you reach the stairs, and the run ends.</p>
-            <p>You only see a room once you've been in it. But it's the same dungeon all 10 runs, so what you learn carries over.</p>
-            <p class="dim">Harty explores the same dungeon, with the same luck in each room.</p>
-          </div>
-          <div class="g-card">
-            <table class="nb"><tbody>
-              <tr><td class="name">${svgUse("r-coins")}Coins</td><td>+2, 8 times in 10</td></tr>
-              <tr><td class="name">${svgUse("r-goblin")}Goblin</td><td>+4 or −3, half and half</td></tr>
-              <tr><td class="name">${svgUse("r-trap")}Trap</td><td>−3, 6 times in 10</td></tr>
-              <tr><td class="name">${svgUse("r-quiet")}Quiet</td><td>nothing</td></tr>
-              <tr><td class="name">${svgUse("r-key")}Key</td><td>nothing now, but it opens the chest</td></tr>
-              <tr><td class="name">${svgUse("t-loot")}Chest</td><td>+8, only if you have the key</td></tr>
-            </tbody></table>
-          </div>
-        </div>` },
-      { title: "The key pays later", html: `
-        <div class="g-path">${gStep("r-key", "Key", "0")}<span class="to">→</span>${gStep("r-quiet", "Quiet", "0")}<span class="to">→</span>${gStep("t-loot", "Chest", "+8")}</div>
-        <p style="margin-top:14px">Taking the key gives you nothing at the time. The payoff comes two rooms later. So which step earned the 8? Taking the key did, but nothing said so then.</p>
-        <p>You can work that out by thinking. Someone who only learns from what each room gives right away would decide the key is worthless.</p>
-        <p class="dim">RL calls a reward that comes later a <b>delayed reward</b>, and working out which step earned it <b>credit assignment</b>.</p>` },
-      { title: "How Harty learns: a score for every door", html: `
-        <div class="g-two wide-left">
-          <div>
-            <p>For each room, and each door out of it, Harty keeps a score: the loot he expects from that door to the stairs. With the key and without it count as different situations, with separate scores.</p>
-            ${gSteps(["Every score starts at 2: hopeful, so he tries things.",
-                      "1 step in 10 he picks a random door (exploring). Otherwise, the door with the best score.",
-                      "After each step: new score = old + half of (what he got + the best score in the next room − old)."])}
-          </div>
-          <div class="g-card"><h3>An example</h3><p>Door into the key room: score 2. He goes in and gets 0, but from there (now with the key) his best door scores 5. New score = 2 + ½ × (0 + 5 − 2) = <b>3.5</b>.</p><p>Run after run, the chest's 8 flows back, door by door, to the key.</p></div>
-        </div>
-        <p class="dim">This is <b>Q-learning</b>: Q is the score of taking a door in a room.</p>` },
-      { title: "Why you learn faster than Harty", html: `
-        <div class="g-two">
-          <div class="g-card"><h3>You: a map in your head</h3><p>See the key once and the chest once, and you can plan a path that takes both. A few runs are enough.</p></div>
-          <div class="g-card"><h3>Harty: scores only</h3><p>He has no map. He nudges one score at a time, a little each step, so he needs hundreds of runs.</p></div>
-        </div>
-        <p style="margin-top:14px">The results screen shows where Harty would get to after 300 more runs.</p>
-        <p class="dim">RL calls your way <b>model-based</b> (learn how the world works, then plan) and his way <b>model-free</b> (learn the scores directly). Model-free is slower, but it works even when the world is too big to map.</p>` }
-    ];
+
+    // ----- Harty's Trainer: how it works -----
     GUIDES.trainer = () => [
       { title: "Harty only knows rewards", html: `
         <div class="g-two wide-left">
