@@ -121,6 +121,7 @@
     .lab-levels { display: flex; gap: 6px; }
     .lab-level { flex: 1 1 0; display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 4px; border: 2px solid var(--chalk-dim); border-radius: 12px; background: none; color: var(--chalk); font: 800 0.74rem var(--font-display); cursor: pointer; }
     .lab-level b { font-size: 1rem; }
+    .lab-level.is-yours svg { width: 18px; height: 18px; }
     .lab-level[aria-current="true"] { border-color: var(--ink); background: var(--paper); color: var(--ink); }
     .lab-level:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .lab-stars { color: var(--harty); letter-spacing: 1px; }
@@ -2433,6 +2434,8 @@
       <button class="theme-switch booth-hide" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <!-- In the lesson: go back to the builder, like Stop used to. -->
       <button id="edit-maze" class="edit-btn run-only booth-hide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Edit maze</button>
+      <!-- While building: your maze in the Lab (beat Harty on it, watch him learn it). -->
+      <button id="build-lab" class="edit-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>Play it in the Lab</button>
       <!-- Done while building, Home during the lesson. -->
       <button id="run" class="run-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use id="run-icon" href="#icon-run"></use></svg>
@@ -4795,7 +4798,7 @@
       if (blocked !== null && blocked.kind === "no-path") return "I can't reach the treasure! Make a way through.";
       if (blocked !== null && blocked.kind === "too-far") return "The treasure is too far away for one try.";
       if (walls.size === 0) return wallBuilder === "shapes" ? "Drag wall shapes onto the maze, or press Done!" : "Add walls to make it tricky, or press Done!";
-      return "Looking good! Press Done, then pick a chapter.";
+      return "Looking good! Press Play it in the Lab to race Harty on it, or Done to pick a chapter.";
     }
 
     // The small line in the bubble: what just happened. It fades after a few seconds.
@@ -9177,12 +9180,23 @@
       const building = run === null;
       const blocked = building && whyRunIsBlocked() !== null;
       runLabel.textContent = building ? "Done" : "Home";
+      document.querySelector("#build-lab").hidden = !building;
       runIcon.setAttribute("href", building ? "#icon-done" : "#icon-home");
       runButton.classList.toggle("is-stop", !building);
       runButton.classList.toggle("is-ready", building && !blocked);
       // aria-disabled (not "disabled") so a tap can still explain what is missing.
       runButton.setAttribute("aria-disabled", String(blocked));
     }
+
+    document.querySelector("#build-lab").addEventListener("click", () => {
+      const problem = whyRunIsBlocked();
+      if (problem !== null) {
+        note(problem.message.replace("press Done", "press Play it in the Lab"), true);
+        if (problem.reachable) glowReachable(problem.reachable);
+        return;
+      }
+      labYours();
+    });
 
     runButton.addEventListener("click", () => {
       if (run !== null) {
@@ -9429,21 +9443,52 @@
 
     const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
     const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes" };
+    // A thing on a square; a portal in its pair's color, with its swirl.
+    function labArt(world, cell, kind, className = "") {
+      if (kind === "portal") return `<svg viewBox="0 0 100 100" aria-hidden="true" style="color: ${world.portalColors.get(cell)}"><use href="#piece-portal"></use><use href="#portal-swirl"></use></svg>`;
+      return `<svg viewBox="0 0 100 100" class="${className}" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg>`;
+    }
 
     const labWorlds = [];
+    // "Your maze" (KP 2026-12-10: "when I edit a maze, the game actually doesn't allow me and Harty to go through
+    // the stages again"): one more Lab level after the 3, made from the maze in the builder.
+    const LAB_YOURS = LAB_LEVELS.length;
+    const labInfo = (level) => level === LAB_YOURS
+      ? { name: "Your maze", about: "The maze you built. Which way would Harty go?" }
+      : LAB_LEVELS[level];
+    // The builder's maze as a signature, so the Lab notices when it changes.
+    const builderSignature = () => `${gridSize}|${[...walls].sort().join(" ")}|${[...pieces].map(([cell, piece]) => `${cell}:${JSON.stringify(piece)}`).sort().join(" ")}`;
+    // Your maze can go in the Lab once Done would accept it (Harty, the treasure, a way there).
+    const builderReady = () => whyRunIsBlocked() === null;
+
     function labWorld(level) {
-      if (labWorlds[level]) return labWorlds[level];
-      const def = LAB_LEVELS[level];
-      const n = def.map.length;
+      const signature = level === LAB_YOURS ? builderSignature() : "";
+      if (labWorlds[level] && labWorlds[level].signature === signature) return labWorlds[level];
       const k = (r, c) => `${r},${c}`;
       const kinds = {};
-      let start = null;
-      def.map.forEach((row, r) => [...row].forEach((ch, c) => {
-        if (ch === "S") start = k(r, c);
-        else if (LAB_KIND[ch]) kinds[k(r, c)] = LAB_KIND[ch];
-      }));
-      const walls = new Set(def.walls.map(([a, b]) => [a, b].sort().join("|")));
-      const world = { n, start, kinds, walls };
+      let start = null, n, walls, portals = new Map(), portalColors = new Map();
+      if (level === LAB_YOURS) {
+        // The builder's maze: its pieces, walls and portals (the builder names walls by row then column).
+        const maze = snapshotMaze();
+        n = gridSize;
+        start = maze.start;
+        kinds[maze.treasure] = "treasure";
+        for (const [set, kind] of [[maze.holes, "hole"], [maze.ice, "ice"], [maze.spikes, "spikes"]]) for (const cell of set) kinds[cell] = kind;
+        portals = maze.portals;
+        portalColors = maze.portalColors;
+        for (const cell of portals.keys()) kinds[cell] = "portal";
+        walls = new Set([...maze.walls].map((key) => key.split("|").sort().join("|")));
+        if (labWorlds[level]) lab.stars[level] = false;       // a changed maze is a new level
+      } else {
+        const def = LAB_LEVELS[level];
+        n = def.map.length;
+        def.map.forEach((row, r) => [...row].forEach((ch, c) => {
+          if (ch === "S") start = k(r, c);
+          else if (LAB_KIND[ch]) kinds[k(r, c)] = LAB_KIND[ch];
+        }));
+        walls = new Set(def.walls.map(([a, b]) => [a, b].sort().join("|")));
+      }
+      const world = { n, start, kinds, walls, portalColors, signature };
       world.at = (cell) => kinds[cell] ?? "floor";
       world.terminal = (cell) => ["treasure", "hole"].includes(world.at(cell));
       world.blocked = (cell, action) => {
@@ -9452,10 +9497,11 @@
         const nc = c + STEPS[action][1];
         return nr < 0 || nc < 0 || nr >= n || nc >= n || walls.has([cell, k(nr, nc)].sort().join("|"));
       };
+      // A portal sends Harty to its partner, as in the course (a bump while standing on one sends him back).
       world.next = (cell, action) => {
-        if (world.blocked(cell, action)) return cell;
         const [r, c] = cell.split(",").map(Number);
-        return k(r + STEPS[action][0], c + STEPS[action][1]);
+        const target = world.blocked(cell, action) ? cell : k(r + STEPS[action][0], c + STEPS[action][1]);
+        return portals.get(target) ?? target;
       };
       world.reward = (cell) => ({ treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward })[world.at(cell)] ?? REWARD_STEP;
       // Every outcome of a move with its chance: the environment's own randomness.
@@ -9598,6 +9644,7 @@
         ...(kindsHere.has("hole") ? [[art("piece-hole"), "Hole", `${formatReward(REWARD_HOLE)}, and the game is over.`]] : []),
         ...(kindsHere.has("spikes") ? [[art("lab-spikes"), "Thorns", `${formatReward(LAB_RULES.spikesReward)}, and you keep going. Hidden!`]] : []),
         ...(kindsHere.has("ice") ? [[art("lab-ice"), "Ice", "Slippery: 3 moves in 10 slide another way."]] : []),
+        ...(kindsHere.has("portal") ? [['<span class="lab-key-art"><svg viewBox="0 0 100 100" aria-hidden="true" style="color: #2f7cf6"><use href="#piece-portal"></use><use href="#portal-swirl"></use></svg></span>', "Portal", "Step in, come out at its partner."]] : []),
         ['<span class="lab-key-art"><i class="lab-key-wall"></i></span>', "Wall", "You can't walk through. A bump costs a move."]
       ];
       return `<section class="lab-key" aria-label="What's in the maze"><h3>What's in the maze</h3>` +
@@ -10004,7 +10051,7 @@
       const world = labWorld(lab.level);
       const average = world.values[world.start];
       const harty = lab.view === "harty";
-      document.querySelector("#lab-where").textContent = `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
+      document.querySelector("#lab-where").textContent = lab.level === LAB_YOURS ? "Lab · Your maze" : `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
       // The panel: levels, the next step, the score, what happened, the floors.
       const outcome = {
         treasure: lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
@@ -10019,7 +10066,8 @@
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
       const step = LAB_TOUR[lab.tour];
       const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
-      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button>`).join("")}</div>`;
+      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button>`).join("")}` +
+        `<button type="button" class="lab-level is-yours" data-level="${LAB_YOURS}" aria-current="${lab.level === LAB_YOURS}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Your maze${lab.stars[LAB_YOURS] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button></div>`;
       if (harty) {
         // The tour: one step, one sentence, Back and Next. Nothing else competes with it.
         labPanel.innerHTML = levels +
@@ -10040,12 +10088,14 @@
         `<h2 class="lesson-title">Can you match Harty?</h2>` +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo">${label("Your next step")}` +
-          `<span>${outcome ?? `${LAB_LEVELS[lab.level].about} Beat Harty's score: find his route to the treasure.`}</span>` +
+          `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
           (!lab.over ? "" : lab.beaten
             ? `<div class="next-action">` +
               (lab.level < LAB_LEVELS.length - 1
                 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>`
-                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#icon-learn")}See him learn it</button>`) +
+                : lab.level === LAB_YOURS
+                  ? `<button type="button" class="lesson-tool" data-lab="build">${icon("#icon-pen")}Change your maze</button>`
+                  : `<button type="button" class="lesson-tool" data-lab="build">${icon("#icon-pen")}Make your own maze</button>`) +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button></div>`
             : `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button>` +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
@@ -10079,7 +10129,7 @@
         const tag = tappable ? "button" : "div";
         const reward = { treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
         cells += `<${tag} ${tag === "button" ? `type="button" data-cell="${cell}"` : 'role="img"'} class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${shown ? `, ${shown}` : ""}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
-          (shown ? `<svg viewBox="0 0 100 100" class="${shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : ""}" aria-hidden="true"><use href="#${LAB_ART[shown]}"></use></svg>` : "") +
+          (shown ? labArt(world, cell, shown, shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : "") : "") +
           (spread && (colored || danger !== undefined) ? `<span class="lab-fog" style="background: ${floor}; animation-delay: ${(spread[cell] ?? spreadMost) * 220 + 400}ms"></span>` : "") +
           (harty && lab.tour === 0 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}">${formatReward(reward)}</span>` : "") +
           (harty && lab.tour >= 2 && value !== undefined ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
@@ -10184,12 +10234,14 @@
 
     labPanel.addEventListener("click", (event) => {
       const level = event.target.closest("[data-level]");
-      if (level) labStart(Number(level.dataset.level));
+      if (level && Number(level.dataset.level) === LAB_YOURS) labYours();
+      else if (level) labStart(Number(level.dataset.level));
       const act = event.target.closest("[data-lab]")?.dataset.lab;
       if (act === "again") labStart();
       if (act === "play") labPlayFresh();
       if (act === "next") labStart(Math.min(LAB_LEVELS.length - 1, lab.level + 1));
       if (act === "learn") labLearnStart(lab.level);
+      if (act === "build") labBuild();
       labLearnClick(event);
       labTourClick(event);
     });
@@ -10521,7 +10573,7 @@
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
       const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
       const button = (act, href, text) => `<button type="button" class="lesson-tool" data-learn="${act}"${learn.busy ? " disabled" : ""}>${icon(href)}${text}</button>`;
-      document.querySelector("#lab-where").textContent = `Lab · Watch Harty learn: ${LAB_LEVELS[lab.level].name}`;
+      document.querySelector("#lab-where").textContent = `Lab · Watch Harty learn: ${labInfo(lab.level).name}`;
       const buttons = [
         button("once", "#icon-run", "Try once"),
         button("many", "#icon-run", learn.batches ? "100 more tries" : "100 tries") + (learn.batches ? button("next", "#icon-run", "Next") : ""),
@@ -10555,7 +10607,7 @@
         const reward = { treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
         const onWay = learn.way !== null && learn.way.includes(cell);
         cells += `<div role="img" class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${known ? (shown ? `, ${shown}` : "") : ", not seen yet"}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
-          (shown ? `<svg viewBox="0 0 100 100" class="${shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : ""}" aria-hidden="true"><use href="#${LAB_ART[shown]}"></use></svg>` : "") +
+          (shown ? labArt(world, cell, shown, shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : "") : "") +
           (known && learn.step === 3 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}" style="animation: none">${formatReward(reward)}</span>` : "") +
           (known && learn.step >= 2 && pick && !world.terminal(cell) ? `<span class="lab-arrow">${labArrow(pick)}</span>` : "") +
           (known ? "" : `<span class="lab-dark">?</span>`) +
@@ -10668,10 +10720,27 @@
     // the how to play first page or some random page i stopped the game at"): How to play, on the first level
     // not beaten yet.
     function labOpen() {
-      const next = lab.stars.findIndex((beaten) => !beaten);
+      const next = LAB_LEVELS.findIndex((level, i) => !lab.stars[i]);
       lab.intro = true;
-      labStart(next === -1 ? 0 : next);
+      // All 3 beaten: your own maze if there is one, else the last level (never back to level 1).
+      labStart(next !== -1 ? next : builderReady() ? LAB_YOURS : LAB_LEVELS.length - 1);
       showView("lab");
+    }
+    // Your maze in the Lab, or the builder first when it isn't ready yet.
+    function labYours() {
+      if (!builderReady()) {
+        labBuild();
+        return;
+      }
+      lab.intro = false;
+      labStart(LAB_YOURS);
+      showView("lab");
+    }
+    function labBuild() {
+      if (run !== null) leaveRun();
+      showView("build");
+      refresh();
+      note(builderReady() ? "Change your maze, then press Play it in the Lab." : "Build a maze for Harty: put him in, hide the treasure, then press Play it in the Lab.");
     }
     document.querySelector("#home-lab").addEventListener("click", labOpen);
 
