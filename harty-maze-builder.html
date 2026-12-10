@@ -116,7 +116,7 @@
     }
     .lab-top { grid-area: brand; }
     .lab-panel { grid-area: panel; display: flex; flex-direction: column; gap: 12px; align-self: stretch; min-height: 0; }
-    .lab-stage { grid-area: stage; justify-self: center; width: min(100%, 700px); }
+    .lab-stage { grid-area: stage; justify-self: center; width: min(100%, 700px); overflow: clip; overflow-clip-margin: 40px; }
     .lab-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .lab-levels { display: flex; gap: 6px; }
     .lab-level { flex: 1 1 0; display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 4px; border: 2px solid var(--chalk-dim); border-radius: 12px; background: none; color: var(--chalk); font: 800 0.74rem var(--font-display); cursor: pointer; }
@@ -135,6 +135,7 @@
     .lab-floor { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; }
     .lab-floor-art { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--floor); box-shadow: inset 0 0 0 2.5px var(--ink); overflow: hidden; }
     .lab-floor-art svg { width: 100%; height: 100%; overflow: visible; }
+    .lab-board { touch-action: none; }   /* swipes on the maze move Harty instead of scrolling */
     .lab-board { position: relative; display: grid; border: 6px solid var(--ink); border-radius: 10px; background: var(--ink); box-shadow: 0 6px 0 var(--slate-deep); }
     .lab-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; margin: 0; background: var(--floor); transition: background-color 300ms ease; }
     button.lab-cell { cursor: pointer; }
@@ -183,6 +184,23 @@
     .lab-board.is-walk .lab-cell:not(.is-way) .lab-arrow { opacity: 0.25; }
     .lab-board.is-walk .lab-cell.is-way .lab-arrow { background: var(--harty); }
     .lab-harty.is-tour.is-win svg { animation: lab-win 800ms ease; }
+    /* Game feel: a hop on every move, paw prints, a shake, confetti, the end-of-game stars. */
+    .lab-harty.is-hop svg { animation: lab-hop 260ms ease-out; }
+    @keyframes lab-hop { 50% { transform: translateY(-18%) scale(1.04, 0.96); } }
+    .lab-paw { position: absolute; z-index: 2; display: grid; place-items: center; pointer-events: none; color: var(--ink); }
+    .lab-paw svg { width: 34%; height: 34%; }
+    .lab-board.is-shake { animation: lab-shake 420ms ease 260ms; }
+    @keyframes lab-shake { 20% { translate: -6px 2px; } 40% { translate: 5px -2px; } 60% { translate: -4px 1px; } 80% { translate: 2px 0; } }
+    .lab-confetti { position: absolute; z-index: 6; display: block; pointer-events: none; }
+    .lab-confetti::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; margin: -7px 0 0 -5px; border-radius: 2px; background: var(--c); opacity: 0; animation: inherit; animation-name: lab-confetti; animation-duration: 1400ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); animation-fill-mode: backwards; }
+    @keyframes lab-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 120px)) rotate(var(--r)); } }
+    .lab-result { display: grid; gap: 4px; margin: 2px 0 4px; }
+    .lab-goal { display: flex; align-items: center; gap: 8px; font: 700 0.95rem var(--font-body); opacity: 0.7; }
+    .lab-goal b { font: 900 1.35rem/1 var(--font-display); color: var(--ink); }
+    .lab-goal.is-got { opacity: 1; }
+    .lab-goal.is-got b { color: #fff6c9; text-shadow: 0 0 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); animation: star-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(500ms + var(--i) * 250ms) backwards; }
+    @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } }
+    .lab-level .lab-stars { display: block; font-size: 0.78rem; letter-spacing: 1px; }
     .lab-ghost, .lab-float { position: absolute; z-index: 5; display: grid; justify-items: center; align-content: center; pointer-events: none; }
     .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out 1000ms forwards; }
     .lab-ghost svg { width: 62%; height: 62%; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) grayscale(0.3); opacity: 0.85; }
@@ -400,10 +418,12 @@
     .theme-switch[aria-checked="true"] .theme-knob { background: var(--chalk); }
     .theme-switch[aria-checked="true"] .theme-knob::after { transform: translateX(16px); background: var(--slate); }
     .theme-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .fullscreen-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; touch-action: manipulation; }
-    .fullscreen-btn svg { width: 18px; height: 18px; }
-    .fullscreen-btn[aria-pressed="true"] { border-color: var(--chalk-dim); }
-    .fullscreen-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .sound-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 2px solid var(--rule); border-radius: 999px; background: none; color: var(--chalk); font: 700 0.86rem var(--font-body); cursor: pointer; touch-action: manipulation; }
+    .sound-btn svg { width: 20px; height: 20px; }
+    .sound-btn .sound-off, .sound-btn[aria-pressed="false"] .sound-waves { display: none; }
+    .sound-btn[aria-pressed="false"] .sound-off { display: inline; }
+    .sound-btn[aria-pressed="false"] { color: var(--chalk-dim); }
+    .sound-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .brand-logo { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.28em; vertical-align: -0.16em; image-rendering: pixelated; }
     .edit-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--chalk-dim); border-radius: 999px; background: none; color: var(--chalk); font: 700 0.9rem var(--font-body); cursor: pointer; touch-action: manipulation; }
     .edit-btn svg { width: 18px; height: 18px; }
@@ -2212,7 +2232,7 @@
         <svg class="swoosh" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 10 C 48 2, 120 1, 197 7" filter="url(#chalk)"/></svg>
       </div>
       <div class="home-top-right">
-        <button class="fullscreen-btn" type="button" aria-pressed="false" title="Full screen: no tabs, no bars. Esc leaves."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+        <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
         <p class="home-links"><button id="home-how-to" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="home-credits" class="link-btn" type="button">Credits</button></p>
         <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       </div>
@@ -2297,7 +2317,7 @@
       </div>
       <p id="lab-where" class="top-where">Lab</p>
       <span class="brand-gap"></span>
-      <button class="fullscreen-btn" type="button" aria-pressed="false" title="Full screen: no tabs, no bars. Esc leaves."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+      <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
       <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <button class="run-btn is-stop" type="button" data-go-home><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-home"></use></svg><span>Home</span></button>
     </header>
@@ -2318,7 +2338,7 @@
       </div>
       <p id="top-where" class="top-where"></p>
       <span class="brand-gap"></span>
-      <button class="fullscreen-btn" type="button" aria-pressed="false" title="Full screen: no tabs, no bars. Esc leaves."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+      <button class="sound-btn" type="button" aria-pressed="true" title="Sound on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sound-off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
       <p class="brand-links"><button id="how-to-open" class="link-btn" type="button">How to play</button> · <button class="link-btn words-open" type="button">Words</button> · <button id="credits-open" class="link-btn" type="button">Credits</button></p>
       <button class="theme-switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <!-- In the lesson: go back to the builder, like Stop used to. -->
@@ -3432,6 +3452,7 @@
     }
 
     function toggleWall(key) {
+      sfx("wall");
       saveForUndo();
       if (walls.has(key)) {
         walls.delete(key);
@@ -4446,6 +4467,7 @@
     // What each piece does when it lands on a square.
     function celebrate(piece, cell, isNew) {
       const center = cellCenter(cell);
+      sfx("pop");
       if (piece.type === "harty" || piece.type === "treasure") dust({ x: center.x, y: center.y + 40 }, 230);
       if (piece.type === "harty" && isNew) hearts(center);
       if (piece.type === "treasure" && isNew) sparkles(center);
@@ -5461,6 +5483,7 @@
     }
 
     function hartySays(text) {
+      if (text !== runSay) hartyVoice(text);
       runSay = text;
       updateCoach();
     }
@@ -6656,11 +6679,13 @@
           if (index !== question.right) {
             button.classList.add("is-wrong");
             button.setAttribute("aria-disabled", "true");
+            sfx("wrong");
             hartySays(`Not quite. Hint: ${question.hint}`);
             return;
           }
           button.classList.add("is-right");
           nextAction.querySelectorAll(".check-answer").forEach((other) => { other.disabled = true; });
+          sfx("right");
           hartySays(`Yes! ${question.why}`);
           if (number < slide.check.length - 1) {
             const more = document.createElement("button");
@@ -7024,6 +7049,7 @@
 
     // Many tries at once, with no animation ("100 tries").
     function triesBatch(kind, count = TRIES_BATCH) {
+      sfx("learn");
       const { maze } = run;
       const memory = run.tries;
       for (let index = 0; index < count; index += 1) {
@@ -7272,6 +7298,7 @@
 
     // "100 walks": many walks at once, with no animation. Gives back what Harty says about them.
     function darkBatch() {
+      sfx("learn");
       const { maze, dark } = run;
       for (let walk = 0; walk < DARK_BATCH; walk += 1) {
         let cell = maze.start;
@@ -7996,6 +8023,7 @@
       run.view.legend = sweep.legend;
       sweepName.textContent = at === 0 ? "Every value starts at 0" : `Sweep ${at}`;
       sweepChange.textContent = at === 0 ? "" : `Biggest change: ${formatChange(biggestChange(run.maze, trace, at))}${at === sweepCount(trace) ? " · stop" : ""}`;
+      if (stepped) sfx("sweep");
       if (stepped) outlineSquares(lessonStates(run.maze).filter((cell) => formatValue(trace.values[at][cell]) !== formatValue(trace.values[at - 1][cell])));
       if (playing || sweep.quiet) {
         run.marks.replaceChildren();
@@ -8629,6 +8657,7 @@
     // Roll the dice until it shows "action". "instant" just turns it, for the fast end of a long try.
     async function rollDice(play, action, how) {
       const roll = ++diceRolls;
+      if (how !== "instant") sfx("dice");
       if (how === "instant") {
         stopDice();
         diceTurn = [...DICE_FACING[DICE_SIDE_OF[action]], 0];
@@ -8729,6 +8758,7 @@
       play.run.at = step.next;
       const way = step.way ?? step.action;     // on ice, the way it really went
       face(runner, way);
+      if (!step.done) sfx(step.slipped ? "slip" : step.blocked ? "bump" : "step");
       if (step.slipped) slipPop(step.from);
       if (step.blocked) {
         await bump(play, step.from, way, time);
@@ -8737,7 +8767,10 @@
         await hop(play, step.from, step.portalFrom ?? step.next, time);
       }
       if (step.portalFrom !== null) await teleport(play, step.portalFrom, step.next, time);
-      if (!step.done && play.run.maze.spikes.has(step.next)) ouchPop(step.next);
+      if (!step.done && play.run.maze.spikes.has(step.next)) {
+        ouchPop(step.next);
+        sfx("ouch");
+      }
     }
 
     // A little hop from one square to the next.
@@ -8777,6 +8810,7 @@
       const { runner, maze } = play.run;
       const color = maze.portalColors.get(from);
       ripple(cellCenter(from), color);
+      sfx("portal");
       const vanish = await act(play, runner.body, [{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(0) rotate(320deg)" }], time * 1.5, { easing: "ease-in", fill: "forwards" });
       standAt(runner, to);
       vanish?.cancel();
@@ -8802,6 +8836,7 @@
       const last = attempt.moves[attempt.moves.length - 1];
       if (attempt.outcome === "treasure") {
         face(runner, null);
+        sfx("win");
         sparkles(cellCenter(maze.treasure));
         await act(play, runner.body, [
           { transform: "none" }, { transform: "translateY(-20px)" }, { transform: "none" },
@@ -8810,6 +8845,7 @@
         return;
       }
       if (attempt.outcome === "hole") {
+        sfx("fall");
         dirt(cellCenter(last.next));
         await act(play, runner.body, [{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(0) rotate(540deg)" }], 650, { easing: "ease-in", fill: "forwards" });
         ghostPop(last.next);
@@ -9325,7 +9361,10 @@
 
     // view: "ours" while you play, "harty" for the guided "How Harty sees it" (tour = its step, 0 to 3).
     // intro: the "How to play" card with the basics, shown before the first game.
-    const lab = { level: 0, at: null, from: null, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), view: "ours", tour: 0, intro: true, picked: null, events: [], stars: LAB_LEVELS.map(() => false), effect: "", walk: 0 };
+    const lab = { level: 0, at: null, from: null, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), view: "ours", tour: 0, intro: true, picked: null, events: [], stars: LAB_LEVELS.map(() => false), effect: "", walk: 0,
+      // Game feel (2026-12-10): the way Harty faces, his paw prints, spikes stepped on, and each level's
+      // best result in stars (1 the treasure, 2 fast enough, 3 Harty's score).
+      face: null, trail: [], spikesHit: 0, best: LAB_LEVELS.map(() => 0), lastStars: 0 };
     const labPanel = document.querySelector("#lab-panel");
     const labBoard = document.querySelector("#lab-board");
     const labSide = document.querySelector("#lab-side");
@@ -9334,6 +9373,7 @@
     function labStart(level = lab.level) {
       const world = labWorld(level);
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
+        face: null, trail: [], spikesHit: 0, lastStars: 0,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       renderLab();
     }
@@ -9366,14 +9406,124 @@
       lab.moves += 1;
       lab.from = here;
       lab.at = out.next;
+      lab.face = out.way;
+      if (out.next !== here) lab.trail = [...lab.trail, { cell: here, way: out.way }].slice(-14);
+      if (kind === "spikes" && out.next !== here) lab.spikesHit += 1;
       if (world.terminal(out.next)) lab.over = kind;
       else if (lab.moves >= LAB_RULES.moveLimit) lab.over = "time";
       if (lab.over && lab.over !== "time" && lab.total >= world.values[world.start] - 1e-9) lab.stars[lab.level] = true;
+      // Stars: 1 for the treasure, 2 for getting there in Harty's moves + 2 or fewer, 3 for his score.
+      if (lab.over === "treasure") {
+        lab.lastStars = 1 + (lab.moves <= labTarget(world) ? 1 : 0) + (lab.total >= world.values[world.start] - 1e-9 ? 1 : 0);
+        lab.best[lab.level] = Math.max(lab.best[lab.level], lab.lastStars);
+        if (lab.lastStars === 3) setTimeout(() => labBeep("star"), 1300);
+      }
+      labBeep(lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
+        : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step");
       if (lab.over) saveProgress();
       lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
       lab.talk = labTalk(events, action, out, here, world) ?? lab.talk;
       renderLab();
     }
+
+    // The three stars at the end of a game, each with what it is for.
+    function labStarsHtml(world) {
+      const got = lab.over === "treasure" ? lab.lastStars : 0;
+      const goals = ["Reach the treasure", `In ${labTarget(world)} moves or fewer`, `Score ${formatValue(world.values[world.start])}, like Harty`];
+      return `<div class="lab-result" aria-label="${got} of 3 stars">` +
+        goals.map((goal, i) => `<span class="lab-goal${i < got ? " is-got" : ""}" style="--i: ${i}"><b>${i < got ? "★" : "☆"}</b>${goal}</span>`).join("") + "</div>";
+    }
+
+    // The move count for the second star: Harty's own way, plus 2.
+    function labTarget(world) {
+      return labWay(world).size + 2;
+    }
+
+    // SOUND DESIGN (2026-12-10): every sound is made in the browser from simple tones and noise (no
+    // sound files, works offline). The Sound switch in the top bar turns them all off.
+    //   moves: step, bump, slip, ouch (spikes), fall (hole), win (treasure), portal
+    //   learning: dice, sweep, learn (many tries), star
+    //   the page: click (buttons), pop (a piece placed), wall, right / wrong (quick checks), talk (Harty)
+    const sound = { on: true, context: null, master: null, lastTalk: 0 };
+    function audio() {
+      if (sound.context === null) {
+        sound.context = new (window.AudioContext || window.webkitAudioContext)();
+        sound.master = sound.context.createGain();
+        sound.master.gain.value = 0.9;
+        sound.master.connect(sound.context.destination);
+      }
+      if (sound.context.state === "suspended") sound.context.resume();
+      return sound.context;
+    }
+    function sfx(kind, detail = "") {
+      if (!sound.on) return;
+      try {
+        const context = audio();
+        const start = context.currentTime;
+        const tone = (frequency, at, length, type = "triangle", volume = 0.06, toFrequency = null) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = type;
+          oscillator.frequency.setValueAtTime(frequency, start + at);
+          if (toFrequency) oscillator.frequency.exponentialRampToValueAtTime(toFrequency, start + at + length);
+          gain.gain.setValueAtTime(0.0001, start + at);
+          gain.gain.exponentialRampToValueAtTime(volume, start + at + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + at + length);
+          oscillator.connect(gain).connect(sound.master);
+          oscillator.start(start + at);
+          oscillator.stop(start + at + length + 0.03);
+        };
+        // A short burst of noise (the dice, a wall going up), shaped by a filter.
+        const noise = (at, length, volume = 0.05, filter = 1800) => {
+          const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * length), context.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+          const source = context.createBufferSource();
+          source.buffer = buffer;
+          const band = context.createBiquadFilter();
+          band.type = "bandpass";
+          band.frequency.value = filter;
+          const gain = context.createGain();
+          gain.gain.value = volume;
+          source.connect(band).connect(gain).connect(sound.master);
+          source.start(start + at);
+        };
+        const sounds = {
+          click: () => tone(1250, 0, 0.035, "sine", 0.025),
+          step: () => tone(620, 0, 0.07, "triangle", 0.035),
+          bump: () => tone(150, 0, 0.14, "sine", 0.1, 80),
+          slip: () => { tone(950, 0, 0.3, "triangle", 0.05, 240); noise(0, 0.25, 0.03, 3000); },
+          ouch: () => { tone(340, 0.2, 0.12, "square", 0.035, 200); tone(230, 0.32, 0.18, "square", 0.035, 120); },
+          fall: () => tone(720, 0.3, 0.85, "sine", 0.08, 60),
+          win: () => [523, 659, 784, 1047, 1319].forEach((frequency, i) => tone(frequency, 0.25 + i * 0.09, 0.2, "triangle", 0.06)),
+          star: () => [1568, 2093].forEach((frequency, i) => tone(frequency, i * 0.07, 0.14, "sine", 0.04)),
+          portal: () => { tone(300, 0, 0.35, "sine", 0.05, 1200); tone(1200, 0.35, 0.3, "sine", 0.04, 400); },
+          dice: () => { for (let i = 0; i < 5; i += 1) noise(i * 0.06 + Math.random() * 0.02, 0.04, 0.06, 2400 + Math.random() * 1200); },
+          sweep: () => tone(320, 0, 0.16, "sine", 0.035, 880),
+          learn: () => [392, 523, 659, 784].forEach((frequency, i) => tone(frequency, i * 0.05, 0.09, "triangle", 0.035)),
+          pop: () => tone(420, 0, 0.1, "sine", 0.07, 900),
+          wall: () => { noise(0, 0.07, 0.05, 900); tone(200, 0, 0.08, "triangle", 0.04); },
+          right: () => { tone(880, 0, 0.12, "triangle", 0.05); tone(1320, 0.1, 0.22, "triangle", 0.05); },
+          wrong: () => tone(180, 0, 0.22, "square", 0.025, 140),
+          // Harty's voice: a chirp for every couple of words, like a cartoon animal.
+          talk: () => {
+            const blips = Math.max(2, Math.min(7, Math.round(detail.split(/\s+/).length / 2)));
+            for (let i = 0; i < blips; i += 1) tone(480 + Math.random() * 260, i * 0.075, 0.055, "triangle", 0.03, 420 + Math.random() * 300);
+          }
+        };
+        sounds[kind]?.();
+      } catch {
+        // No sound on this computer: everything works the same.
+      }
+    }
+    // Harty chirps when he says something new (not more than once a second).
+    function hartyVoice(text) {
+      const now = performance.now();
+      if (!text || now - sound.lastTalk < 1000) return;
+      sound.lastTalk = now;
+      sfx("talk", text);
+    }
+    const labBeep = sfx;
 
     // The squares Harty's arrows take him through from the start (each move as he means it).
     function labWay(world) {
@@ -9419,7 +9569,7 @@
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
       const step = LAB_TOUR[lab.tour];
       const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
-      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ' <span class="lab-stars">★</span>' : ""}</button>`).join("")}</div>`;
+      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.best[i] > 0 ? ` <span class="lab-stars" aria-label="${lab.best[i]} of 3 stars">${"★".repeat(lab.best[i])}${"☆".repeat(3 - lab.best[i])}</span>` : ""}</button>`).join("")}</div>`;
       if (harty) {
         // The tour: one step, one sentence, Back and Next. Nothing else competes with it.
         labPanel.innerHTML = levels +
@@ -9439,11 +9589,12 @@
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo">${label("Your next step")}` +
           `<span>${outcome ?? `${LAB_LEVELS[lab.level].about} Walk Harty to the treasure with the arrows.`}</span>` +
+          (lab.over ? labStarsHtml(world) : "") +
           (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button></div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
-        `<p class="lab-explain">Harty's average: his score from the start with his best moves (in reinforcement learning the score is called the return). Match it to win a star.</p>` +
-        `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 2 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
+        (lab.over ? "" : `<p class="lab-explain">Harty's average: his score from the start with his best moves (in reinforcement learning the score is called the return). Match it to win a star.</p>`) +
+        `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         // When the level is over the card has more buttons, so the floors' key makes room.
         (lab.over ? [] : Object.keys(LAB_FLOORS).filter((kind) => kindsHere.has(kind))).map((kind) =>
           `<div class="lab-floor"><span class="lab-floor-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg></span><span><b>${{ spikes: "Spikes", ice: "Ice", hole: "Hole" }[kind]}:</b> ${LAB_FLOORS[kind]}</span></div>`).join("");
@@ -9484,7 +9635,21 @@
         lab.effect = "";
         cells += `<span class="lab-harty is-tour" style="${place(world.start)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
       } else {
-        cells += `<span class="lab-harty ${lab.effect}" style="${place(lab.from ?? lab.at)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
+        const hop = lab.effect === "" && lab.from !== null && lab.from !== lab.at ? " is-hop" : "";
+        cells += `<span class="lab-harty ${lab.effect}${hop}" style="${place(lab.from ?? lab.at)}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${lab.face && lab.effect !== "is-win" ? `harty-${lab.face}` : "piece-harty"}"></use></svg></span>`;
+      }
+      // Paw prints on the squares Harty has walked through, the newest the darkest.
+      if (!harty) lab.trail.forEach(({ cell, way }, i) => {
+        cells += `<span class="lab-paw" style="${place(cell)}; opacity: ${(0.25 + 0.6 * (i + 1) / lab.trail.length).toFixed(2)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${ANGLES_FOR_ICONS[way]}deg)"><use href="#fx-paw"></use></svg></span>`;
+      });
+      // The treasure: confetti.
+      if (lab.effect === "is-win") {
+        const colors = ["#ffc93c", "#f2661c", "#2f7cf6", "#d63fa0", "#2a9d5c", "#ffffff"];
+        for (let i = 0; i < 30; i += 1) {
+          const angle = (i / 30) * Math.PI * 2;
+          const reach = 90 + Math.random() * 140;
+          cells += `<i class="lab-confetti" style="${place(lab.at)}; --dx: ${Math.round(Math.cos(angle) * reach)}px; --dy: ${Math.round(Math.sin(angle) * reach - 80)}px; --r: ${Math.round(Math.random() * 720 - 360)}deg; --c: ${colors[i % colors.length]}; animation-delay: ${260 + Math.round(Math.random() * 120)}ms"></i>`;
+        }
       }
       // Before the first game: the basics, on a card over the maze.
       if (lab.intro && !harty) {
@@ -9514,6 +9679,12 @@
           `<span class="row sum"><span>worth on average</span><span>${formatValue(world.score(world.values, lab.picked, action))}</span></span></div>`;
       }
       labBoard.innerHTML = cells;
+      // A fall or spikes shake the maze a little.
+      labBoard.classList.remove("is-shake");
+      if (!harty && (lab.effect === "is-fall" || lab.effect === "is-hurt")) {
+        void labBoard.offsetWidth;
+        labBoard.classList.add("is-shake");
+      }
       // Harty walks to his new square (the move starts from where he was).
       const runner = labBoard.querySelector(".lab-harty");
       if (!harty && lab.from !== null && lab.from !== lab.at) requestAnimationFrame(() => requestAnimationFrame(() => { runner.style.cssText = place(lab.at); }));
@@ -9575,6 +9746,7 @@
       }
       lab.picked = null;
       renderLab();
+      if (lab.view === "harty") hartyVoice(LAB_TOUR[lab.tour].say);
     }
 
     // "Watch Harty learn it": the level becomes the class's maze (Undo brings the old one back), and
@@ -9598,6 +9770,30 @@
     labSide.addEventListener("click", (event) => {
       if (event.target.closest("[data-lab]")?.dataset.lab === "again") labStart();
       labTourClick(event);
+    });
+    // On a touch screen: swipe on the maze to move Harty, or tap a square next to him.
+    let labPress = null;
+    labBoard.addEventListener("pointerdown", (event) => {
+      labPress = { x: event.clientX, y: event.clientY };
+    });
+    labBoard.addEventListener("pointerup", (event) => {
+      const press = labPress;
+      labPress = null;
+      if (press === null || lab.intro || lab.over || lab.view === "harty" || lab.at === null) return;
+      const dx = event.clientX - press.x;
+      const dy = event.clientY - press.y;
+      if (Math.hypot(dx, dy) >= 30) {
+        moveHarty(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+        return;
+      }
+      // A tap: which square, from where it is on the maze.
+      const box = labBoard.getBoundingClientRect();
+      const n = labWorld(lab.level).n;
+      const c = Math.floor((event.clientX - box.left) / box.width * n);
+      const r = Math.floor((event.clientY - box.top) / box.height * n);
+      const [hr, hc] = lab.at.split(",").map(Number);
+      const way = r === hr - 1 && c === hc ? "up" : r === hr + 1 && c === hc ? "down" : r === hr && c === hc - 1 ? "left" : r === hr && c === hc + 1 ? "right" : null;
+      if (way) moveHarty(way);
     });
     labBoard.addEventListener("click", (event) => {
       if (event.target.closest("[data-lab]")?.dataset.lab === "go") {
@@ -9991,43 +10187,6 @@
     document.querySelector("#home-start-over").addEventListener("click", startOver);
 
     // =====================================================================
-    // FULL SCREEN (2026-12-10): the "Full screen" button hides the browser's tabs, address bar and
-    // bookmarks (Esc leaves). In booth mode, once it is on, the next tap after an Esc puts it back.
-    // =====================================================================
-
-    let wantFullScreen = false;
-    const fullScreenNow = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-    function enterFullScreen() {
-      const root = document.documentElement;
-      const ask = root.requestFullscreen ?? root.webkitRequestFullscreen;
-      if (ask) Promise.resolve(ask.call(root)).catch(() => {});
-    }
-    function leaveFullScreen() {
-      const leave = document.exitFullscreen ?? document.webkitExitFullscreen;
-      if (leave) Promise.resolve(leave.call(document)).catch(() => {});
-    }
-    function showFullScreenButtons() {
-      const on = fullScreenNow() !== null;
-      document.querySelectorAll(".fullscreen-btn").forEach((button) => {
-        button.setAttribute("aria-pressed", String(on));
-        button.querySelector("span").textContent = on ? "Exit full screen" : "Full screen";
-      });
-      // The page fits itself to the new window size.
-      requestAnimationFrame(fitToScreen);
-    }
-    document.querySelectorAll(".fullscreen-btn").forEach((button) => button.addEventListener("click", () => {
-      if (fullScreenNow() !== null) {
-        wantFullScreen = false;
-        leaveFullScreen();
-      } else {
-        wantFullScreen = true;
-        enterFullScreen();
-      }
-    }));
-    document.addEventListener("fullscreenchange", showFullScreenButtons);
-    document.addEventListener("webkitfullscreenchange", showFullScreenButtons);
-
-    // =====================================================================
     // HARTY TALKS (2026-12-10): a chat on Home, and a line in the Lab after every move, so he
     // explains what just happened like a teacher would.
     // =====================================================================
@@ -10051,6 +10210,7 @@
       if (next) homeChatAt = (homeChatAt + 1) % HOME_CHAT.length;
       const line = HOME_CHAT[homeChatAt];
       homeSay.textContent = typeof line === "function" ? line() : line;
+      if (next) hartyVoice(homeSay.textContent);
       for (const element of [homeSay, homeHarty]) {
         element.classList.remove("is-new", "is-talking");
         void element.offsetWidth;            // start the movement again
@@ -10110,6 +10270,7 @@
       chaptersDone.clear();
       lastChapter = 0;
       lab.stars = lab.stars.map(() => false);
+      lab.best = lab.best.map(() => 0);
       lab.at = null;
       lab.view = "ours";
       lab.intro = true;
@@ -10127,12 +10288,10 @@
       boothFresh = true;
     }
 
-    function boothTouched(event) {
+    function boothTouched() {
       boothLastTouch = Date.now();
       boothFresh = false;
       boothIdle.hidden = true;
-      // A visitor pressed Esc and left full screen: the next tap puts it back.
-      if (wantFullScreen && fullScreenNow() === null && event?.type === "pointerdown" && !event.target.closest?.(".fullscreen-btn")) enterFullScreen();
     }
 
     // Once a second: while a visitor watches Harty move, that counts as being there.
@@ -10158,9 +10317,25 @@
       for (const kind of ["pointerdown", "keydown", "wheel", "touchstart"]) window.addEventListener(kind, boothTouched, { capture: true, passive: true });
       document.querySelector("#booth-idle-stay").addEventListener("click", boothTouched);
       window.addEventListener("contextmenu", (event) => event.preventDefault());   // a long press opens no menu
-      wantFullScreen = true;      // once the person at the booth turns full screen on, it stays on
       setInterval(boothTick, 1000);
     }
+
+    // The Sound switches in the top bars (all the same switch).
+    function showSoundButtons() {
+      document.querySelectorAll(".sound-btn").forEach((button) => {
+        button.setAttribute("aria-pressed", String(sound.on));
+        button.querySelector("span").textContent = sound.on ? "Sound" : "Muted";
+      });
+    }
+    document.querySelectorAll(".sound-btn").forEach((button) => button.addEventListener("click", () => {
+      sound.on = !sound.on;
+      showSoundButtons();
+      sfx("star");
+    }));
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button && !button.closest(".pad, .is-check, .sound-btn, #lab-board")) sfx("click");
+    }, true);
 
     // The switch at the bottom of Home: the same page, opened again with or without "?booth".
     const boothToggle = document.querySelector("#booth-toggle");
