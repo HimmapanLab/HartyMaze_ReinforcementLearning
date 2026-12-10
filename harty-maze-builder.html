@@ -10835,7 +10835,9 @@
             : lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
             : lab.total >= average - 1e-9 ? "You matched Harty, an AI: you found his best route!"
             : "You played Harty's route exactly. The ice cost you points: that's luck, not you."]
-        : tone === "close" ? [art("piece-treasure"), "So close!", "You got the treasure, but not Harty's score. There is a better route."]
+        : tone === "close" ? [art("piece-treasure"), "So close!", lab.spikesHit > 0
+            ? `You got the treasure, but the thorns cost you. They stay marked now: find a way round them, like Harty did!`
+            : "You got the treasure, but not Harty's score. There is a better route."]
         : lab.over === "time" ? [icon("log-clock"), "Out of moves!", `${LAB_RULES.moveLimit} moves and no ending.`]
         : lab.mimic ? [art("lab-mimic"), "Game over!", "A mimic! That chest was a fake. Harty knows which one is real: he learned it by trying. Now you do too."]
         : [art("harty-ko", 16, ' class="is-pixel"'), "Game over!", lab.over !== "hole" ? "This game is over."
@@ -10874,7 +10876,7 @@
         `<div class="lab-end-head">` +
           (tone === "win" ? `<svg class="lab-end-spark" style="left: 64px; top: 8px" viewBox="0 0 24 24" aria-hidden="true"><use href="#fx-star"></use></svg><svg class="lab-end-spark" style="left: 12px; bottom: 8px" viewBox="0 0 24 24" aria-hidden="true"><use href="#fx-star"></use></svg>` : "") +
           `<span class="lab-end-badge">${badge}</span>` +
-          `<div><p class="lab-end-kicker">${lab.level === LAB_YOURS ? "Your maze" : `Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`}</p><h3 id="lab-end-title">${title}</h3><p>${line}</p></div>` +
+          `<div><p class="lab-end-kicker">${lab.level === LAB_YOURS ? "Your maze" : `Level ${lab.level + 1} of ${LAB_LEVELS.length}: ${LAB_LEVELS[lab.level].name}`}</p><h3 id="lab-end-title">${title}</h3><p>${line}</p></div>` +
           `<button type="button" class="lab-end-x" data-end="close">Look at the maze <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>` +
         `</div><div class="lab-end-body">` +
           `<div class="lab-end-vs">` +
@@ -11942,6 +11944,7 @@
         if (lab.total >= average - 1e-9) return `You matched me! Every move shrinks the ${formatReward(REWARD_TREASURE)} a little (× ${DISCOUNT}), so the shortest safe way wins.`;
         if (lab.offPlan === 0 && lab.slips > 0) return `You played my moves exactly! The ice slipped you ${slips}: that's luck, not you. When I slip, I score less too.`;
         if (lab.slips > 0) return `The treasure! The ice slipped you ${slips}, and ${lab.offPlan} of your moves ${lab.offPlan === 1 ? "was" : "were"} off my plan. Peek at How Harty sees it.`;
+        if (lab.spikesHit > 0) return `The treasure, but those thorns hurt! Now you know where they are. I learned that by trying too: go round them!`;
         return `The treasure! Your way was longer or bumpier than mine. Peek at How Harty sees it: the arrows are my plan.`;
       }
       if (kind === "hole" && world.mimics.has(out.next)) return `A mimic! I fell for it too, many times, until I learned which chest is real. That's how I learn: by trying. Now you know!`;
