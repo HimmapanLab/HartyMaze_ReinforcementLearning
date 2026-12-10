@@ -218,14 +218,15 @@
     .lab-harty.is-slip svg { animation: lab-slip 420ms ease; }
     /* Falling into a hole: Harty spins down into it, then his ghost floats up. Spikes: a jump and a
        red flash. The treasure: a happy hop. Each starts once the move (260 ms) is done. */
-    .lab-harty.is-fall svg { animation: lab-fall 900ms cubic-bezier(0.5, 0, 0.9, 0.6) 260ms forwards; }
+    .lab-harty.is-fall svg { animation: lab-fall 900ms cubic-bezier(0.5, 0, 0.9, 0.6) calc(260ms + var(--ride, 0ms)) forwards; }
     @keyframes lab-fall { 20% { transform: translateY(-16%) rotate(-12deg); } 100% { transform: translateY(12%) scale(0) rotate(600deg); opacity: 0; } }
-    .lab-harty.is-hurt svg { animation: lab-hurt 700ms ease 260ms; }
+    .lab-harty.is-hurt svg { animation: lab-hurt 700ms ease calc(260ms + var(--ride, 0ms)); }
     @keyframes lab-hurt { 25% { transform: translateY(-28%) rotate(-8deg); filter: drop-shadow(0 0 6px #e34948) saturate(1.6); } 55% { transform: translateY(0) rotate(6deg); filter: drop-shadow(0 0 6px #e34948); } 75% { transform: translateX(-6%); } }
-    .lab-harty.is-win svg { animation: lab-win 800ms ease 260ms; }
+    .lab-harty.is-win svg { animation: lab-win 800ms ease calc(260ms + var(--ride, 0ms)); }
     @keyframes lab-win { 25% { transform: translateY(-30%); } 50% { transform: none; } 70% { transform: translateY(-14%); } }
     /* "How to play": the basics, over the maze, before the first game. */
     .lab-intro { position: absolute; inset: 8% 10%; z-index: 7; display: grid; align-content: center; gap: 10px; padding: 18px 22px; border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); overflow: auto; }
+    .is-booth .lab-intro { touch-action: none; }   /* booth: a swipe on How to play moves Harty (the card never scrolls there) */
     .lab-intro h3 { margin: 0; font: 900 1.6rem var(--font-display); }
     .lab-intro ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .lab-intro li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; font: 600 1rem/1.35 var(--font-body); }
@@ -312,11 +313,11 @@
     .lab-goal.is-got b { color: #fff6c9; text-shadow: 0 0 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); animation: star-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(500ms + var(--i) * 250ms) backwards; }
     @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } }
     .lab-ghost, .lab-float { position: absolute; z-index: 5; display: grid; justify-items: center; align-content: center; pointer-events: none; }
-    .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out 1000ms forwards; }
+    .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out calc(1000ms + var(--ride, 0ms)) forwards; }
     .lab-ghost svg { width: 62%; height: 62%; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) grayscale(0.3); opacity: 0.85; }
     @keyframes lab-ghost { 0% { opacity: 0; transform: translateY(10%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%) rotate(-6deg); } }
     .lab-ghost b, .lab-float b { padding: 2px 10px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font: 900 0.95rem var(--font-display); white-space: nowrap; }
-    .lab-float { opacity: 0; animation: lab-float 1300ms ease-out 260ms forwards; }
+    .lab-float { opacity: 0; animation: lab-float 1300ms ease-out calc(260ms + var(--ride, 0ms)) forwards; }
     .lab-float.is-bad b { background: #e34948; color: #fff; }
     .lab-float.is-good b { background: var(--good-fx, #2a9d5c); color: #fff; }
     @keyframes lab-float { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 1; transform: translateY(-30%) scale(1.1); } 100% { opacity: 0; transform: translateY(-90%); } }
@@ -2978,7 +2979,7 @@
       <svg class="booth-title-logo" viewBox="0 0 200 200" aria-hidden="true"><use href="#harty-crest"></use></svg>
       <h1>Harty's Maze</h1>
       <p class="booth-title-big">Come learn <span class="title-hi">reinforcement learning</span> with a game!</p>
-      <p class="booth-title-small">Can you beat his score?</p>
+      <p class="booth-title-small">Harty is an AI that learned his mazes by himself. Can you beat his score?</p>
       <button id="booth-title-start" class="booth-title-start" type="button">Start</button>
     </div>
   </section>
@@ -9771,6 +9772,7 @@
     // someone steps on it. Like Harty, you only learn which chest is real by trying. Portals come in pairs (portals).
     const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes", M: "hole", ">": "push", "<": "push", "^": "push", v: "push" };
     const LAB_PUSH = { ">": "right", "<": "left", "^": "up", v: "down" };
+    const LAB_RIDE_MS = 70;      // a belt ride: milliseconds a square
     const PUSH_ANGLE = { right: 0, down: 90, left: 180, up: 270 };
     const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes", push: "lab-push", mimic: "lab-mimic" };
     // A thing on a square; a portal in its pair's color, with its swirl; an arrow floor turned its way.
@@ -10039,7 +10041,7 @@
       const known = sameMaze ? lab.revealed : new Set();
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
-        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, mimic: false,
+        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       if (known.size > 0) {
         const mimics = [...known].some((cell) => world.mimics.has(cell));
@@ -10072,7 +10074,13 @@
     const labArrow = (action) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES_FOR_ICONS[action]} 12 12)"></use></svg>`;
 
     function labMove(action) {
-      if (lab.over || lab.intro || lab.view === "harty" || lab.view === "learn") return;
+      if (lab.over || lab.view === "harty" || lab.view === "learn") return;
+      // A move while How to play is up starts the game (night 2026-12-11: a walk-up visitor who skips the card and
+      // presses an arrow used to get no answer at all).
+      if (lab.intro) {
+        lab.intro = false;
+        lab.talk = labStartTalk(lab.level);
+      }
       const world = labWorld(lab.level);
       const outs = world.outcomes(lab.at, action);
       let roll = Math.random();
@@ -10116,7 +10124,25 @@
       lab.keys.push(action);
       lab.from = here;
       lab.at = out.next;
+      // Pushed by arrow floors, Harty rides the belt round its corners (night 2026-12-11: he used to slide
+      // straight across the maze), LAB_RIDE_MS a square, and ends up facing the way the last arrow pushed him.
+      // lab.ride: the corners and the end, each with its squares; lab.rideMs: how much later he lands.
       lab.face = out.way;
+      lab.ride = [];
+      if (lab.via && world.at(lab.via) === "push") {
+        let squares = 0;
+        let way = world.pushes.get(lab.via);
+        for (let at = lab.via, i = 0; i < world.n * world.n && world.at(at) === "push"; i += 1) {
+          const next = world.pushes.get(at);
+          if (next !== way) { lab.ride.push({ cell: at, squares }); squares = 0; way = next; }
+          lab.face = next;
+          if (world.blocked(at, next)) break;
+          at = world.first(at, next);
+          squares += 1;
+        }
+        lab.ride.push({ cell: out.next, squares: Math.max(1, squares) });
+      }
+      lab.rideMs = lab.ride.reduce((sum, leg) => sum + leg.squares * LAB_RIDE_MS, 0);
       if (out.next !== here) lab.trail = [...lab.trail, { cell: here, way: out.way }].slice(-14);
       if (kind === "spikes" && out.next !== here) lab.spikesHit += 1;
       if (world.terminal(out.next)) lab.over = kind;
@@ -10128,12 +10154,18 @@
       lab.beaten = lab.over === "treasure" && (lab.total >= world.values[world.start] - 1e-9 || lab.offPlan === 0);
       if (lab.beaten) {
         lab.stars[lab.level] = true;
-        setTimeout(() => labBeep("star"), 1300);
+        setTimeout(() => labBeep("star"), 1300 + lab.rideMs);
       }
       // A lucky win: above Harty's average, but not on his route (only the ice's luck can do that).
       lab.luck = lab.beaten && lab.offPlan > 0 && lab.total > world.values[world.start] + 1e-9 ? labKeysAverage(world, lab.keys) : null;
-      labBeep(lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
-        : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step");
+      // After a belt ride, the landing's sound plays when he lands (the ride itself starts with a step).
+      const landing = lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
+        : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step";
+      if (lab.rideMs > 0 && landing !== "step") {
+        labBeep("step");
+        const game = lab.rival;
+        setTimeout(() => { if (lab.rival === game && view === "lab") labBeep(landing); }, 260 + lab.rideMs);
+      } else labBeep(landing);
       if (lab.over) saveProgress();
       lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
       lab.talk = labTalk(events, action, out, here, world) ?? lab.talk;
@@ -10554,6 +10586,8 @@
 
     function renderLab() {
       if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
+      // The landing effects wait for a belt ride (labMove), in your game only: the tour and the learn view never wait.
+      labBoard.style.setProperty("--ride", `${lab.view === "ours" ? lab.rideMs ?? 0 : 0}ms`);
       if (lab.view === "learn") { renderLabLearn(); return; }
       const world = labWorld(lab.level);
       const average = world.values[world.start];
@@ -10676,7 +10710,7 @@
         for (let i = 0; i < 30; i += 1) {
           const angle = (i / 30) * Math.PI * 2;
           const reach = 90 + Math.random() * 140;
-          cells += `<i class="lab-confetti" style="${place(lab.at)}; --dx: ${Math.round(Math.cos(angle) * reach)}px; --dy: ${Math.round(Math.sin(angle) * reach - 80)}px; --r: ${Math.round(Math.random() * 720 - 360)}deg; --c: ${colors[i % colors.length]}; animation-delay: ${260 + Math.round(Math.random() * 120)}ms"></i>`;
+          cells += `<i class="lab-confetti" style="${place(lab.at)}; --dx: ${Math.round(Math.cos(angle) * reach)}px; --dy: ${Math.round(Math.sin(angle) * reach - 80)}px; --r: ${Math.round(Math.random() * 720 - 360)}deg; --c: ${colors[i % colors.length]}; animation-delay: ${260 + (lab.rideMs ?? 0) + Math.round(Math.random() * 120)}ms"></i>`;
         }
       }
       // Before the first game: the basics, on a card over the maze.
@@ -10720,9 +10754,18 @@
       if (!harty && lab.from !== null && lab.from !== lab.at) {
         // Through an arrow floor or a portal: to that square first, then on (a portal: a quick blink).
         const via = lab.via;
+        const ride = lab.ride;
         requestAnimationFrame(() => requestAnimationFrame(() => {
           runner.style.cssText = place(via ?? lab.at);
-          if (via) setTimeout(() => { if (runner.isConnected) runner.style.cssText = place(lab.at) + (world.at(via) === "portal" ? "; transition: none" : ""); }, 270);
+          if (via && ride.length) {
+            // Along the belt: one leg to each corner, at an even speed.
+            let wait = 270;
+            for (const leg of ride) {
+              const ms = leg.squares * LAB_RIDE_MS;
+              setTimeout(() => { if (runner.isConnected) runner.style.cssText = `${place(leg.cell)}; transition: left ${ms}ms linear, top ${ms}ms linear`; }, wait);
+              wait += ms;
+            }
+          } else if (via) setTimeout(() => { if (runner.isConnected) runner.style.cssText = place(lab.at) + (world.at(via) === "portal" ? "; transition: none" : ""); }, 270);
         }));
       }
       if (!harty) lab.from = lab.at;
@@ -10893,7 +10936,7 @@
       } else if (labEnd.game !== lab.rival) {
         clearTimeout(labEnd.timer);
         Object.assign(labEnd, { game: lab.rival, open: false });
-        labEnd.timer = setTimeout(() => labEndOpen(false), LAB_END_DELAY[lab.over] ?? 800);
+        labEnd.timer = setTimeout(() => labEndOpen(false), (LAB_END_DELAY[lab.over] ?? 800) + (lab.rideMs ?? 0));
       } else if (labEnd.open && !harty) {
         labBoard.insertAdjacentHTML("beforeend", labEndHtml(true));
       }
@@ -11471,13 +11514,15 @@
     labBoard.addEventListener("pointerup", (event) => {
       const press = labPress;
       labPress = null;
-      if (press === null || lab.intro || lab.over || lab.view === "harty" || lab.at === null) return;
+      if (press === null || lab.over || lab.view === "harty" || lab.at === null) return;
       const dx = event.clientX - press.x;
       const dy = event.clientY - press.y;
+      // A swipe moves Harty, even while How to play is up (it starts the game, like an arrow key).
       if (Math.hypot(dx, dy) >= 30) {
         moveHarty(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
         return;
       }
+      if (lab.intro) return;      // a tap on the card is for its button
       // A tap: which square, from where it is on the maze.
       const box = labBoard.getBoundingClientRect();
       const n = labWorld(lab.level).n;
