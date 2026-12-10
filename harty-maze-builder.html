@@ -2474,7 +2474,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>
           <strong>Play</strong>
           <span>Can you beat Harty's score? 6 mazes.</span>
-          <em class="booth-time">About 2 minutes</em>
+          <em class="booth-time">About 1 minute a maze</em>
         </button>
         <button id="booth-learn" class="booth-choice" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-learn"></use></svg>
@@ -9697,13 +9697,16 @@
       { name: "Arrow floors", about: "Arrow floors carry you far in one move. But where do they drop you?",
         map: ["S......", ".>>>>>v", ".....Ov", "......v", "......v", "......X", ">>>>>>T"],
         walls: [["2,1", "3,1"], ["2,3", "2,4"], ["3,0", "4,0"], ["3,3", "4,3"], ["4,2", "4,3"], ["4,5", "5,5"]] },
-      // 4. One idea: Harty weighs the chances. Two portals: blue (next to the start) lands in ice beside holes,
-      // 4 moves but risky (about 0.43); pink is one move longer and safe (0.66): Harty takes pink.
+      // 4. One idea: Harty weighs the chances. Two portals: blue (next to the start) lands at the end of an ice
+      // bridge between holes, 5 moves but 3 of them on ice (about −0.11 on average; it gets through only 1 game in
+      // 3); pink is 5 moves away through the maze and lands under the treasure: 6 moves and safe (0.59), so Harty
+      // takes pink. Redone night 2026-12-11: the old blue way beat Harty by luck in 69% of games, and the top half
+      // was an empty field. Learned in the dark in 100-150 tries (design.mjs).
       { name: "Two portals", about: "Two portals. The near one, or the safe one?",
-        map: ["S......", ".......", ".......", ".......", ".......", "OII..I.", "OIOIOOT"],
-        walls: [["1,1", "2,1"], ["1,2", "2,2"], ["1,3", "2,3"], ["1,4", "2,4"], ["1,5", "2,5"], ["3,0", "4,0"],
-                ["3,1", "4,1"], ["3,2", "4,2"], ["3,3", "4,3"], ["3,5", "4,5"], ["3,6", "4,6"]],
-        portals: [["0,1", "5,4"], ["3,0", "4,6"]] },
+        map: ["S......", ".......", ".......", ".......", "...OOO.", "...IIIT", "...OOO."],
+        walls: [["0,2", "1,2"], ["0,3", "0,4"], ["1,4", "2,4"], ["1,5", "1,6"], ["2,0", "3,0"], ["2,1", "2,2"],
+                ["2,3", "2,4"], ["2,3", "3,3"], ["3,1", "4,1"], ["3,4", "3,5"]],
+        portals: [["0,1", "5,2"], ["2,3", "6,6"]] },
       // 5. One idea: you learn by trying, like Harty. Three chests, two are mimics (-1, game over). The nearest
       // one bites (about -0.66 on the obvious way); the real one is in the middle: 12 moves, 0.31.
       { name: "Three chests", about: "Three chests. Only one is real: the others bite!",
@@ -9765,6 +9768,9 @@
       }
       return false;
     }
+
+    // The tries count in words: "about 150", rounded to 50 (the run is random, so the exact number changes).
+    const labTriesText = (level) => labTriesToLearn(level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(level) / 50) * 50 || 50).toLocaleString("en")}`;
 
     // "Your maze" (KP 2026-12-10: "when I edit a maze, the game actually doesn't allow me and Harty to go through
     // the stages again"): one more Lab level after the 3, made from the maze in the builder.
@@ -9889,6 +9895,10 @@
     // Only how far he is from the treasure shows, never where he is.
     function labRivalRun(world) {
       const steps = [];
+      // His run is one game with the ice's luck; the score to beat is his average (night 2026-12-11: the card
+      // said "His score: 0.21" while the stats said "Harty's average 0.17", with nothing to tie them together).
+      const average = world.values[world.start];
+      const toBeat = (total) => Math.abs(total - average) < 0.005 ? "" : ` His average, the score to beat: <b>${formatValue(average)}</b>.`;
       let at = world.start;
       let total = 0;
       let weight = 1;
@@ -9903,8 +9913,8 @@
         const kind = world.at(out.next);
         const slipped = world.at(at) === "ice" && out.way !== action;
         const moves = steps.length + 1;
-        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.`
-          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score: <b>${formatValue(total)}</b>.`
+        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.${toBeat(total)}`
+          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score this time: <b>${formatValue(total)}</b>.${toBeat(total)}`
           : kind === "spikes" && out.next !== at ? `Harty stepped on thorns (${formatReward(LAB_RULES.spikesReward)}).`
           : slipped ? "Harty slipped on the ice!" : "";
         steps.push({ cell: out.next, total, text, over: world.terminal(out.next) });
@@ -9913,6 +9923,31 @@
       }
       return steps;
     }
+    // A lucky win, made honest (night 2026-12-11: on Thin ice and Two portals the risky obvious way often beats Harty
+    // by luck, and the game said "You matched me!"): your same keys, played again and again with the ice's real
+    // chances, and their average score. Harty's average is the best any way can do, so a risky way averages less.
+    const LAB_LUCK_RUNS = 1000;
+    function labKeysAverage(world, keys) {
+      let sum = 0;
+      for (let run = 0; run < LAB_LUCK_RUNS; run += 1) {
+        let at = world.start, total = 0, weight = 1;
+        for (const action of keys) {
+          const outs = world.outcomes(at, action);
+          let roll = Math.random();
+          let out = outs[outs.length - 1];
+          for (const each of outs) { if (roll < each.chance) { out = each; break; } roll -= each.chance; }
+          total += weight * out.reward;
+          weight *= DISCOUNT;
+          at = out.next;
+          if (world.terminal(at)) break;
+        }
+        sum += total;
+      }
+      const average = sum / LAB_LUCK_RUNS;
+      // 1,000 runs wobble a little: only say it when it is clearly below Harty's average.
+      return average < world.values[world.start] - 0.02 ? average : null;
+    }
+
     // How many moves each square is from the treasure, around walls and holes (for the race track).
     function labDistances(world) {
       if (world.distances) return world.distances;
@@ -9947,7 +9982,7 @@
       lab.raceTo = { you, ai };
       const left = (spot) => `left: ${(spot * 100).toFixed(1)}%`;
       const line = step?.over ? step.text
-        : lab.rivalAt === 0 ? "He moves when you move. Who gets closer to the treasure?"
+        : lab.rivalAt === 0 ? "He moves each time you move. The score decides who wins, not who's first."
         : `Harty's move ${lab.rivalAt}. ${step.text || "He is on his way."}`;
       return `<section class="lab-race" aria-label="The race against Harty"><h3>Race: you vs Harty (AI)</h3>` +
         `<div class="lab-race-track" aria-hidden="true">` +
@@ -9961,10 +9996,19 @@
 
     function labStart(level = lab.level) {
       const world = labWorld(level);
-      Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
+      // What you found stays found (night 2026-12-11: Retry used to hide the thorns and mimics again, right after
+      // Harty said "now you know where they are"): on the same level (and the same maze) a new game keeps them
+      // marked, like Harty keeps what his tries taught him. Another level, or a new visitor (lab.at null), forgets.
+      const sameMaze = lab.at !== null && lab.revealedFor === `${level}|${world.signature}`;
+      const known = sameMaze ? lab.revealed : new Set();
+      Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, mimic: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
+      if (known.size > 0) {
+        const mimics = [...known].some((cell) => world.mimics.has(cell));
+        lab.talk = `You remember ${mimics ? "which chest bit you" : `the thorns you found`}: ${known.size === 1 ? "it stays" : "they stay"} marked. That's how I learn too: by trying!`;
+      }
       renderLab();
     }
     const labName = (cell) => { const [r, c] = cell.split(",").map(Number); return `${"ABCDEFGHIJ"[c]}${r + 1}`; };
@@ -10009,7 +10053,7 @@
       else if (kind === "spikes" && out.next !== here) lab.effect = "is-hurt";
       else if (kind === "treasure") lab.effect = "is-win";
       if (out.next === here) events.push({ text: "Bump! A wall blocks the way.", tone: "info" });
-      if (kind === "spikes") { events.push({ text: `Ouch, hidden thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
+      if (kind === "spikes") { events.push({ text: `Ouch, ${lab.revealed.has(out.next) ? "" : "hidden "}thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
       if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
       const mimic = world.mimics.has(out.next);
       if (mimic) lab.revealed.add(out.next);
@@ -10033,6 +10077,7 @@
       lab.total += lab.weight * out.reward;
       lab.weight *= DISCOUNT;
       lab.moves += 1;
+      lab.keys.push(action);
       lab.from = here;
       lab.at = out.next;
       lab.face = out.way;
@@ -10049,6 +10094,8 @@
         lab.stars[lab.level] = true;
         setTimeout(() => labBeep("star"), 1300);
       }
+      // A lucky win: above Harty's average, but not on his route (only the ice's luck can do that).
+      lab.luck = lab.beaten && lab.offPlan > 0 && lab.total > world.values[world.start] + 1e-9 ? labKeysAverage(world, lab.keys) : null;
       labBeep(lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
         : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step");
       if (lab.over) saveProgress();
@@ -10061,7 +10108,7 @@
     function labKeyHtml(kindsHere) {
       const art = (href) => `<span class="lab-key-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${href}"></use></svg></span>`;
       const rows = [
-        [art("piece-harty"), "Harty", "That's you: the agent."],
+        [art("piece-harty"), "Harty", "You move him: the agent."],
         [art("piece-treasure"), "Treasure", `${formatReward(REWARD_TREASURE)}, and you win.`],
         ...(kindsHere.has("hole") ? [[art("piece-hole"), "Hole", `${formatReward(REWARD_HOLE)}, and the game is over.`]] : []),
         ...(kindsHere.has("spikes") ? [[art("lab-spikes"), "Thorns", `${formatReward(LAB_RULES.spikesReward)}, and you keep going. Hidden!`]] : []),
@@ -10478,7 +10525,8 @@
       document.querySelector("#lab-where").textContent = lab.level === LAB_YOURS ? "Lab · Your maze" : `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
       // The panel: levels, the next step, the score, what happened, the floors.
       const outcome = {
-        treasure: lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
+        treasure: lab.luck !== null ? `★ A lucky win! Your keys average ${formatValue(lab.luck)} over ${LAB_LUCK_RUNS.toLocaleString("en")} games. Harty's way: ${formatValue(average)}.`
+          : lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
           : lab.total >= average - 1e-9 ? `★ Level beaten! You matched Harty's score: ${formatValue(lab.total)}. You found the best route.`
           : lab.beaten
             ? `★ Level beaten! You took Harty's route exactly. The ice slipped you, so you scored ${formatValue(lab.total)} (he averages ${formatValue(average)}): that's luck, not you.`
@@ -10514,13 +10562,13 @@
         labPanel.innerHTML = levels +
         `<h2 class="lesson-title">You vs Harty, an AI</h2>` +
         // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
-        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesToLearn(lab.level) >= 20000 ? "over 20,000" : `about ${(Math.round(labTriesToLearn(lab.level) / 50) * 50 || 50).toLocaleString("en")}`} tries in the dark. Can you beat his score?</p>`) +
+        (lab.over ? "" : `<p class="lab-vs">Harty is a <b>reinforcement learning</b> AI. He learned this maze by himself, by trial and error: ${labTriesText(lab.level)} tries in the dark. Can you beat his score?</p>`) +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo${lab.over ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
           `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score: find his route to the treasure.`}</span>` +
           // KP 2026-12-11: "can we put the retry button somewhere a little easier to find?": in the orange card,
           // the same place as Try again when a game ends.
-          (!lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
+          (lab.intro && !lab.over ? "" : !lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
             ? `<div class="next-action">` +
               (lab.level < LAB_LEVELS.length - 1
                 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>`
@@ -10600,12 +10648,12 @@
         const chip = (value, text) => `<span class="lab-chip ${value > 0 ? "is-good" : "is-bad"}">${text}</span>`;
         cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3>` +
           `<p class="lab-intro-goal"><b>The goal: beat Harty's score.</b> Reaching the treasure is not enough: find the best route, like he did.</p><ul>` +
-          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You are Harty. In reinforcement learning he is the <b>agent</b>.</span></li>` +
+          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty. In reinforcement learning, the one who moves is the <b>agent</b>.</span></li>` +
           `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
           `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
           (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
           `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the computer, learned this maze with no map, by trying it thousands of times. Match his score to beat the level.</p>` +
+          `</ul><p>Harty, the AI, already learned this maze by himself, with no map: ${labTriesText(lab.level)} tries. Match his score to beat the level.</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
@@ -10740,7 +10788,8 @@
       const signed = (value) => Math.abs(value) < 0.005 ? "0" : value > 0 ? `+${formatValue(value)}` : formatValue(value);
       const star = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.4 3.6 1.5-7.1-5.4-4.9 7.2-.8z" fill="#fff6c9" stroke="#1d1a3b" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
       const [badge, title, line] = tone === "win"
-        ? [star, "Level beaten!", lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
+        ? [star, "Level beaten!", lab.luck !== null ? `Lucky! The same keys, played ${LAB_LUCK_RUNS.toLocaleString("en")} times, average only ${formatValue(lab.luck)}. Harty's safer way wins in the long run.`
+            : lab.total > average + 1e-9 ? "You beat Harty, an AI, with a little luck on the ice!"
             : lab.total >= average - 1e-9 ? "You matched Harty, an AI: you found his best route!"
             : "You played Harty's route exactly. The ice cost you points: that's luck, not you."]
         : tone === "close" ? [art("piece-treasure"), "So close!", "You got the treasure, but not Harty's score. There is a better route."]
@@ -11843,6 +11892,8 @@
       const average = world.values[world.start];
       if (kind === "treasure") {
         const slips = `${lab.slips} time${lab.slips === 1 ? "" : "s"}`;
+        if (lab.luck !== null) return `Lucky you! That way scores ${formatValue(lab.luck)} on average: it often slips. I play the odds, so I average ${formatValue(average)}.`;
+        if (lab.total > average + 1e-9) return lab.offPlan === 0 ? "My moves, and the ice was kind: you beat my average! When I slip, I score less too." : "You beat my average this time: the ice was kind to you!";
         if (lab.total >= average - 1e-9) return `You matched me! Every move shrinks the ${formatReward(REWARD_TREASURE)} a little (× ${DISCOUNT}), so the shortest safe way wins.`;
         if (lab.offPlan === 0 && lab.slips > 0) return `You played my moves exactly! The ice slipped you ${slips}: that's luck, not you. When I slip, I score less too.`;
         if (lab.slips > 0) return `The treasure! The ice slipped you ${slips}, and ${lab.offPlan} of your moves ${lab.offPlan === 1 ? "was" : "were"} off my plan. Peek at How Harty sees it.`;
