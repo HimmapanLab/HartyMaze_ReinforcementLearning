@@ -8838,18 +8838,40 @@
     }
 
     // Harty follows a policy, from his start square unless "from" says another one.
+    // Where to stop a walk that goes round a loop: a policy that brings Harty back to a square he stood on
+    // takes the same moves again, until the moves run out (night review 2026-12-11: walking policy 1 bumped
+    // the same wall 50 times). The loop is shown twice more, then the walk stops. A loop with ice (he may
+    // slip out) or a reward in it (the return keeps changing) plays in full. null: no cut.
+    function loopEnd(maze, attempt) {
+      if (attempt.outcome !== "out") return null;
+      const seenAt = new Map();
+      for (const [index, move] of attempt.moves.entries()) {
+        if (seenAt.has(move.from)) {
+          const loop = attempt.moves.slice(seenAt.get(move.from), index);
+          if (loop.some((step) => maze.ice.has(step.from) || step.reward !== 0)) return null;
+          return Math.min(attempt.moves.length, index + 2 * loop.length);
+        }
+        seenAt.set(move.from, index);
+      }
+      return null;
+    }
+
     async function walkPolicy(play, plan, name, from = play.run.maze.start, discount = DISCOUNT) {
       const { maze } = play.run;
       const attempt = simulateAttempt(maze, (cell) => plan[cell], from, play.run.slipRandom);
+      const cut = loopEnd(maze, attempt);
+      const shown = cut === null ? attempt : { ...attempt, moves: attempt.moves.slice(0, cut) };
       await wait(play, 400);
-      const total = await playAttempt(play, attempt, name, true, true, from, discount);
+      const total = await playAttempt(play, shown, name, true, true, from, discount);
       if (attempt.outcome === "treasure") confetti(cellCenter(maze.treasure), 30);
       // Bumping the same wall over and over is "safe, but no treasure", not going round in circles.
-      const stuck = attempt.moves.slice(-4).every((move) => move.next === move.from);
+      const stuck = shown.moves.slice(-3).every((move) => move.next === move.from);
+      const forever = cut === null ? "" : " forever";
       hartySays({
         treasure: `${name}: the treasure in ${plural(attempt.moves.length, "move")}. Return ${formatReturn(total)}!`,
         hole: `${name} walks me into a hole. Return ${formatReturn(total)}.`,
-        out: stuck ? `${name} keeps me in place: safe, but no treasure. Return 0.` : `${name} sends me round in circles. Return 0.`
+        out: stuck ? `${name} keeps me in place${forever}: safe, but no treasure. Return ${formatReturn(total)}.`
+          : `${name} sends me round in circles${forever}. Return ${formatReturn(total)}.`
       }[attempt.outcome]);
       // On slides with a worked example, it comes back once the walk is over.
       if (lessonExample.textContent !== "") showWalkPanel(false);
