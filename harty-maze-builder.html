@@ -11960,6 +11960,7 @@
           event.preventDefault();
           boothTitle.hidden = true;
         }
+        if (!boothTitle.hidden && event.key === "Tab") event.preventDefault();   // no focus on the page hidden under the title
       }, { capture: true });
     }
 
