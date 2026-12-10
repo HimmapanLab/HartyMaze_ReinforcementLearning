@@ -201,6 +201,7 @@
     .lab-chip.is-bad { background: #e34948; }
     .lab-intro-score { justify-self: center; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 10px; font: 900 1.1rem var(--font-display); }
     .lab-intro p { margin: 0; font: 700 1rem/1.35 var(--font-body); }
+    .lab-intro .lab-intro-goal { padding: 8px 12px; border-radius: 12px; background: var(--harty); color: var(--ink); }
     .lab-intro .how-to-next { justify-self: start; min-height: 52px; padding: 0 30px; font-size: 1.1rem; }
     /* The tour: the rewards on their squares, step dots, Back. */
     .lab-reward { position: absolute; left: 50%; top: 8%; translate: -50% 0; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; color: #fff; font: 900 0.85rem var(--font-display); white-space: nowrap; animation: pop-in 400ms ease backwards; }
@@ -2351,7 +2352,7 @@
         <button id="booth-play" class="booth-choice is-play" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>
           <strong>Play</strong>
-          <span>Can you beat Harty at his biggest maze?</span>
+          <span>Can you beat Harty's score? 3 mazes.</span>
           <em class="booth-time">About 2 minutes</em>
         </button>
         <button id="booth-learn" class="booth-choice" type="button">
@@ -2385,7 +2386,7 @@
         </button>
         <button id="home-lab" class="home-card" type="button">
           <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
-          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>4 levels with hidden thorns and slippery ice. Can you match Harty?</small></span>
+          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>3 mazes with hidden thorns and slippery ice. Beat Harty's score to beat each one.</small></span>
           <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
@@ -9337,10 +9338,7 @@
     }
 
     // The booth's start screen (see BOOTH MODE).
-    document.querySelector("#booth-play").addEventListener("click", () => {
-      labStart(LAB_LEVELS.length - 1);      // the hardest level: the easier ones are one tap away
-      showView("lab");
-    });
+    document.querySelector("#booth-play").addEventListener("click", () => labOpen());      // level 1 first, then Next level
     document.querySelector("#booth-learn").addEventListener("click", () => labLearnStart(LAB_LEVELS.length - 1));
 
     // The end of the short path: the Lab's big maze, straight into "How Harty sees it".
@@ -9505,7 +9503,7 @@
     function labStart(level = lab.level) {
       const world = labWorld(level);
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       renderLab();
     }
@@ -9575,12 +9573,13 @@
       if (kind === "spikes" && out.next !== here) lab.spikesHit += 1;
       if (world.terminal(out.next)) lab.over = kind;
       else if (lab.moves >= LAB_RULES.moveLimit) lab.over = "time";
-      if (lab.over && lab.over !== "time" && lab.total >= world.values[world.start] - 1e-9) lab.stars[lab.level] = true;
-      // Stars: 1 for the treasure, 2 for getting there in Harty's moves + 2 or fewer, 3 for his score.
-      if (lab.over === "treasure") {
-        lab.lastStars = 1 + (lab.moves <= labTarget(world) ? 1 : 0) + (lab.total >= world.values[world.start] - 1e-9 ? 1 : 0);
-        lab.best[lab.level] = Math.max(lab.best[lab.level], lab.lastStars);
-        if (lab.lastStars === 3) setTimeout(() => labBeep("star"), 1300);
+      // Beating a level (KP 2026-12-10: "the challenge of the game should be to beat the AI model in the game
+      // score, and that we should find the most optimal route, not just beat the maze"): the treasure with Harty's
+      // score, or with exactly his moves all the way (then only the ice's luck kept you below his average).
+      lab.beaten = lab.over === "treasure" && (lab.total >= world.values[world.start] - 1e-9 || lab.offPlan === 0);
+      if (lab.beaten) {
+        lab.stars[lab.level] = true;
+        setTimeout(() => labBeep("star"), 1300);
       }
       labBeep(lab.effect === "is-fall" ? "fall" : lab.effect === "is-hurt" ? "ouch" : lab.effect === "is-win" ? "win"
         : lab.effect === "is-slip" ? "slip" : out.next === here ? "bump" : "step");
@@ -10008,19 +10007,19 @@
       document.querySelector("#lab-where").textContent = `Lab · Level ${lab.level + 1}: ${LAB_LEVELS[lab.level].name}`;
       // The panel: levels, the next step, the score, what happened, the floors.
       const outcome = {
-        treasure: lab.total > average + 1e-9 ? `★ Lucky you! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)}.`
-          : lab.total >= average - 1e-9 ? `★ You matched Harty: ${formatValue(lab.total)}. That is the best way.`
-          : lab.offPlan === 0 && lab.slips > 0
-            ? `The treasure: ${formatValue(lab.total)}. You played Harty's moves: the ice cost you, not your choices. Harty averages ${formatValue(average)}.`
-          : `The treasure: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Try again?`,
-        hole: `A hole: ${formatValue(lab.total)}. Harty averages ${formatValue(average)}. Look at How Harty sees it.`,
+        treasure: lab.total > average + 1e-9 ? `★ Level beaten! ${formatValue(lab.total)} beats Harty's average of ${formatValue(average)} (lucky ice!).`
+          : lab.total >= average - 1e-9 ? `★ Level beaten! You matched Harty's score: ${formatValue(lab.total)}. You found the best route.`
+          : lab.beaten
+            ? `★ Level beaten! You took Harty's route exactly. The ice slipped you, so you scored ${formatValue(lab.total)} (he averages ${formatValue(average)}): that's luck, not you.`
+          : `The treasure, but not Harty's score: you ${formatValue(lab.total)}, Harty ${formatValue(average)}. There is a better route. Try again!`,
+        hole: `A hole: ${formatValue(lab.total)}. Harty scores ${formatValue(average)}, and his route stays away from it. Try again!`,
         time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
       }[lab.over];
       const kindsHere = new Set(Object.values(world.kinds));
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
       const step = LAB_TOUR[lab.tour];
       const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
-      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.best[i] > 0 ? ` <span class="lab-stars" aria-label="${lab.best[i]} of 3 stars">${"★".repeat(lab.best[i])}${"☆".repeat(3 - lab.best[i])}</span>` : ""}</button>`).join("")}</div>`;
+      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button>`).join("")}</div>`;
       if (harty) {
         // The tour: one step, one sentence, Back and Next. Nothing else competes with it.
         labPanel.innerHTML = levels +
@@ -10041,12 +10040,18 @@
         `<h2 class="lesson-title">Can you match Harty?</h2>` +
         `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
         `<div class="lesson-todo">${label("Your next step")}` +
-          `<span>${outcome ?? `${LAB_LEVELS[lab.level].about} Walk Harty to the treasure with the arrows.`}</span>` +
-          (lab.over ? labStarsHtml(world) : "") +
-          (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button></div>` : "") +
+          `<span>${outcome ?? `${LAB_LEVELS[lab.level].about} Beat Harty's score: find his route to the treasure.`}</span>` +
+          (!lab.over ? "" : lab.beaten
+            ? `<div class="next-action">` +
+              (lab.level < LAB_LEVELS.length - 1
+                ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>`
+                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#icon-learn")}See him learn it</button>`) +
+              `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button></div>`
+            : `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button>` +
+              `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
-        (lab.over ? "" : `<p class="lab-explain">Harty's average: what he scores with his best moves (ice makes each game a bit different). Below, each move shows what it was worth to him. Match his average for a star.</p>`) +
+        (lab.over ? "" : `<p class="lab-explain">To beat the level, match Harty's average: what he scores with his best route (ice makes each game a bit different). Below, each move shows what it was worth to him.</p>`) +
         `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         "";
       }
@@ -10106,13 +10111,14 @@
       // Before the first game: the basics, on a card over the maze.
       if (lab.intro && !harty) {
         const chip = (value, text) => `<span class="lab-chip ${value > 0 ? "is-good" : "is-bad"}">${text}</span>`;
-        cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3><ul>` +
+        cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3>` +
+          `<p class="lab-intro-goal"><b>The goal: beat Harty's score.</b> Reaching the treasure is not enough: find the best route, like he did.</p><ul>` +
           `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You are Harty. In reinforcement learning he is the <b>agent</b>.</span></li>` +
           `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
           `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
           (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
           `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the computer, learned this maze with no map, by trying it thousands of times. Can you match his score?</p>` +
+          `</ul><p>Harty, the computer, learned this maze with no map, by trying it thousands of times. Match his score to beat the level.</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
@@ -10658,10 +10664,16 @@
       renderLab();
     });
     document.querySelectorAll("[data-go-home]").forEach((button) => button.addEventListener("click", goHome));
-    document.querySelector("#home-lab").addEventListener("click", () => {
-      if (lab.at === null) labStart(0);
+    // The Lab always opens at a clear start (KP: "i dont even know what the lab does? it just goes back to either
+    // the how to play first page or some random page i stopped the game at"): How to play, on the first level
+    // not beaten yet.
+    function labOpen() {
+      const next = lab.stars.findIndex((beaten) => !beaten);
+      lab.intro = true;
+      labStart(next === -1 ? 0 : next);
       showView("lab");
-    });
+    }
+    document.querySelector("#home-lab").addEventListener("click", labOpen);
 
     document.querySelector("#edit-maze").addEventListener("click", () => {
       if (run !== null) leaveRun();
