@@ -3150,7 +3150,7 @@
 
     const MOVE_TIME_MS = 340;               // one move while Harty follows a policy
     const RANDOM_MOVE_TIME_MS = 260;        // one move while he wanders at random...
-    const RANDOM_MOVES_AT_FULL_TIME = 12;   // ...after this many, the rest of that wander plays 3× faster
+    const RANDOM_MOVES_AT_FULL_TIME = 8;    // ...after this many, the rest of that wander plays 3× faster (was 12: ch7's "One try" took 10 s)
     const DICE_ROLLS_AT_FULL_TIME = 3;      // with the dice on screen (each roll takes about a second), after this many
     const SWEEP_TIME_MS = 450;              // one sweep, when the sweeps play by themselves (the values spreading out)...
     const SWEEPS_TIME_LIMIT_MS = 5000;      // ...but all the sweeps of one evaluation take at most this long
@@ -6845,9 +6845,16 @@
           const plan = darkPlan(play.run);
           return simulateAttempt(play.run.maze, (cell) => plan[cell]).outcome === "treasure";
         };
+        // The first batches go one at a time so the table can be seen changing; after that three at a
+        // time (one sound), so a slow find on the ice maze takes a few seconds, not 10 (night review).
         for (let batch = 0; !finds() && batch < DARK_UNTIL_LIMIT / DARK_BATCH; batch += 1) {
-          hartySays(darkBatch());
-          await wait(play, 450);
+          let say = darkBatch();
+          for (let more = 0; batch >= 3 && more < 2 && !finds(); more += 1) {
+            say = darkBatch(true);
+            batch += 1;
+          }
+          hartySays(say);
+          await wait(play, batch >= 3 ? 300 : 450);
         }
         darkVerdict();
         await walkTable(play);
@@ -6941,7 +6948,7 @@
         "No map": "Before, Harty knew the whole map. Now a square lights up only when he steps on it.",
         "Average the returns": `Each square on a try gets the return from there on: the end's reward, × ${DISCOUNT} for each move back. Its guess is the average.`,
         "Learn after every step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the guess for the next square. The old guess moves a tenth of the way to the aim.`,
-        "Same values, no map": "Left: two ways of learning from tries. Right: chapter 2's values, worked out with the map. Close?",
+        "Same values, no map": "Left two: learned from tries (± = how far off, on average). Right: chapter 2's values, from the map.",
         "But which way?": "To score a move you need to know where it lands. Without the map, Harty doesn't know: so he learns move scores instead.",
         "Chapter 7 done": "With no map, Harty learns values from his tries: Monte Carlo averages whole tries, TD learns after every move.",
         "A score for every move": `Each box is Harty's guess of the return after one move from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
@@ -7547,7 +7554,7 @@
       for (const [cell, value] of returns) {
         const { x, y } = cellCenter(cell);
         markLabel({ x, y: y + 30 }, formatValue(value), value > 0.005 ? "is-good" : value < -0.005 ? "is-bad" : "is-plain", true);
-        await wait(play, 160);
+        await wait(play, Math.min(160, 1200 / returns.size));
       }
       drawTries("mc");
       hartySays(`Return ${formatReturn(total)}. ${plural(returns.size, "square")} got one more return for ${returns.size === 1 ? "its" : "their"} average.`);
@@ -7697,8 +7704,8 @@
     }
 
     // "100 walks": many walks at once, with no animation. Gives back what Harty says about them.
-    function darkBatch() {
-      sfx("learn");
+    function darkBatch(quiet = false) {
+      if (!quiet) sfx("learn");
       const { maze, dark } = run;
       for (let walk = 0; walk < DARK_BATCH; walk += 1) {
         let cell = maze.start;
