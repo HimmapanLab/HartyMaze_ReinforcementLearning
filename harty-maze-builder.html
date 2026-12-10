@@ -10117,7 +10117,9 @@
       lab.beaten = lab.over === "treasure" && (lab.total >= world.values[world.start] - 1e-9 || lab.offPlan === 0);
       if (lab.beaten) {
         lab.stars[lab.level] = true;
-        setTimeout(() => labBeep("star"), 1300 + lab.rideMs);
+        // Only if it is still this game (QA 2026-12-11: a win, then R or Next level at once, chirped over the new game).
+        const game = lab.rival;
+        setTimeout(() => { if (lab.rival === game && view === "lab") labBeep("star"); }, 1300 + lab.rideMs);
       }
       // A lucky win: above Harty's average, but not on his route (only the ice's luck can do that).
       lab.luck = lab.beaten && lab.offPlan > 0 && lab.total > world.values[world.start] + 1e-9 ? labKeysAverage(world, lab.keys) : null;
