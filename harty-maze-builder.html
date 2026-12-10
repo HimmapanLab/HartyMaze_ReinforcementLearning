@@ -6870,10 +6870,12 @@
         },
         play: learnUntilFound,
         tools: [
+          // 100 more tries can make his best boxes lose the way for a while (learning rate 0.5 on ice):
+          // a student then saw "round in circles" under "both find the treasure". So he keeps learning
+          // until his table finds it again, as when the slide opened.
           { label: `${DARK_BATCH} tries`, action: () => replay(async (play) => {
-            darkBatch();
-            darkVerdict();
-            await walkTable(play);
+            hartySays(darkBatch());
+            await learnUntilFound(play);
           }) }
         ],
         idea: () => IDEAS.noMap(c)
@@ -8949,7 +8951,7 @@
       const { maze } = play.run;
       const attempt = simulateAttempt(maze, (cell) => plan[cell], from, play.run.slipRandom);
       const cut = loopEnd(maze, attempt);
-      const shown = cut === null ? attempt : { ...attempt, moves: attempt.moves.slice(0, cut) };
+      const shown = cut === null ? attempt : { ...attempt, moves: attempt.moves.slice(0, cut), outcome: "loop" };
       await wait(play, 400);
       const total = await playAttempt(play, shown, name, true, true, from, discount);
       if (attempt.outcome === "treasure") confetti(cellCenter(maze.treasure), 30);
@@ -9325,6 +9327,16 @@
       checkpoint(play);
       const { runner, maze } = play.run;
       const last = attempt.moves[attempt.moves.length - 1];
+      // A walk cut where it starts going round a loop (walkPolicy): Harty shakes his head and stays
+      // there, so he stands on the square the live panel shows.
+      if (attempt.outcome === "loop") {
+        face(runner, null);
+        await act(play, runner.body, [
+          { transform: "rotate(0deg)" }, { transform: "rotate(-12deg)" }, { transform: "rotate(10deg)" },
+          { transform: "rotate(-6deg)" }, { transform: "rotate(0deg)" }
+        ], 600);
+        return;
+      }
       if (attempt.outcome === "treasure") {
         face(runner, null);
         sfx("win");
