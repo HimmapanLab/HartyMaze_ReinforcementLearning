@@ -141,6 +141,11 @@
     button.lab-cell { cursor: pointer; }
     /* Tour step 2: each square's color appears in order of its distance from the treasure. */
     .lab-fog { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: lab-fog 500ms ease forwards; }
+    /* Learn how: squares Harty has never stepped on stay dark; the tries he made so far. */
+    .lab-dark { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #1d1a3b; opacity: 0.8; transition: opacity 300ms ease; }
+    .lab-learn-count { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lab-learn-count p { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--panel-wash, rgba(13, 22, 29, 0.35)); font-size: 0.86rem; }
+    .lab-learn-count b { display: block; font: 800 1.6rem/1.1 var(--font-display); }
     @keyframes lab-fog { to { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .lab-fog { display: none; } }
     .lab-cell > svg { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; pointer-events: none; }
@@ -2312,8 +2317,8 @@
         <button id="booth-learn" class="booth-choice" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-learn"></use></svg>
           <strong>Learn how</strong>
-          <span>The basics, then how Harty learned his maze.</span>
-          <em class="booth-time">About 5 minutes</em>
+          <span>Watch a computer learn a maze by itself.</span>
+          <em class="booth-time">About 3 minutes</em>
         </button>
       </div>
       <p class="booth-more"><button id="booth-all" class="link-btn" type="button">All chapters</button> · <button id="booth-build" class="link-btn" type="button">Build a maze</button></p>
@@ -9287,7 +9292,7 @@
       labStart(LAB_LEVELS.length - 1);      // the hardest level: the easier ones are one tap away
       showView("lab");
     });
-    document.querySelector("#booth-learn").addEventListener("click", () => startChapter(1, true));
+    document.querySelector("#booth-learn").addEventListener("click", () => labLearnStart(LAB_LEVELS.length - 1));
 
     // The end of the short path: the Lab's big maze, straight into "How Harty sees it".
     function learnTour() {
@@ -9459,7 +9464,7 @@
     const labArrow = (action) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES_FOR_ICONS[action]} 12 12)"></use></svg>`;
 
     function labMove(action) {
-      if (lab.over || lab.intro || lab.view === "harty") return;
+      if (lab.over || lab.intro || lab.view === "harty" || lab.view === "learn") return;
       const world = labWorld(lab.level);
       const outs = world.outcomes(lab.at, action);
       let roll = Math.random();
@@ -9873,6 +9878,7 @@
 
     function renderLab() {
       if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
+      if (lab.view === "learn") { renderLabLearn(); return; }
       const world = labWorld(lab.level);
       const average = world.values[world.start];
       const harty = lab.view === "harty";
@@ -9902,7 +9908,7 @@
             `<div class="next-action">` +
               (lab.tour < LAB_TOUR.length - 1
                 ? `<button type="button" class="lesson-tool" data-tour="next">${icon("#icon-run")}Next</button>`
-                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#chapter-8")}Watch Harty learn it</button>` +
+                : `<button type="button" class="lesson-tool" data-lab="learn">${icon("#icon-learn")}See him learn it</button>` +
                   (lab.fromLearn ? `<button type="button" class="lesson-tool" data-lab="play">${icon("#chapter-1")}Your turn: play it</button>`
                     : `<button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Play again</button>`)) +
             `</div></div>` +
@@ -10058,7 +10064,8 @@
       if (act === "again") labStart();
       if (act === "play") labPlayFresh();
       if (act === "next") labStart(Math.min(LAB_LEVELS.length - 1, lab.level + 1));
-      if (act === "learn") learnLabLevel(lab.level);
+      if (act === "learn") labLearnStart(lab.level);
+      labLearnClick(event);
       labTourClick(event);
     });
 
@@ -10080,6 +10087,255 @@
       lab.picked = null;
       renderLab();
       if (lab.view === "harty") hartyVoice(LAB_TOUR[lab.tour].say);
+    }
+
+    // =====================================================================
+    // LEARN HOW: Harty learns the maze live, in the dark.
+    // 2026-12-10, KP chose a "depth ladder" so the start buttons stop repeating each other:
+    // Play = the game and a short story (no jargon); Learn how = this view (plain words, then 4 terms named
+    // on what you just watched); All chapters = the course, with the maths (chapter 8 is the Q-table).
+    // Real Q-learning with chapter 8's rules (alpha, epsilon, the bump), every try from Harty's start square.
+    // Squares stay dark until he steps on them; color = his best box there (max Q); arrow = his best move.
+    // =====================================================================
+    const LAB_LEARN = [
+      { title: "He can't see the maze",
+        say: "You can see this maze. To me it's all dark! Let me try once.",
+        text: () => `Harty starts knowing nothing: to him the maze is dark. He doesn't know where the treasure is, or the holes. Press <b>Try once</b> and watch him guess.` },
+      { title: "Try, try again",
+        say: "Each try teaches me a little. Watch the colors spread!",
+        text: () => `One try teaches him a little: the move that ended it learns what it was worth, good or bad. On the next tries, the moves before it learn from that. Press <b>100 tries</b>. Blue: good. Red: danger.` },
+      { title: "Until he finds the way",
+        say: "Let me keep going until my arrows lead to the treasure!",
+        text: () => `Each square now has an arrow: the move he thinks is best there. Press <b>Keep trying</b>: he tries thousands of times, in seconds, until his arrows lead to the treasure.` },
+      { title: "The words for it",
+        say: "Nobody showed me the way. I learned it all from rewards!",
+        text: () => `You just watched <b>reinforcement learning</b>. Harty is the <b>agent</b>. ${formatReward(REWARD_TREASURE)}, ${formatReward(REWARD_HOLE)} and ${formatReward(LAB_RULES.spikesReward)} are <b>rewards</b>. The colors are each square's <b>value</b>. The arrows are his plan: his <b>policy</b>. The same idea taught computers to beat the best players at Go.` }
+    ];
+    const labLearnZero = () => Object.fromEntries(ACTIONS.map((action) => [action, 0]));
+    // His best move in a square (the first of equal ones, so the arrows don't flicker); null if nothing learned yet.
+    function labLearnPick(boxes) {
+      if (!boxes) return null;
+      const top = Math.max(...ACTIONS.map((action) => boxes[action]));
+      if (ACTIONS.every((action) => Math.abs(boxes[action] - top) < 1e-12)) return null;
+      return ACTIONS.find((action) => boxes[action] >= top - 1e-12);
+    }
+    function labLearnStart(level = lab.level) {
+      labStart(level);
+      lab.learnRun = (lab.learnRun ?? 0) + 1;      // stops the timers of an older run
+      Object.assign(lab, { intro: false, view: "learn",
+        learn: { step: 0, q: {}, seen: new Set([labWorld(level).start]), tries: 0, found: 0, batches: 0, busy: false, walk: null, way: null, planAt: null, say: null } });
+      showView("lab");
+      renderLab();
+      hartyVoice(LAB_LEARN[0].say);
+    }
+    // One try from the start: mostly his best move, 1 in 10 a random one; after each move the Q rule.
+    function labLearnTry(world, learn) {
+      let at = world.start;
+      const path = [at];
+      for (let move = 0; move < 100; move += 1) {
+        const boxes = learn.q[at] ??= labLearnZero();
+        const top = Math.max(...ACTIONS.map((action) => boxes[action]));
+        const ties = ACTIONS.filter((action) => boxes[action] >= top - 1e-12);
+        const action = Math.random() < DARK_EXPLORE ? ACTIONS[Math.floor(Math.random() * ACTIONS.length)] : ties[Math.floor(Math.random() * ties.length)];
+        const outs = world.outcomes(at, action);
+        let roll = Math.random();
+        const out = outs.find((each) => (roll -= each.chance) < 0) ?? outs[outs.length - 1];
+        const reward = out.reward + (out.next === at ? DARK_BUMP_REWARD : 0);
+        const ahead = out.done ? 0 : Math.max(...Object.values(learn.q[out.next] ??= labLearnZero()));
+        boxes[action] += DARK_LEARNING_RATE * (reward + DISCOUNT * ahead - boxes[action]);
+        learn.seen.add(out.next);
+        path.push(out.next);
+        at = out.next;
+        if (out.done) break;
+      }
+      learn.tries += 1;
+      if (world.at(at) === "treasure") learn.found += 1;
+      return { path, end: world.terminal(at) ? world.at(at) : "time" };
+    }
+    // His plan from the start, each move as he means it: the squares, or null if it doesn't reach the treasure.
+    function labLearnWay(world, learn) {
+      let at = world.start;
+      const way = [at];
+      for (let move = 0; move < 80; move += 1) {
+        const action = labLearnPick(learn.q[at]);
+        if (action === null) return null;
+        at = world.next(at, action);
+        if (way.includes(at)) return null;
+        way.push(at);
+        if (world.at(at) === "treasure") return way;
+        if (world.terminal(at)) return null;
+      }
+      return null;
+    }
+    // Try once: Harty walks his guess; the squares light up as he steps on them.
+    function labLearnOnce() {
+      const learn = lab.learn;
+      if (learn.busy) return;
+      const world = labWorld(lab.level);
+      const before = new Set(learn.seen);
+      const { path, end } = labLearnTry(world, learn);
+      const token = lab.learnRun;
+      learn.busy = true;
+      learn.walk = { path, i: 0, before };
+      const pace = Math.max(50, Math.min(200, Math.round(4000 / path.length)));   // a long wander: faster, about 4 s
+      const tick = () => {
+        if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
+        if (learn.walk.i < path.length - 1) {
+          learn.walk.i += 1;
+          renderLab();
+          setTimeout(tick, pace);
+          return;
+        }
+        learn.walk = null;
+        learn.busy = false;
+        if (learn.step === 0) learn.step = 1;
+        learn.say = { treasure: `The treasure, by luck! ${formatReward(REWARD_TREASURE)}. Now I know my last move was good.`,
+          hole: `A hole! ${formatReward(REWARD_HOLE)}. Now I know my last move was bad.`,
+          time: "I wandered and found nothing. Bumps and thorns taught me a little." }[end];
+        sfx(end === "treasure" ? "win" : end === "hole" ? "fall" : "bump");
+        renderLab();
+        hartyVoice(learn.say);
+      };
+      renderLab();
+      setTimeout(tick, pace);
+    }
+    // Many tries, fast: a few per frame, so the colors spread where you can see it.
+    function labLearnMany(total, untilFound) {
+      const learn = lab.learn;
+      if (learn.busy) return;
+      const world = labWorld(lab.level);
+      const token = lab.learnRun;
+      const perFrame = 10;      // slow enough to watch the colors spread (a few seconds on the big maze)
+      let done = 0;
+      learn.busy = true;
+      learn.say = untilFound ? "Trying, trying, trying..." : "100 tries, here I go!";
+      const frame = () => {
+        if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
+        for (let i = 0; i < perFrame && done < total; i += 1, done += 1) labLearnTry(world, learn);
+        const way = untilFound ? labLearnWay(world, learn) : null;
+        if (done < total && !(untilFound && way)) {
+          renderLab();
+          setTimeout(frame, 110);
+          return;
+        }
+        learn.busy = false;
+        learn.batches += 1;
+        // Honest about it: on a big maze the first 100 tries often never reach the treasure.
+        if (!untilFound) learn.say = learn.found === 0
+          ? `No treasure yet in ${learn.tries} tries. See the dark squares go? I'm exploring. Press 100 more tries.`
+          : `I've found the treasure ${learn.found} times! See the blue spread back from it?`;
+        else if (way === null) learn.say = "Not yet! Press Keep trying again.";
+        else {
+          learn.way = way;
+          learn.say = `Found it! After ${learn.tries} tries, my arrows lead to the treasure.`;
+          sfx("star");
+          labLearnWalk(world, way, token);
+        }
+        renderLab();
+        hartyVoice(learn.say);
+      };
+      sfx("sweep");
+      frame();
+    }
+    // When he has found the way: he walks his arrows from the start.
+    function labLearnWalk(world, way, token) {
+      const learn = lab.learn;
+      let i = 0;
+      const tick = () => {
+        if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab" || i >= way.length) return;
+        learn.planAt = way[i];
+        i += 1;
+        renderLab();
+        setTimeout(tick, 320);
+      };
+      setTimeout(tick, 500);
+    }
+    function labLearnClick(event) {
+      const act = event.target.closest("[data-learn]")?.dataset.learn;
+      if (!act || lab.view !== "learn") return;
+      const learn = lab.learn;
+      if (act === "once") labLearnOnce();
+      else if (act === "many") labLearnMany(100, false);
+      else if (act === "until") labLearnMany(DARK_UNTIL_LIMIT, true);
+      else if (act === "next" && !learn.busy) {
+        learn.step = Math.min(LAB_LEARN.length - 1, learn.step + 1);
+        learn.say = null;
+        renderLab();
+        hartyVoice(LAB_LEARN[learn.step].say);
+      } else if (act === "over") labLearnStart(lab.level);
+      else if (act === "play") labPlayFresh();
+      else if (act === "course") {
+        // The next step down the ladder: the full course (in the booth, the Home with all chapters).
+        goHome();
+        if (booth) {
+          document.body.classList.add("booth-all");
+          renderHome();
+          fitToScreen();
+          window.scrollTo(0, 0);
+        }
+      }
+    }
+    function renderLabLearn() {
+      const world = labWorld(lab.level);
+      const learn = lab.learn;
+      const step = LAB_LEARN[learn.step];
+      const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
+      const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
+      const button = (act, href, text) => `<button type="button" class="lesson-tool" data-learn="${act}"${learn.busy ? " disabled" : ""}>${icon(href)}${text}</button>`;
+      document.querySelector("#lab-where").textContent = `Lab · Watch Harty learn: ${LAB_LEVELS[lab.level].name}`;
+      const buttons = [
+        button("once", "#icon-run", "Try once"),
+        button("many", "#icon-run", learn.batches ? "100 more tries" : "100 tries") + (learn.batches ? button("next", "#icon-run", "Next") : ""),
+        learn.way ? button("next", "#icon-run", "Next") : button("until", "#icon-run", "Keep trying"),
+        button("play", "#chapter-1", "Play it yourself") + button("course", "#icon-learn", "The full course")
+      ][learn.step];
+      labPanel.innerHTML =
+        `<h2 class="lesson-title">Watch Harty learn</h2>` +
+        `<ol class="lab-tour-dots" aria-label="Steps">${LAB_LEARN.map((each, i) => `<li class="${i === learn.step ? "is-now" : i < learn.step ? "is-done" : ""}"><button type="button" disabled aria-label="Step ${i + 1}: ${each.title}">${i + 1}</button></li>`).join("")}</ol>` +
+        `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${learn.say ?? step.say}</span></p>` +
+        `<div class="lesson-todo">${label(`Step ${learn.step + 1} of ${LAB_LEARN.length} · ${step.title}`)}<span class="lab-tour-text">${step.text()}</span>` +
+        `<div class="next-action">${buttons}</div></div>`;
+      // The maze as Harty knows it.
+      const seen = (cell) => learn.walk ? learn.walk.before.has(cell) || learn.walk.path.slice(0, learn.walk.i + 1).includes(cell) : learn.seen.has(cell);
+      labBoard.classList.remove("is-shake");
+      labBoard.classList.toggle("is-walk", learn.way !== null);
+      let cells = "";
+      for (let r = 0; r < world.n; r++) for (let c = 0; c < world.n; c++) {
+        const cell = `${r},${c}`;
+        const kind = world.at(cell);
+        const known = seen(cell);
+        const boxes = learn.q[cell];
+        const pick = labLearnPick(boxes);
+        const value = pick ? Math.max(...ACTIONS.map((action) => boxes[action])) : undefined;
+        const floor = (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
+        const danger = known ? { hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind] : undefined;
+        const colored = known && learn.step >= 1 && value !== undefined;
+        const background = danger !== undefined ? valueColor(danger) : colored ? valueColor(value) : floor;
+        const sides = [];
+        const wall = (other) => world.walls.has([cell, other].sort().join("|"));
+        if (r > 0 && wall(`${r - 1},${c}`)) sides.push("inset 0 4px 0 #1d1a3b");
+        if (r < world.n - 1 && wall(`${r + 1},${c}`)) sides.push("inset 0 -4px 0 #1d1a3b");
+        if (c > 0 && wall(`${r},${c - 1}`)) sides.push("inset 4px 0 0 #1d1a3b");
+        if (c < world.n - 1 && wall(`${r},${c + 1}`)) sides.push("inset -4px 0 0 #1d1a3b");
+        const shown = known && kind !== "floor" ? kind : null;
+        const reward = { treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
+        const onWay = learn.way !== null && learn.way.includes(cell);
+        cells += `<div role="img" class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${known ? (shown ? `, ${shown}` : "") : ", not seen yet"}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
+          (shown ? `<svg viewBox="0 0 100 100" class="${shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : ""}" aria-hidden="true"><use href="#${LAB_ART[shown]}"></use></svg>` : "") +
+          (known && learn.step === 3 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}" style="animation: none">${formatReward(reward)}</span>` : "") +
+          (known && learn.step >= 2 && pick && !world.terminal(cell) ? `<span class="lab-arrow">${labArrow(pick)}</span>` : "") +
+          (known ? "" : `<span class="lab-dark"></span>`) +
+          `</div>`;
+      }
+      const at = learn.walk ? learn.walk.path[learn.walk.i] : learn.planAt ?? world.start;
+      const [hr, hc] = at.split(",").map(Number);
+      cells += `<span class="lab-harty is-tour" style="left: ${hc / world.n * 100}%; top: ${hr / world.n * 100}%; width: ${100 / world.n}%; height: ${100 / world.n}%"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#piece-harty"></use></svg></span>`;
+      labBoard.innerHTML = cells;
+      labSide.innerHTML =
+        (learn.step >= 1 ? `<div class="value-legend"><span>What each square is worth to Harty (its value)</span><span>−1</span><span class="legend-bar"></span><span>+1</span></div>` : "") +
+        `<section class="lab-learn-count" aria-label="Harty's tries"><p><b>${learn.tries}</b>tries</p><p><b>${learn.found}</b>found the treasure</p></section>` +
+        `<p class="idea-note" style="color: var(--chalk-dim)">Dark squares: places Harty has never stepped on.</p>` +
+        `<button type="button" class="lesson-tool" data-learn="over"${learn.busy ? " disabled" : ""}>${icon("#icon-again")}Start over</button>`;
     }
 
     // "Watch Harty learn it": the level becomes the class's maze (Undo brings the old one back), and
@@ -10109,6 +10365,7 @@
       if (event.target.closest("[data-lab]")?.dataset.lab === "again") labStart();
       if (event.target.closest("[data-lab]")?.dataset.lab === "play") labPlayFresh();
       labTourClick(event);
+      labLearnClick(event);
     });
     // On a touch screen: swipe on the maze to move Harty, or tap a square next to him.
     let labPress = null;
