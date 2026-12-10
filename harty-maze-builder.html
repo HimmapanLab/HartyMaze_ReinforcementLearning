@@ -9338,34 +9338,41 @@
       moveLimit: 60
     };
     // Each map: . floor  S Harty  T treasure  O hole  I ice  X thorns (hidden until Harty steps on
-    // them). Walls are pairs of squares ("row,column"). Real mazes since 2026-12-10 (KP: "make it look
-    // more like a challenging maze"): made by a maze generator (corridors, dead ends, a few loops) with
-    // the traps put where they matter, and checked with value iteration: Harty's best way is never the
-    // obvious one.
+    // them). Walls are pairs of squares ("row,column"). 3 levels, one idea each (2026-12-10 evening: the
+    // other session's structure and names, with real-maze layouts from scratchpad mazegen.mjs, because
+    // they look like mazes, their traps catch the obvious way, and Harty learns them in the dark fast).
+    // Each was checked with value iteration (Harty's best way is never the obvious one) and with
+    // chapter 8's "Learn until he finds it" (learnLabLevel).
     const LAB_LEVELS = [
-      // Hand-designed (2026-12-10, KP: the generated mazes "look random, no idea" and were "too easy /
-      // boring"). Each level has ONE idea and a real choice between an obvious way and Harty's way.
-      // 1. The short road (6 x 6): the straight road along the top and right looks clear, but 2 hidden
-      //    thorns are on it. Harty takes the long snake through the middle.
-      { name: "The short road", about: "A clear road, or a long snake. Which way would Harty go?",
-        map: ["S..X..", "......", "......", ".....X", "......", ".....T"],
-        walls: [["0,1", "1,1"], ["0,2", "1,2"], ["0,3", "1,3"], ["0,4", "1,4"], ["1,4", "1,5"], ["2,4", "2,5"],
-                 ["3,4", "3,5"], ["4,4", "4,5"], ["2,0", "3,0"], ["2,1", "3,1"], ["2,2", "3,2"], ["2,3", "3,3"],
-                 ["4,1", "5,1"], ["4,2", "5,2"], ["4,3", "5,3"], ["4,4", "5,4"]] },
-      // 2. Thin ice (6 x 6): you can only step onto the ice at its edges, right beside the holes. A move
-      //    from ice slips 3 times in 10, so Harty steps to the middle of the ice at once and leaves from there.
-      { name: "Thin ice", about: "The only way is over the ice, between the holes. Where is it safe?",
-        map: ["S.....", "......", "OIIIIO", "OIIIIO", "......", ".....T"],
-        walls: [["1,2", "2,2"], ["1,3", "2,3"], ["3,1", "4,1"], ["3,4", "4,4"], ["0,2", "0,3"], ["5,1", "5,2"]] },
-      // 3. The big maze (8 x 8, the booth level): both ideas. The open road (top and right) has 2 hidden
-      //    thorns; inside, an ice room with holes on its left side, and a dead end below it.
-      { name: "The big maze", about: "The open road, or the ice room? Hidden thorns, holes and a dead end.",
-        map: ["S...X...", "........", "........", "OIIIIII.", "OIIIIIIX", "........", "........", ".......T"],
-        walls: [["0,1", "1,1"], ["0,2", "1,2"], ["0,3", "1,3"], ["0,4", "1,4"], ["0,5", "1,5"], ["0,6", "1,6"],
-                 ["1,6", "1,7"], ["2,6", "2,7"], ["3,6", "3,7"], ["4,6", "4,7"], ["5,6", "5,7"], ["6,6", "6,7"],
-                 ["2,0", "3,0"], ["2,2", "3,2"], ["2,3", "3,3"], ["2,4", "3,4"], ["2,6", "3,6"], ["4,0", "5,0"],
-                 ["4,1", "5,1"], ["4,2", "5,2"], ["4,5", "5,5"], ["4,6", "5,6"], ["6,4", "7,4"], ["6,5", "7,5"],
-                 ["6,6", "7,6"], ["6,3", "6,4"]] }
+      // 1. One idea: a cost you can't see. A 6 × 6 maze; 2 hidden thorns on the short way, so Harty goes
+      // round: 16 moves, not 10 (average 0.21; a visitor on the short way scores about −0.27). Learned in the
+      // dark in 1-2 presses of 100 tries.
+      { name: "The short road", about: "A clear road, or a long way round. Which way would Harty go?",
+        map: ["S...O.", "..O...", "......", ".X.X..", "......", ".....T"],
+        walls: [["0,0", "0,1"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,1", "1,2"],
+                ["1,2", "1,3"], ["1,3", "2,3"], ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
+                ["2,4", "2,5"], ["3,0", "3,1"], ["3,2", "4,2"], ["3,3", "3,4"], ["3,4", "4,4"], ["4,1", "4,2"],
+                ["4,3", "4,4"], ["4,5", "5,5"], ["5,1", "5,2"]] },
+      // 2. One idea: the maze itself is random. A 6 × 6 maze; a corridor of ice with holes beside it: Harty
+      // takes 12 moves, not 10, and steps on the ice only once (average 0.28). Learned in 1-2 presses.
+      { name: "Thin ice", about: "An icy corridor beside holes. Cross it, or go round?",
+        map: ["S...O.", "......", "..IO..", "..IO..", "..I...", "O...OT"],
+        walls: [["0,0", "1,0"], ["0,2", "1,2"], ["0,3", "0,4"], ["0,4", "1,4"], ["1,0", "1,1"], ["1,2", "1,3"],
+                ["1,3", "2,3"], ["1,4", "1,5"], ["2,0", "2,1"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
+                ["2,4", "3,4"], ["3,1", "3,2"], ["3,1", "4,1"], ["3,3", "4,3"], ["3,4", "4,4"], ["3,5", "4,5"],
+                ["4,0", "5,0"], ["4,4", "5,4"], ["5,3", "5,4"]] },
+      // 3. Both, in a real maze (the booth level). 8 × 8 with dead ends; 2 hidden thorns on the obvious way;
+      // Harty walks round them and over the ice: 16 moves, not 14 (average 0.17; a visitor on the obvious
+      // way scores about −0.29). Learned in 9-31 presses.
+      { name: "The big maze", about: "Dead ends, hidden thorns, ice and holes. The hardest one!",
+        map: ["SO......", "....O...", "O..X....", "..II....", "...I....", "...OX...", "........", ".......T"],
+        walls: [["0,0", "0,1"], ["0,1", "1,1"], ["0,2", "1,2"], ["0,4", "1,4"], ["0,5", "0,6"], ["1,0", "2,0"],
+                ["1,1", "2,1"], ["1,3", "1,4"], ["1,3", "2,3"], ["1,4", "1,5"], ["1,5", "2,5"], ["1,6", "2,6"],
+                ["2,0", "3,0"], ["2,1", "2,2"], ["2,3", "3,3"], ["2,4", "2,5"], ["2,6", "2,7"], ["3,1", "3,2"],
+                ["3,2", "4,2"], ["3,3", "3,4"], ["3,5", "3,6"], ["3,6", "4,6"], ["3,7", "4,7"], ["4,0", "4,1"],
+                ["4,1", "4,2"], ["4,1", "5,1"], ["4,3", "4,4"], ["4,3", "5,3"], ["4,4", "4,5"], ["4,5", "4,6"],
+                ["5,1", "6,1"], ["5,3", "5,4"], ["5,3", "6,3"], ["5,4", "5,5"], ["5,6", "5,7"], ["5,6", "6,6"],
+                ["6,0", "6,1"], ["6,2", "6,3"], ["6,4", "6,5"], ["6,5", "6,6"], ["7,1", "7,2"]] }
     ];
 
     const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
@@ -9820,6 +9827,7 @@
     }
 
     function renderLab() {
+      if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
       const world = labWorld(lab.level);
       const average = world.values[world.start];
       const harty = lab.view === "harty";
@@ -10595,8 +10603,8 @@
     function labStartTalk(level) {
       return [
         "That road looks so easy. Too easy? I know something you don't!",
-        "Holes on both sides of the ice, and ice slips 3 times in 10. Where would you cross?",
-        "My biggest maze: an open road and an ice room. I bet you can't match me..."
+        "An icy corridor with holes beside it, and ice slips 3 times in 10. Cross it, or go round?",
+        "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
       ][level] ?? "Your turn! Get to the treasure. Can you match my score?";
     }
 
