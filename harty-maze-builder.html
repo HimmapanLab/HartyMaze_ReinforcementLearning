@@ -10690,13 +10690,14 @@
       if (lab.intro && !harty) {
         const chip = (value, text) => `<span class="lab-chip ${value > 0 ? "is-good" : "is-bad"}">${text}</span>`;
         cells += `<div class="lab-intro" role="dialog" aria-label="How to play"><h3>How to play</h3>` +
-          `<p class="lab-intro-goal"><b>The goal: beat Harty's score.</b> Reaching the treasure is not enough: find the best route, like he did.</p><ul>` +
-          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty. In reinforcement learning, the one who moves is the <b>agent</b>.</span></li>` +
-          `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Every move is an <b>action</b>.</span></li>` +
-          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
-          (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
-          `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the AI, already learned this maze by himself, with no map: ${labTriesText(lab.level)} tries. Match his score to beat the level.</p>` +
+          // A fresh-eyes playtest (night 2026-12-11) skipped the old card as "a wall of text": half the words now.
+          `<p class="lab-intro-goal"><b>Beat Harty's score.</b> The treasure is not enough: find the best route.</p><ul>` +
+          `<li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>You move Harty: the <b>agent</b>.</span></li>` +
+          `<li><span class="lab-intro-keys">${["up", "left", "down", "right"].map(labArrow).join("")}</span><span>Each move is an <b>action</b>.</span></li>` +
+          `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze gives <b>rewards</b>. Thorns are hidden!</span></li>` +
+          (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice: 3 times in 10 you slide.</span></li>` : "") +
+          `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Each move makes the treasure worth less: be quick <i>and</i> safe.</span></li>` +
+          `</ul><p>Harty, the AI, learned this maze by himself, by trying: ${labTriesText(lab.level)} tries.</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
