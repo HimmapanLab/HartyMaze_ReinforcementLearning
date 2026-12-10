@@ -10017,7 +10017,7 @@
       const sameMaze = lab.at !== null && lab.revealedFor === `${level}|${world.signature}`;
       const known = sameMaze ? lab.revealed : new Set();
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
-        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
+        face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, iceMoves: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
         rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
         events: [] });
       if (known.size > 0) {
@@ -10067,6 +10067,7 @@
       const here = lab.at;
       lab.effect = "";
       if (world.score(world.values, here, action) < world.values[here] - 1e-9) lab.offPlan += 1;
+      if (world.at(here) === "ice") lab.iceMoves += 1;
       if (world.at(here) === "ice" && out.way !== action) lab.slips += 1;
       if (world.at(here) === "ice" && out.way !== action) { events.push({ text: `Slipped on the ice! ${ARROWS[out.way]} instead of ${ARROWS[action]}.`, tone: "warn" }); lab.effect = "is-slip"; }
       const kind = world.at(out.next);
@@ -10869,7 +10870,8 @@
       if (lab.spikesHit > 0) rows.push([art("lab-spikes"), `Thorns ×${lab.spikesHit}<small>${formatReward(LAB_RULES.spikesReward)} each, shrunk the same way</small>`, rest]);
       else if (Math.abs(rest) >= 0.005) rows.push([icon("fx-star"), "Other rewards on the way", rest]);
       const facts = [lab.offPlan === 0 ? "Every move was Harty's move ✓" : `${plural(lab.offPlan, "move")} off Harty's plan`];
-      if (lab.slips > 0 || Object.values(world.kinds).includes("ice")) facts.push(lab.slips === 0 ? "No slips on the ice" : `The ice slipped you ${plural(lab.slips, "time")}`);
+      // Only if you were on the ice (playtest: "No slips on the ice" on Two portals, never touching it).
+      if (lab.iceMoves > 0) facts.push(lab.slips === 0 ? "No slips on the ice" : `The ice slipped you ${plural(lab.slips, "time")}`);
       // The buttons, the main one first (and focused): the same choices the orange card had.
       const hasNext = lab.level < LAB_LEVELS.length - 1;
       const again = (main) => `<button type="button" class="lesson-tool${main ? " is-main" : ""}" data-lab="again" aria-keyshortcuts="R">${icon("icon-again")}${main ? "Try again" : "Play again"} <kbd class="lab-kbd">R</kbd></button>`;
