@@ -6799,34 +6799,35 @@
         idea: () => IDEAS.explore(c)
       });
       const walkTable = (play) => walkPolicy(play, darkPlan(play.run), "My table");
+      // The payoff of chapter 8 (night review 2026-12-11): a class that pressed Next without many tries
+      // arrived at an empty table and watched Harty bump for 50 moves. Now the slide itself keeps learning,
+      // 100 tries at a time, until his table walks him to the treasure (at most DARK_UNTIL_LIMIT tries),
+      // then he walks it. One button (more tries, then walk again) keeps the column inside the screen.
+      const learnUntilFound = async (play) => {
+        const finds = () => {
+          const plan = darkPlan(play.run);
+          return simulateAttempt(play.run.maze, (cell) => plan[cell]).outcome === "treasure";
+        };
+        for (let batch = 0; !finds() && batch < DARK_UNTIL_LIMIT / DARK_BATCH; batch += 1) {
+          hartySays(darkBatch());
+          await wait(play, 450);
+        }
+        darkVerdict();
+        await walkTable(play);
+      };
       addDark({
         title: "Same answer, no map",
         say: "Let's see where my table takes me.",
-        todo: `Watch Harty follow his best boxes. More tries? Press <b>${DARK_BATCH} tries</b>.`,
+        todo: "Watch Harty learn, then follow his best boxes.",
         text: "",
         show: () => {
           darkShow();
           darkVerdict();
         },
-        play: walkTable,
+        play: learnUntilFound,
         tools: [
-          { label: "Watch again", action: () => replay(walkTable) },
           { label: `${DARK_BATCH} tries`, action: () => replay(async (play) => {
             darkBatch();
-            darkVerdict();
-            await walkTable(play);
-          }) },
-          // For a big maze (or a booth visitor): keep learning, 100 tries at a time, until his table
-          // walks him to the treasure (at most DARK_UNTIL_LIMIT tries), then watch him go.
-          { label: "Learn until he finds it", action: () => replay(async (play) => {
-            const finds = () => {
-              const plan = darkPlan(play.run);
-              return simulateAttempt(play.run.maze, (cell) => plan[cell]).outcome === "treasure";
-            };
-            for (let batch = 0; !finds() && batch < DARK_UNTIL_LIMIT / DARK_BATCH; batch += 1) {
-              hartySays(darkBatch());
-              await wait(play, 450);
-            }
             darkVerdict();
             await walkTable(play);
           }) }
@@ -6911,7 +6912,7 @@
         "A score for every move": `Each box is Harty's guess of the return after one move from one square. All start at 0. A bump costs ${formatReward(DARK_BUMP_REWARD)}: that box turns red.`,
         "Learn from each step": `Aim = the reward + ${DISCOUNT}&nbsp;×&nbsp;the best box of his new square. He moves his old guess half way to the aim.`,
         "Try, then trust": `Most moves take the best box: he trusts his table. 1 move in ${Math.round(1 / DARK_EXPLORE)} is random, so he still finds new ways.`,
-        "Same answer, no map": "Left: learned only by trying. Right: value iteration, which needed the whole map. Do the arrows lead the same way?",
+        "Same answer, no map": "Left: learned only by trying. Right: worked out with the whole map. Same arrows?",
         "Chapter 8 done": "With no map, Harty learns a table of move scores from his own tries, one step at a time: Q-learning."
       };
       for (const slide of slides) slide.explain ??= EXPLAIN[slide.title];
