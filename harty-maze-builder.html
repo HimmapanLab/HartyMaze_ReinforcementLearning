@@ -10036,7 +10036,13 @@
     const labArrow = (action) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plan-arrow" transform="rotate(${ANGLES_FOR_ICONS[action]} 12 12)"></use></svg>`;
 
     function labMove(action) {
-      if (lab.over || lab.intro || lab.view === "harty" || lab.view === "learn") return;
+      if (lab.over || lab.view === "harty" || lab.view === "learn") return;
+      // A move while How to play is up starts the game (night 2026-12-11: a walk-up visitor who skips the card and
+      // presses an arrow used to get no answer at all).
+      if (lab.intro) {
+        lab.intro = false;
+        lab.talk = labStartTalk(lab.level);
+      }
       const world = labWorld(lab.level);
       const outs = world.outcomes(lab.at, action);
       let roll = Math.random();
