@@ -9505,7 +9505,7 @@
     // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
     // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
     // Tablets held upright and phones keep their one-column page.
-    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 930] };   // home: 8 chapters, Harty's chat, the "what is RL" line
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 950] };   // home: 8 chapters (taller once 4+ have their check mark: 940, plus rounding), Harty's chat, the "what is RL" line
     const appBox = document.querySelector(".app");
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
