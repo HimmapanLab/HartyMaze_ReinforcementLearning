@@ -11931,7 +11931,9 @@
     // Once a second: while a visitor watches Harty move, that counts as being there.
     function boothTick() {
       if (boothFresh) return;
-      if (run !== null && (run.demo !== null || run.autoRounds)) boothLastTouch = Date.now();
+      // Only a demo that is playing counts: "Play all policies" leaves run.autoRounds on after its last round,
+      // which used to keep the booth awake on the "Optimal!" slide for good.
+      if (run !== null && run.demo !== null) boothLastTouch = Date.now();
       const idle = (Date.now() - boothLastTouch) / 1000;
       if (idle < BOOTH_IDLE_SECONDS) return;
       const left = Math.ceil(BOOTH_IDLE_SECONDS + BOOTH_COUNTDOWN_SECONDS - idle);
