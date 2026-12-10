@@ -139,6 +139,10 @@
     .lab-board { position: relative; display: grid; border: 6px solid var(--ink); border-radius: 10px; background: var(--ink); box-shadow: 0 6px 0 var(--slate-deep); }
     .lab-cell { position: relative; aspect-ratio: 1; border: 0; padding: 0; margin: 0; background: var(--floor); transition: background-color 300ms ease; }
     button.lab-cell { cursor: pointer; }
+    /* Tour step 2: each square's color appears in order of its distance from the treasure. */
+    .lab-fog { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: lab-fog 500ms ease forwards; }
+    @keyframes lab-fog { to { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .lab-fog { display: none; } }
     .lab-cell > svg { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; pointer-events: none; }
     .lab-cell > svg.is-fill { inset: 0; width: 100%; height: 100%; }
     .lab-cell > svg.is-faint { opacity: 0.4; }
@@ -2276,7 +2280,7 @@
       <div class="home-hello">
         <h2 id="home-title">Learn how a computer learns, with Harty.</h2>
         <!-- What this is, in one line that stays put (KP 2026-12-10: Home must say it is reinforcement learning). -->
-        <p class="home-what">Harty learns by <b>trial and error</b>. Nobody shows him the way: he tries moves, gets <b>rewards</b>, and slowly gets better. This is called <b>reinforcement learning</b>.</p>
+        <p class="home-what">Harty learns like a puppy learning tricks: nobody shows him the way. He tries moves, gets <b>rewards</b> (a treat, or a "no!"), and slowly learns which moves pay off. Computers that learn like this use <b>reinforcement learning</b>.</p>
         <!-- Harty talks: a new line every few seconds, or when you tap him (HOME_CHAT in the script). -->
         <div class="home-chat">
           <button id="home-harty" class="home-harty" type="button" aria-label="Harty. Tap him to hear more.">
@@ -6591,7 +6595,7 @@
       // One plain sentence under each picture: what it shows and what to notice.
       const returnText = `The return adds up the rewards of one try. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
       const EXPLAIN = {
-        "Agent and environment": "Harty (the agent) picks a move. The maze (the environment) gives back a reward and his new square.",
+        "Agent and environment": "Like a puppy learning tricks: Harty (the agent) tries a move, the maze (the environment) answers with a reward.",
         "Actions": maze.ice.size > 0
           ? `Every square has the same 4 moves. Into a wall, Harty stays put. From ice, a move goes his way ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10.`
           : "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
@@ -9183,7 +9187,7 @@
     // FIT TO THE SCREEN (stage 14): on a wide screen Home and the app are drawn at one design size
     // and zoomed to fill the window, so everything shows at once, with no scrolling, on any monitor.
     // Tablets held upright and phones keep their one-column page.
-    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 910] };   // home: 8 chapters, Harty's chat, the "what is RL" line
+    const DESIGN_SIZES = { app: [1440, 860], home: [1180, 930] };   // home: 8 chapters, Harty's chat, the "what is RL" line
     const appBox = document.querySelector(".app");
     const homeBox = document.querySelector("#home");
     function fitToScreen() {
@@ -9469,14 +9473,16 @@
       if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
       if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
       if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
-      if (events.length === 0) events.push({ text: `${ARROWS[out.way]} to ${labName(out.next)}.`, tone: "plain" });
       // The live score (KP: "showing the player the live scoring of every move ... will help them understand
-      // how the ai does it"): Harty's score for the move just made (the return he expects after it), and his best.
+      // how the ai does it"): what the move just made is worth to Harty (the return he expects after it), and
+      // his best move there. It replaces the old plain "-> to B2." line, so each move adds one line, not two.
       const moveScore = world.score(world.values, here, action);
       const bestScore = world.values[here];
       const isBest = moveScore >= bestScore - 1e-9;
-      events.push({ text: `Move ${lab.moves + 1}: Harty scores ${ARROWS[action]} on ${labName(here)} at <b>${formatValue(moveScore)}</b>` +
-        (isBest ? " = his best move ✓" : `. His best there: <b>${formatValue(bestScore)}</b>`), tone: isBest ? "good" : "warn" });
+      events.push({ text: isBest
+        ? `Move ${lab.moves + 1} ${ARROWS[action]}: Harty would pick it too ✓ Worth <b>${formatValue(moveScore)}</b> to him.`
+        : `Move ${lab.moves + 1} ${ARROWS[action]}: Harty would go ${ARROWS[world.best[here]]} here. Worth to him: yours <b>${formatValue(moveScore)}</b>, his <b>${formatValue(bestScore)}</b>.`,
+        tone: isBest ? "good" : "warn" });
       lab.total += lab.weight * out.reward;
       lab.weight *= DISCOUNT;
       lab.moves += 1;
@@ -9772,19 +9778,46 @@
 
     // "How Harty sees it", one idea at a time: the fundamentals of reinforcement learning on this maze.
     const LAB_TOUR = [
-      { title: "What Harty is told",
-        say: "Nobody showed me the way. All I ever got were rewards!",
-        text: () => `Harty is never told the way. When he moves, the maze only gives him a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. That is all he knows at first.` },
-      { title: "What each square is worth",
-        say: "I tried thousands of times. Beside the maze: my very first tries!",
-        text: () => `Trying again and again, thousands of times (his first tries are beside the maze), he worked out how good each square is: its <b>value</b>. Darker blue: the treasure is near and the way is safe. Red: danger.` },
+      // A story for people who know nothing about AI (2026-12-10, KP: "the way we explain reinforcement
+      // learning isnt intuitive for someone who wouldnt know anything about ai"): he starts with no map, the good
+      // news spreads back from the treasure (animated on the board), that gives his plan, he follows it.
+      { title: "He starts with no map",
+        say: "You can see the whole maze. I couldn't! I only found out what a square does by stepping on it.",
+        text: () => `Harty starts with <b>no map</b>, and nobody tells him the way. When he steps somewhere, the maze only answers with a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for the treasure, ${formatReward(REWARD_HOLE)} for a hole, ${formatReward(LAB_RULES.spikesReward)} for thorns. Like a puppy getting a treat, or a "no!".` },
+      { title: "The good news spreads back",
+        say: "Each time I found the treasure, I remembered the square I came from. Then the one before that...",
+        text: () => `He tries again and again. When a try finds the treasure, the square just before it learns "this way is good". Next time, the square before that. The good news spreads back to the start. The color shows what a square is worth to him: its <b>value</b>. Blue: good. Red: danger.` },
       { title: "His plan",
         say: "So in every square I take the move toward the best square. That's my plan!",
-        text: () => `In every square he takes the move that leads to the best value. All these arrows together are his plan: in reinforcement learning it is called a <b>policy</b>.` },
+        text: () => `Now each square tells him a move: the one toward the best value. Nobody gave him these arrows. Together they are his plan: in reinforcement learning, a <b>policy</b>.` },
       { title: "Watch him follow it",
         say: "Watch me go! Round the thorns you couldn't see.",
-        text: () => `He follows his arrows from the start. He learned all of it by <b>trial and error</b>, from rewards alone. That's reinforcement learning! Want to see how?` }
+        text: () => `He follows his arrows from the start. He learned it all by <b>trial and error</b>, from rewards alone. That's reinforcement learning: the same idea taught computers to beat the best players at Go. Want to see how?` }
     ];
+
+    // How many moves each square is from the treasure (not through holes). Tour step 2 colors the squares in
+    // that order, so the visitor sees the good news spread back from the treasure to the start.
+    function labSpread(world) {
+      const far = {};
+      let goal = null;
+      for (let r = 0; r < world.n; r += 1) for (let c = 0; c < world.n; c += 1) if (world.at(`${r},${c}`) === "treasure") goal = `${r},${c}`;
+      if (goal === null) return far;
+      far[goal] = 0;
+      const queue = [goal];
+      while (queue.length) {
+        const cell = queue.shift();
+        if (world.at(cell) === "hole") continue;
+        const [r, c] = cell.split(",").map(Number);
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const rr = r + dr, cc = c + dc, other = `${rr},${cc}`;
+          if (rr < 0 || cc < 0 || rr >= world.n || cc >= world.n || far[other] !== undefined) continue;
+          if (world.walls.has([cell, other].sort().join("|"))) continue;
+          far[other] = far[cell] + 1;
+          queue.push(other);
+        }
+      }
+      return far;
+    }
 
     function renderLab() {
       const world = labWorld(lab.level);
@@ -9831,7 +9864,7 @@
           (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}How does Harty do it?</button><button type="button" class="lesson-tool" data-lab="again">${icon("#icon-again")}Try again</button></div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
-        (lab.over ? "" : `<p class="lab-explain">Harty's average: his score from the start with his best moves (in reinforcement learning the score is called the return). Match it to win a star.</p>`) +
+        (lab.over ? "" : `<p class="lab-explain">Harty's average: what he scores with his best moves (ice makes each game a bit different). Below, each move shows what it was worth to him. Match his average for a star.</p>`) +
         `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         "";
       }
@@ -9839,6 +9872,8 @@
       labBoard.style.gridTemplateColumns = `repeat(${world.n}, minmax(0, 1fr))`;
       labBoard.classList.toggle("is-walk", harty && lab.tour === LAB_TOUR.length - 1);
       let cells = "";
+      const spread = harty && lab.tour === 1 ? labSpread(world) : null;
+      const spreadMost = spread ? Math.max(0, ...Object.values(spread)) + 1 : 0;
       for (let r = 0; r < world.n; r++) for (let c = 0; c < world.n; c++) {
         const cell = `${r},${c}`;
         const kind = world.at(cell);
@@ -9863,6 +9898,7 @@
         const reward = { treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward }[kind];
         cells += `<${tag} ${tag === "button" ? `type="button" data-cell="${cell}"` : 'role="img"'} class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${shown ? `, ${shown}` : ""}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
           (shown ? `<svg viewBox="0 0 100 100" class="${shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : ""}" aria-hidden="true"><use href="#${LAB_ART[shown]}"></use></svg>` : "") +
+          (spread && (colored || danger !== undefined) ? `<span class="lab-fog" style="background: ${floor}; animation-delay: ${(spread[cell] ?? spreadMost) * 220 + 400}ms"></span>` : "") +
           (harty && lab.tour === 0 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}">${formatReward(reward)}</span>` : "") +
           (harty && lab.tour >= 2 && value !== undefined ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
           `</${tag}>`;
@@ -9898,7 +9934,7 @@
           `<li><span class="lab-intro-chips">${chip(1, `${formatReward(REWARD_TREASURE)} treasure`)}${chip(-1, `${formatReward(REWARD_HOLE)} hole`)}${chip(-1, `${formatReward(LAB_RULES.spikesReward)} thorns`)}</span><span>The maze answers with <b>rewards</b>. The thorns are hidden!</span></li>` +
           (kindsHere.has("ice") ? `<li><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg><span>Ice is slippery: 3 times in 10 you slide another way.</span></li>` : "") +
           `<li><span class="lab-intro-score">×${DISCOUNT}</span><span>Your score adds up the rewards. Each extra move makes the treasure worth a little less, so be quick <i>and</i> safe.</span></li>` +
-          `</ul><p>Harty, the computer, learned this maze by trying it thousands of times. Can you match his score?</p>` +
+          `</ul><p>Harty, the computer, learned this maze with no map, by trying it thousands of times. Can you match his score?</p>` +
           `<button type="button" class="how-to-next" data-lab="go">Let's go!</button></div>`;
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
