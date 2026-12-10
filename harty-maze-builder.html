@@ -6118,6 +6118,12 @@
       const totalSweeps = traces.reduce((sum, trace) => sum + sweepCount(trace), 0);
       const shortcutCount = sweepCount(shortcutTrace);
       const holes = maze.holes.size > 0;
+      // What pays a reward when Harty lands on it, so where the numbers start in sweep 1. Thorns count too
+      // (night review: the ice maze's thorns change their neighbors in sweep 1, but the words said only
+      // the treasure and the holes did).
+      const thorns = maze.spikes.size > 0;
+      const payers = (and) => ["the treasure", ...(holes ? [and === "or" ? "a hole" : "the holes"] : []), ...(thorns ? ["thorns"] : [])]
+        .join(", ").replace(/, ([^,]*)$/, ` ${and} $1`);
       const states = lessonStates(maze);
       const slides = [];
       const add = (chapter, slide) => slides.push({ chapter, ...slide });
@@ -6239,7 +6245,7 @@
         text: `A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Moving at random, a square's value is the average of its 4 scores: the <b>Bellman equation</b>. But every value needs other values first! So Harty starts them all at 0 and updates every square at once. That is one <b>sweep</b>.`,
         sweeps: { ...walkerSweepsShown, from: 0 },
         onSweep: (at) => hartySays(at === 0 ? "A square's value: the return I expect from there. It depends on my neighbors' values!"
-          : at === 1 ? `Only squares one move from the treasure${holes ? " or a hole" : ""} changed. Why?`
+          : at === 1 ? `Only squares one move from ${payers("or")} changed. Why?`
           : `Sweep ${at}: the colors spread one move further.`),
         tools: sweepTools(false),
         onSquare: pickSweepSquare
@@ -6249,7 +6255,7 @@
         thought: "?",
         say: "Each sweep, the colors spread one move further.",
         todo: "Sweep a few times. Tap a square to see why it changed.",
-        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from the treasure${holes ? " and the holes" : ""}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
+        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from ${payers("and")}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
         sweeps: { ...walkerSweepsShown, from: "last" },
         tools: sweepTools(),
         onSquare: pickSweepSquare
@@ -6868,10 +6874,10 @@
         "Your try": returnText,
         "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
         "Start at 0, then sweep": `New value = average of the 4 neighbors&nbsp;×&nbsp;${DISCOUNT}. One pass over all squares is a sweep.`,
-        "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()}) and the holes (red), and spread one square each sweep.`,
+        "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()})${holes || thorns ? ` and ${holes && thorns ? "the holes and thorns" : holes ? "the holes" : "thorns"} (red)` : ""}, and spread one square each sweep.`,
         "When does it stop?": `Each sweep changes the values less than the last. When almost nothing changes, they are final: here after ${walkerSweeps} sweeps.`,
         "Chapter 2 done": "Policy 0 moves at random. Sweeps with the Bellman equation give each square its value: what Harty can expect from there.",
-        "Which way?": `A move's score = its reward + ${DISCOUNT}&nbsp;×&nbsp;the value where it lands. The crown marks the best score: take that move.`,
+        "Which way?": `A move's score = its reward + ${DISCOUNT}&nbsp;×&nbsp;the value where it lands. Find the move with the best score: press its arrow.`,
         "Average or best?": "Random moves get the average of the 4 scores. The best move gets at least as much, so a plan beats chance.",
         "Stay or go?": `Into a wall, Harty stays: that move scores ${DISCOUNT}&nbsp;×&nbsp;his own value. A real move scores ${DISCOUNT}&nbsp;×&nbsp;the next square's value.`,
         "Policy 1": "A policy is one arrow per square. Policy 1 points each square to its best-scoring move: same square, same move.",
@@ -6914,7 +6920,7 @@
           { q: "What does a square's value tell Harty?", a: ["The reward for stepping on it", "The return he can expect from there, on average", "How many moves it is to the treasure"], right: 1,
             why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move.",
             no: { 0: "That's a reward: one move's pay. Most squares pay 0, yet their values aren't 0, because a value counts what comes after.", 2: "Close, but a value is a score, not a count of moves: it also counts the holes he might fall in on the way." } },
-          { q: "After sweep 1, only squares next to the treasure or a hole have a number. Why?", a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
+          { q: `After sweep 1, only squares next to ${payers("or")} have a number. Why?`, a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
             why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?",
             no: { 0: "Harty doesn't walk in this chapter: the sweeps work it out from the map.", 2: "Every square matters. Far squares just haven't heard the news yet: all their neighbors are still 0." } }
         ],
@@ -8010,14 +8016,14 @@
             ideaNote(`it stops when no value moves: ${c.walkerSweeps} sweeps here`)
         };
       },
-      bestOf: () => {
-        const scores = { up: -0.2, down: 0.3, left: -0.1, right: 0.1 };
-        return {
-          label: "Each move has a score. Harty picks the move with the best score.",
-          html: ideaRow(...ACTIONS.map((action, i) => `<span class="idea-group pop-in${action === "down" ? " is-winner" : ""}" style="--i: ${i}"><span class="idea-crown">★</span>${ideaKey(action)}${ideaChip(scores[action])}</span>`)) +
-            ideaNote("the best score wins")
-        };
-      },
+      // The "Which way?" quiz: four moves, each with a score still to find. It used made-up scores with
+      // the crown on "down", which gave the answer away on the classic maze and pointed the wrong way
+      // on the ice one (night review 2026-12-11).
+      bestOf: () => ({
+        label: "Each move has a score. Harty picks the move with the best score. Which one is it here?",
+        html: ideaRow(...ACTIONS.map((action, i) => `<span class="idea-group pop-in" style="--i: ${i}">${ideaKey(action)}${ideaChip(0, "?")}</span>`)) +
+          ideaNote("the best score wins")
+      }),
       averageOrBest: () => ({
         label: "Policy 0 takes the average of the 4 scores. A better policy takes the best one.",
         html: ideaRow(
