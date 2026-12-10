@@ -12201,6 +12201,8 @@
       lastStep = 0;
       clearTimeout(labEnd.timer);
       Object.assign(labEnd, { game: null, open: false });      // the last visitor's result card, kept for their return
+      labBoard.querySelector(".lab-end")?.remove();
+      labBox.classList.remove("is-result-open");
       lab.stars = lab.stars.map(() => false);
       lab.best = lab.best.map(() => 0);
       lab.at = null;
