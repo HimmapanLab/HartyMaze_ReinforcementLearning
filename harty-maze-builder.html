@@ -9892,6 +9892,10 @@
       let at = world.start;
       let total = 0;
       let weight = 1;
+      // His run is one game with the ice's luck; the score to beat is his average (night 2026-12-11: the card
+      // said "His score: 0.21" while the stats said "Harty's average 0.17", with nothing to tie them together).
+      const average = world.values[world.start];
+      const toBeat = (total) => Math.abs(total - average) < 0.005 ? "" : ` His average, the score to beat: <b>${formatValue(average)}</b>.`;
       while (steps.length < LAB_RULES.moveLimit) {
         const action = world.best[at];
         const outs = world.outcomes(at, action);
@@ -9903,8 +9907,8 @@
         const kind = world.at(out.next);
         const slipped = world.at(at) === "ice" && out.way !== action;
         const moves = steps.length + 1;
-        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.`
-          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score: <b>${formatValue(total)}</b>.`
+        const text = kind === "treasure" ? `Harty got the treasure in ${moves} moves. His score: <b>${formatValue(total)}</b>.${toBeat(total)}`
+          : kind === "hole" ? `Harty slipped into a hole! Even his best plan has bad luck sometimes. His score this time: <b>${formatValue(total)}</b>.${toBeat(total)}`
           : kind === "spikes" && out.next !== at ? `Harty stepped on thorns (${formatReward(LAB_RULES.spikesReward)}).`
           : slipped ? "Harty slipped on the ice!" : "";
         steps.push({ cell: out.next, total, text, over: world.terminal(out.next) });
@@ -9947,7 +9951,7 @@
       lab.raceTo = { you, ai };
       const left = (spot) => `left: ${(spot * 100).toFixed(1)}%`;
       const line = step?.over ? step.text
-        : lab.rivalAt === 0 ? "He moves when you move. Who gets closer to the treasure?"
+        : lab.rivalAt === 0 ? "He moves each time you move. The score decides who wins, not who's first."
         : `Harty's move ${lab.rivalAt}. ${step.text || "He is on his way."}`;
       return `<section class="lab-race" aria-label="The race against Harty"><h3>Race: you vs Harty (AI)</h3>` +
         `<div class="lab-race-track" aria-hidden="true">` +
