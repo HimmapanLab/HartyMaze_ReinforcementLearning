@@ -1791,6 +1791,10 @@
     }
     .lesson-idea[hidden] { display: none; }
     .idea-pic { display: grid; justify-items: center; gap: 8px; }
+    /* While Harty walks, the walking panel joins the column: the picture shrinks to make room, so the
+       column stays on the screen (night review 2026-12-11: Policy 1, Optimal! and the chapter 5 and 8
+       walks pushed Next 11-36px below the screen at 1536x864 and 1920x1080). */
+    .run-panel:has(> #walk-panel:not([hidden])) .idea-pic { zoom: 0.62; }
     .idea-explain { justify-self: stretch; margin: 0; padding-top: 6px; border-top: 2px dashed rgba(29, 26, 59, 0.16); color: var(--ink); font-size: 0.84rem; font-weight: 600; line-height: 1.32; }
     /* The sentence says it better than the small caption inside the picture, so the caption goes. */
     .lesson-idea:has(.idea-explain) .idea-note { display: none; }
@@ -5680,7 +5684,7 @@
       return null;
     }
 
-    function startRun(chapter = 1) {
+    function startRun(chapter = 1, step = 0) {
       const problem = whyRunIsBlocked();
       if (problem !== null) {
         note(problem.message, true);
@@ -5740,7 +5744,7 @@
       run.numbers = addSvg("g", { class: "lesson-numbers" }, effects);   // values, on top of Harty
       run.marks = addSvg("g", { class: "lesson-marks" }, effects);       // labels for one slide
       refresh();
-      goToChapter(chapter);
+      goToChapter(chapter, step);
     }
 
     // Stop the lesson and go back to building.
@@ -5774,6 +5778,7 @@
       const slide = run.slides[index];
       run.slide = index;
       lastChapter = slide.chapter;
+      lastStep = run.slides.filter((other) => other.chapter === slide.chapter).indexOf(slide);
       if (run.slides[index + 1]?.chapter !== slide.chapter) chaptersDone.add(slide.chapter);
       saveProgress();
       const play = startPlay();
@@ -5862,8 +5867,11 @@
       });
     }
 
-    function goToChapter(chapter) {
-      goToSlide(run.slides.findIndex((slide) => slide.chapter === chapter));
+    // "step" (from 0) opens the chapter part-way, where the class left it.
+    function goToChapter(chapter, step = 0) {
+      const first = run.slides.findIndex((slide) => slide.chapter === chapter);
+      const count = run.slides.filter((slide) => slide.chapter === chapter).length;
+      goToSlide(first + Math.max(0, Math.min(step, count - 1)));
     }
 
     // The small line in Harty's bubble for a slide. On one column (tablets held upright, phones)
@@ -6008,7 +6016,7 @@
     const TOOL_ICONS = {
       "Next sweep": "#icon-step", "Play to the end": "#icon-run", "Reset to 0": "#icon-again",
       "Start again": "#icon-again", "Watch again": "#icon-again", "Walk my policy": "#icon-run", "Reset arrows": "#icon-again",
-      "One try": "#icon-run", "One step": "#icon-step", "Learn until he finds it": "#chapter-5", [`${DARK_BATCH} tries`]: "#chapter-5", [`${TRIES_BATCH} tries`]: "#chapter-5"
+      "One try": "#icon-run", "One step": "#icon-step", "Roll to the end": "#chapter-5", "Learn until he finds it": "#chapter-5", [`${DARK_BATCH} tries`]: "#chapter-5", [`${TRIES_BATCH} tries`]: "#chapter-5"
     };
     // These buttons carry a real little dice instead of an icon: the same arrow dice as the tray.
     const ANGLES_FOR_ICONS = { up: 0, right: 90, down: 180, left: 270 };
@@ -6151,6 +6159,12 @@
       const totalSweeps = traces.reduce((sum, trace) => sum + sweepCount(trace), 0);
       const shortcutCount = sweepCount(shortcutTrace);
       const holes = maze.holes.size > 0;
+      // What pays a reward when Harty lands on it, so where the numbers start in sweep 1. Thorns count too
+      // (night review: the ice maze's thorns change their neighbors in sweep 1, but the words said only
+      // the treasure and the holes did).
+      const thorns = maze.spikes.size > 0;
+      const payers = (and) => ["the treasure", ...(holes ? [and === "or" ? "a hole" : "the holes"] : []), ...(thorns ? ["thorns"] : [])]
+        .join(", ").replace(/, ([^,]*)$/, ` ${and} $1`);
       const states = lessonStates(maze);
       const slides = [];
       const add = (chapter, slide) => slides.push({ chapter, ...slide });
@@ -6272,7 +6286,7 @@
         text: `A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Moving at random, a square's value is the average of its 4 scores: the <b>Bellman equation</b>. But every value needs other values first! So Harty starts them all at 0 and updates every square at once. That is one <b>sweep</b>.`,
         sweeps: { ...walkerSweepsShown, from: 0 },
         onSweep: (at) => hartySays(at === 0 ? "A square's value: the return I expect from there. It depends on my neighbors' values!"
-          : at === 1 ? `Only squares one move from the treasure${holes ? " or a hole" : ""} changed. Why?`
+          : at === 1 ? `Only squares one move from ${payers("or")} changed. Why?`
           : `Sweep ${at}: the colors spread one move further.`),
         tools: sweepTools(false),
         onSquare: pickSweepSquare
@@ -6282,7 +6296,7 @@
         thought: "?",
         say: "Each sweep, the colors spread one move further.",
         todo: "Sweep a few times. Tap a square to see why it changed.",
-        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from the treasure${holes ? " and the holes" : ""}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
+        text: `Each sweep uses the values from the sweep before. A square gets a number once one of its moves reaches a square that has one, so the numbers spread out from ${payers("and")}. ${goodColorWord()[0].toUpperCase() + goodColorWord().slice(1)} is good, red is bad.`,
         sweeps: { ...walkerSweepsShown, from: "last" },
         tools: sweepTools(),
         onSquare: pickSweepSquare
@@ -6310,6 +6324,23 @@
         }) }],
         onSquare: pickSweepSquare
       });
+      // "Roll to the end" (night review 2026-12-11: one episode at random can take 50 presses of Roll the
+      // dice): the dice keeps rolling, quickly, until this episode ends. The pad waits meanwhile (asDemo).
+      const rollToEnd = () => {
+        const play = run.play;
+        if (run.handBusy !== null || run.demo !== null) return;
+        asDemo(play, async () => {
+          run.fastRolls = true;
+          try {
+            do {
+              run.handQueue = [];
+              await handStep(play, randomMove(run.walkRandom));
+            } while (!play.cancelled && run.mine !== null);
+          } finally {
+            run.fastRolls = false;
+          }
+        }).catch(stopQuietly);
+      };
       add(2, {
         title: "What the values mean",
         thought: "?",
@@ -6317,12 +6348,13 @@
         handName: "Your random try",
         say: "Your turn! You roll, the dice picks the move.",
         look: [["#dice-tray", "Roll the dice: it picks his move, not you."]],
-        todo: "Roll the dice for every move. Is your return near the average?",
+        todo: "Roll the dice, or roll to the end. Is your return near the average?",
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
         play: waitForClass,
         tools: [
           { label: "Roll the dice", action: () => moveHarty("up") },   // the dice picks the move, not "up"
+          { label: "Roll to the end", action: rollToEnd },
           { label: "Start again", action: () => replay(waitForClass) }
         ],
         onHandEnd: ({ outcome, total, moves }) => {
@@ -6431,24 +6463,16 @@
 
       // 4. Policy iteration: evaluate, improve, evaluate, improve... until improving changes nothing
       const tally = (count) => `Sweeps so far: ${traces.slice(0, count).map(sweepCount).join(" + ")} = ${traces.slice(0, count).reduce((sum, trace) => sum + sweepCount(trace), 0)}.`;
-      add(4, {
-        title: "Evaluate, improve, repeat",
-        loop: "",
-        say: "Evaluate, improve, and again, until nothing changes.",
-        todo: "Press <b>Next</b> to evaluate policy 1.",
-        text: `<b>Policy iteration</b> repeats two steps: <b>evaluate</b> the policy (chapter 2), then <b>improve</b> it (chapter 3), until improving changes no arrow. Harty has done it once: he evaluated moving at random (${walkerSweeps} sweeps) and improved it into policy 1. Next: evaluate policy 1.`,
-        show: () => {
-          showWalker();
-          run.view.arrows = policy1;
-        }
-      });
+      // Chapter 4 opens on the first evaluation: its intro slide (only "Press Next") is folded in here,
+      // and a spotlight on the Evaluate → Improve loop says what repeats (night review 2026-12-11).
       const policy1Sweeps = sweepCount(traces[1]);
       add(4, {
         title: "Evaluate policy 1",
         loop: "evaluate",
-        say: "Every value starts at 0 again. Sweep!",
+        say: "Evaluate, improve, repeat! First: how good is policy 1? Every value starts at 0 again.",
         todo: "Watch the sweeps, then tap a square.",
-        text: `The same sweeps as in chapter 2, but with arrows there is no average: a square's value = reward + ${DISCOUNT} × the value of the square its arrow leads to. Each sweep reaches one move further back along the arrows.`,
+        look: [["#loop-panel", "Evaluate, then improve, until no arrow changes."]],
+        text: `<b>Policy iteration</b> repeats two steps: <b>evaluate</b> the policy (chapter 2), then <b>improve</b> it (chapter 3), until improving changes no arrow. Harty has done it once: moving at random (${walkerSweeps} sweeps) became policy 1. Now he evaluates policy 1 with the same sweeps as in chapter 2, but with arrows there is no average: a square's value = reward + ${DISCOUNT} × the value of the square its arrow leads to. Each sweep reaches one move further back along the arrows.`,
         show: () => { run.view.arrows = policy1; },
         sweeps: { trace: traces[1], legend: "Value with policy 1", from: 0 },
         play: async (play) => {
@@ -6587,28 +6611,24 @@
           }
         });
       }
+      const walkBest = (play) => walkPolicy(play, bestPlan, "Best policy");
+      // "Optimal!" and "Follow the best policy" were two slides, the first one only "Press Next".
       add(4, {
         isOptimal: true,
         title: "Optimal!",
-        loop: "",
-        say: "Nothing changed this time. My policy is optimal!",
-        todo: "No arrow changes any more. Press <b>Next</b>.",
-        text: `When improving changes no arrow, every arrow is already the best move for its values, and no policy scores higher on any square: the policy is <b>optimal</b>. Evaluate, improve, repeat until nothing changes: that's <b>policy iteration</b>. Harty evaluated ${rounds.length} policies, with ${totalSweeps} sweeps in all.`,
+        say: "Nothing changed this time. My policy is optimal! Now I just follow my arrows.",
+        todo: "Watch him follow his arrows, or tap a square.",
+        // Kept as short as the old "Optimal!" words: the folded text still takes room in the column.
+        text: `No arrow changes any more, so every arrow is already the best move: the policy is <b>optimal</b>. That is <b>policy iteration</b>: evaluate, improve, repeat until nothing changes (${rounds.length} policies, ${totalSweeps} sweeps). From every square the arrows take the quickest safe way, so his start is worth ${formatValue(bestValues[maze.start])}: ${maze.ice.size > 0 ? "the return he can expect, slips and all" : "exactly the return of this walk"}.`,
         show: () => {
           showBest();
           showExample(sweepsPerPolicyText(traces));
         },
-        play: async () => sparkles(cellCenter(maze.treasure))
-      });
-      const walkBest = (play) => walkPolicy(play, bestPlan, "Best policy");
-      const bestWalk = simulateAttempt(maze, (cell) => bestPlan[cell]);
-      add(4, {
-        title: "Follow the best policy",
-        say: "Now I just follow my arrows. No more guessing!",
-        todo: "Watch Harty follow his arrows, or tap a square to start there.",
-        text: `${bestPolicyText(maze, bestValues, bestWalk)} A policy has an action for every state, so Harty knows the way from anywhere.`,
-        show: showBest,
-        play: walkBest,
+        play: async (play) => {
+          sparkles(cellCenter(maze.treasure));
+          await wait(play, 900);
+          await walkBest(play);
+        },
         tools: [{ label: "Watch again", action: () => replay(walkBest) }],
         onSquare: (cell) => {
           if (!states.includes(cell)) {
@@ -6652,20 +6672,10 @@
       const walkShortcut = (play, from) => walkPolicy(play, shortcut.plan, from === undefined ? "Value iteration" : `From ${squareName(from)}`, from);
       const different = states.filter((cell) => shortcut.plan[cell] !== bestPlan[cell]).length;
       add(5, {
-        title: "So many sweeps",
-        say: `${totalSweeps} sweeps! Most of them just to evaluate policies.`,
-        todo: "Press <b>Next</b> for a faster way.",
-        text: "Before policy iteration can change a single arrow, it evaluates the whole policy: every value from 0, sweep after sweep, until they settle. Then the next policy starts from 0 again. Evaluating takes many sweeps, and that is why policy iteration is not the best algorithm.",
-        show: () => {
-          showBest();
-          showExample(sweepsPerPolicyText(traces));
-        }
-      });
-      add(5, {
         title: "Take the best right away",
-        say: "What if every sweep takes the best move straight away?",
+        say: `Policy iteration took ${totalSweeps} sweeps. What if every sweep takes the best move right away?`,
         todo: "Sweep and watch. Tap a square to see which score it took.",
-        text: "Remember chapter 3: random moves take the average of the 4 scores, but a smart Harty takes the best. <b>Value iteration</b> does that in every sweep: a square's new value = the best of its 4 scores. There is no policy to evaluate first. This rule is the <b>Bellman optimality equation</b>.",
+        text: `Before policy iteration can change a single arrow, it evaluates the whole policy, every value from 0, sweep after sweep: ${totalSweeps} sweeps in all. Remember chapter 3: random moves take the average of the 4 scores, but a smart Harty takes the best. <b>Value iteration</b> does that in every sweep: a square's new value = the best of its 4 scores. There is no policy to evaluate first. This rule is the <b>Bellman optimality equation</b>.`,
         sweeps: { ...shortcutShown, from: 0 },
         onSweep: (at) => {
           if (at === shortcutCount) hartySays(`Done after ${plural(shortcutCount, "sweep")}! Policy iteration needed ${totalSweeps}.`);
@@ -6902,8 +6912,7 @@
         "Chapter 3 done": () => IDEAS.recap(c, [["chapter-3", "scores"], ["icon-done", "best move"], ["chapter-3", "policy 1"]]),
         "Better than policy 0?": () => IDEAS.compare(c),
         "Optimal!": () => IDEAS.policy(c, bestPlan, bestValues, "the best policy"),
-        "Chapter 4 done": () => IDEAS.recap(c, [["chapter-4", "evaluate ⇄ improve"], ["icon-done", "the best policy"]]),
-        "So many sweeps": () => IDEAS.manySweeps(c),
+        "Chapter 4 done": () => IDEAS.manySweeps(c),
         "Take the best right away": () => IDEAS.bestRightAway(c),
         "Same answer, fewer sweeps": () => IDEAS.fewerSweeps(c),
         "Chapter 5 done": () => IDEAS.recap(c, [["chapter-5", "value iteration"], ["icon-done", "fewer sweeps"]]),
@@ -6924,18 +6933,17 @@
         "Your try": returnText,
         "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
         "Start at 0, then sweep": `New value = average of the 4 neighbors&nbsp;×&nbsp;${DISCOUNT}. One pass over all squares is a sweep.`,
-        "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()}) and the holes (red), and spread one square each sweep.`,
+        "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()})${holes || thorns ? ` and ${holes && thorns ? "the holes and thorns" : holes ? "the holes" : "thorns"} (red)` : ""}, and spread one square each sweep.`,
         "When does it stop?": `Each sweep changes the values less than the last. When almost nothing changes, they are final: here after ${walkerSweeps} sweeps.`,
         "Chapter 2 done": "Policy 0 moves at random. Sweeps with the Bellman equation give each square its value: what Harty can expect from there.",
-        "Which way?": `A move's score = its reward + ${DISCOUNT}&nbsp;×&nbsp;the value where it lands. The crown marks the best score: take that move.`,
+        "Which way?": `A move's score = its reward + ${DISCOUNT}&nbsp;×&nbsp;the value where it lands. Find the move with the best score: press its arrow.`,
         "Average or best?": "Random moves get the average of the 4 scores. The best move gets at least as much, so a plan beats chance.",
         "Stay or go?": `Into a wall, Harty stays: that move scores ${DISCOUNT}&nbsp;×&nbsp;his own value. A real move scores ${DISCOUNT}&nbsp;×&nbsp;the next square's value.`,
         "Policy 1": "A policy is one arrow per square. Policy 1 points each square to its best-scoring move: same square, same move.",
         "Chapter 3 done": "Scores say how good each move is. The best score in every square gives a better policy: policy 1.",
         "Better than policy 0?": () => `Left: values with random moves. Right: values with policy 1. More ${goodColorWord()} squares: policy 1 does better.`,
         "Optimal!": "When improving changes no arrow, this policy is the best: no other policy does better from any square.",
-        "Chapter 4 done": "Policy iteration: evaluate the policy, improve its arrows, and repeat until no arrow changes.",
-        "So many sweeps": `Each dot is one sweep. Each new policy is evaluated from 0 again: ${totalSweeps} sweeps in all.`,
+        "Chapter 4 done": `Each dot is one sweep. Every new policy was evaluated from 0 again: ${totalSweeps} sweeps in all. Chapter 5 finds a faster way.`,
         "Take the best right away": `Value iteration takes the best neighbor&nbsp;×&nbsp;${DISCOUNT}, not the average. It improves while it evaluates.`,
         "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
         "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
@@ -6971,7 +6979,7 @@
           { q: "What does a square's value tell Harty?", a: ["The reward for stepping on it", "The return he can expect from there, on average", "How many moves it is to the treasure"], right: 1,
             why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move.",
             no: { 0: "That's a reward: one move's pay. Most squares pay 0, yet their values aren't 0, because a value counts what comes after.", 2: "Close, but a value is a score, not a count of moves: it also counts the holes he might fall in on the way." } },
-          { q: "After sweep 1, only squares next to the treasure or a hole have a number. Why?", a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
+          { q: `After sweep 1, only squares next to ${payers("or")} have a number. Why?`, a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
             why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?",
             no: { 0: "Harty doesn't walk in this chapter: the sweeps work it out from the map.", 2: "Every square matters. Far squares just haven't heard the news yet: all their neighbors are still 0." } }
         ],
@@ -7183,12 +7191,6 @@
     }
 
     // The best policy: the quickest safe way to the treasure from every square.
-    function bestPolicyText(maze, values, walk) {
-      const noWay = lessonStates(maze).filter((cell) => values[cell] === 0).length;
-      return `From every square, the best policy takes the quickest safe way to the treasure, so the values go 1, ${formatValue(DISCOUNT)}, ${formatValue(DISCOUNT ** 2)} and so on as you step away from it. Harty's start is ${plural(walk.moves.length, "move")} away and worth ${formatValue(values[maze.start])}: exactly the return of this walk.` +
-        (noWay > 0 ? ` ${plural(noWay, "square")} with no way to the treasure ${noWay === 1 ? "stays" : "stay"} at 0.` : "");
-    }
-
     // Chapter 4: the class's own arrows, evaluated straight away and compared with the best policy.
     function showMyPlan(maze, plan, best, bestValues) {
       const values = valuesOf(scorePlan(maze, plan), plan);
@@ -8073,14 +8075,14 @@
             ideaNote(`it stops when no value moves: ${c.walkerSweeps} sweeps here`)
         };
       },
-      bestOf: () => {
-        const scores = { up: -0.2, down: 0.3, left: -0.1, right: 0.1 };
-        return {
-          label: "Each move has a score. Harty picks the move with the best score.",
-          html: ideaRow(...ACTIONS.map((action, i) => `<span class="idea-group pop-in${action === "down" ? " is-winner" : ""}" style="--i: ${i}"><span class="idea-crown">★</span>${ideaKey(action)}${ideaChip(scores[action])}</span>`)) +
-            ideaNote("the best score wins")
-        };
-      },
+      // The "Which way?" quiz: four moves, each with a score still to find. It used made-up scores with
+      // the crown on "down", which gave the answer away on the classic maze and pointed the wrong way
+      // on the ice one (night review 2026-12-11).
+      bestOf: () => ({
+        label: "Each move has a score. Harty picks the move with the best score. Which one is it here?",
+        html: ideaRow(...ACTIONS.map((action, i) => `<span class="idea-group pop-in" style="--i: ${i}">${ideaKey(action)}${ideaChip(0, "?")}</span>`)) +
+          ideaNote("the best score wins")
+      }),
       averageOrBest: () => ({
         label: "Policy 0 takes the average of the 4 scores. A better policy takes the best one.",
         html: ideaRow(
@@ -8163,7 +8165,7 @@
         const back = [3, 2, 1, 0].map((moves) => DISCOUNT ** moves * REWARD_TREASURE);
         return {
           label: `One try that reached the treasure in 4 moves: the returns from its squares are ${back.map(formatValue).join(", ")}. A square's guess is the average of its returns.`,
-          html: ideaRow(...back.map((value, index) => ideaGroup(ideaChip(value), ["A1", "A2", "B2", "B3"][index])), ideaOp("→"), ideaGroup(ideaArt("piece-treasure", true), formatReward(REWARD_TREASURE))) +
+          html: ideaRow(...back.map((value, index) => ideaGroup(ideaChip(value), `${4 - index} to go`)), ideaOp("→"), ideaGroup(ideaArt("piece-treasure", true), formatReward(REWARD_TREASURE))) +
             ideaNote(`example: the return runs back from the end, × ${DISCOUNT} each move`)
         };
       },
@@ -8759,13 +8761,13 @@
         mine.moves.push(move);
         if (slide.dice) {
           think(runner, "?");
-          await rollDice(play, action, "full");
+          await rollDice(play, action, current.fastRolls ? "instant" : "full");
           flashPad(action);
           think(runner, ARROWS[action]);
         } else {
           stopThinking(runner);
         }
-        await playMove(play, move, HAND_MOVE_TIME_MS, true);
+        await playMove(play, move, current.fastRolls ? HAND_MOVE_TIME_MS / 2 : HAND_MOVE_TIME_MS, true);
         mine.total += mine.weight * move.reward;
         mine.weight *= DISCOUNT;
         showStep(move, mine.total);
@@ -9513,6 +9515,7 @@
 
     let view = "home";                // "home", "build", "lesson" or "lab"
     let lastChapter = 0;              // the chapter the class was in last, or 0
+    let lastStep = 0;                 // the step of that chapter the class was on (from 0), for Continue
     const chaptersDone = new Set();   // the chapters the class reached the end of
     const HOME_PARTS = [
       { name: "Part 1 · The game", chapters: [1] },
@@ -9642,7 +9645,7 @@
 
     // Start a chapter on the maze as it is. A blank maze gets the example maze first, so Learn
     // works straight away. If a maze the class started can't run yet, the builder says why.
-    function startChapter(chapter, short = false) {
+    function startChapter(chapter, short = false, step = 0) {
       learnShort = short;
       // A blank maze gets an example: in booth mode the 6 × 6 one with ice and spikes (more to see).
       if (walls.size === 0 && pieces.size === 0) loadExample(true, booth ? ICE_EXAMPLE : undefined);
@@ -9655,7 +9658,7 @@
         return;
       }
       showView("lesson");
-      startRun(chapter);
+      startRun(chapter, step);
     }
 
     // The booth's start screen (see BOOTH MODE).
@@ -9684,10 +9687,12 @@
         window.scrollTo(0, 0);
       });
     }
+    // "Continue" opens the chapter at the step the class left (night review 2026-12-11: it went back to the
+    // chapter's first step, so a class that went Home half-way through chapter 3 redid its quiz slides).
     document.querySelector("#home-next-button").addEventListener("click", () => {
       const next = nextChapter();
       if (next === null) showView("build");
-      else startChapter(next);
+      else startChapter(next, false, next === lastChapter ? lastStep : 0);
     });
     document.querySelector("#home-build").addEventListener("click", () => {
       showView("build");
@@ -12011,7 +12016,7 @@
       if (!progressLoaded || booth) return;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          done: [...chaptersDone], last: lastChapter, palette,
+          done: [...chaptersDone], last: lastChapter, step: lastStep, palette,
           starNames: [...Array(LAB_YOURS + 1).keys()].filter((level) => lab.stars[level]).map((level) => labInfo(level).name),
           maze: { size: gridSize, walls: [...walls], pieces: [...pieces] }
         }));
@@ -12032,6 +12037,7 @@
       const chapters = LESSON_CHAPTERS.length;
       (saved.done ?? []).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= chapters).forEach((chapter) => chaptersDone.add(chapter));
       if (Number.isInteger(saved.last) && saved.last >= 0 && saved.last <= chapters) lastChapter = saved.last;
+      if (Number.isInteger(saved.step) && saved.step >= 0) lastStep = saved.step;
       // Stars by level name; older saves kept them by position (3 levels, then Your maze).
       const starNames = Array.isArray(saved.starNames) ? saved.starNames
         : Array.isArray(saved.stars) ? ["The short road", "Thin ice", "The big maze", "Your maze"].filter((_, i) => saved.stars[i] === true) : [];
@@ -12055,6 +12061,7 @@
       }
       chaptersDone.clear();
       lastChapter = 0;
+      lastStep = 0;
       lab.stars = lab.stars.map(() => false);
       walls.clear();
       pieces.clear();
