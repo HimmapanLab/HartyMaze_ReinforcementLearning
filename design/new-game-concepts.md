@@ -175,6 +175,39 @@ Balance findings from simulation (scripts in the session scratchpad; numbers are
   Harty trains 5 times and the puzzle counts as solved only if all 5 work. Puzzle 3 needs both high patience
   (discount) and enough curiosity (exploring).
 
+## Second pass (2026-12-11): personalities, explanations, growth
+
+KP: "sure grow. but we need different animations for harty's different personalities, and more explanation behind
+how things work", then: "youre too scared to vary the art and make harty look different or funny or a little evil in
+his own persnality".
+
+- **Four Hartys that look and move differently.** Each rival's strategy is now a character, so you can read the
+  algorithm from the way he moves (intrinsic integration again):
+  - Greedy: a scheming tycoon in a top hat, with a monocle, a twitching moustache and a coin sack. He dashes
+    straight to his favourite spot, and his eyes turn to coins when he scores. (Always exploit.)
+  - Curious: a goofball in a propeller hat, with googly eyes. He rolls a 10-sided die every hunt, and a 1 sends
+    him wandering. (Epsilon-greedy, ε = 0.1.)
+  - Careful: a nervous bookkeeper with an eyeshade, thick glasses and sweat drops. He ticks a checklist, every
+    ground twice. (Explore first, then commit.)
+  - Bold: Harty's evil twin, darker, with horns, glowing red eyes and a cape. He lunges at grounds he barely knows.
+    (UCB: optimism about what you know little about.)
+- **His reasons, live but secret.** Harty's panel is a small stage where he acts out each decision and says why
+  ("Rolled a 7, not a 1: back to my best spot"). It never says *where* he hunts: with "same luck", seeing his
+  hunts would show you your own future draws.
+- **How it works**: a few illustrated pages for every trial, opened from the top bar at any time. Plain words
+  first, the RL words last. Loot Hunt has a try-it demo (hunt a 60 % ground 5 or 50 times: the averages scatter or
+  gather) and the current rival's rule worked through on an example notebook. The other trials work through one
+  update each (the Bellman worth of a floor, a Monte Carlo average, a Q-learning step, discounting as a table).
+- **Watch how he played**: after a run, a replay of Harty's 30 hunts shows his notebook as it was when he chose,
+  the real drop rates, and why, coloured by exploring or exploiting.
+- **Growth**: a rank per run (S 95 %+ of the best possible, A 85 %, B 75 %, C 60 %, D below; the rivals usually
+  get B or C), the best rank saved per rival, and "Today's hunt": the same grounds and luck for everyone that day,
+  for comparing at a booth.
+- **Dropped after simulation: changing seasons.** The drop rates re-shuffle once, at a secret hunt between 10 and
+  20, and a rival who forgets old hunts should win. Over 20,000 runs at 30 hunts it doesn't: recency-weighted
+  epsilon-greedy got 15.5-15.8 against Bold Harty's 16.5, and discounted UCB beat Bold by only 0.5 coins even when
+  the best ground became the worst. Non-stationarity needs a longer game (60+ hunts) to show.
+
 ## References
 
 - Habgood, M. P. J., & Ainsworth, S. E. (2011). Motivating children to learn effectively: Exploring the value of
