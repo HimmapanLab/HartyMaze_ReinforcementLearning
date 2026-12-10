@@ -10401,6 +10401,9 @@
         const data = music.noise.getChannelData(0);
         for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
       }
+      // Fallen behind (a hidden window's timers wait, the audio clock doesn't): skip the missed notes, or they
+      // would all start at once, hundreds of them, in one loud blast.
+      if (music.next < context.currentTime) music.next = context.currentTime + 0.05;
       while (music.next < context.currentTime + 0.5) {
         const at = music.next;
         const step = music.step;
@@ -12205,7 +12208,9 @@
     // Once a second: while a visitor watches Harty move, that counts as being there.
     function boothTick() {
       if (boothFresh) return;
-      if (run !== null && (run.demo !== null || run.autoRounds)) boothLastTouch = Date.now();
+      // Only a demo that is playing counts: "Play all policies" leaves run.autoRounds on after its last round,
+      // which used to keep the booth awake on the "Optimal!" slide for good.
+      if (run !== null && run.demo !== null) boothLastTouch = Date.now();
       const idle = (Date.now() - boothLastTouch) / 1000;
       if (idle < BOOTH_IDLE_SECONDS) return;
       const left = Math.ceil(BOOTH_IDLE_SECONDS + BOOTH_COUNTDOWN_SECONDS - idle);
