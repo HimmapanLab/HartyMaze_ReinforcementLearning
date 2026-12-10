@@ -405,6 +405,12 @@
     @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
     .dv-act { display: flex; flex-direction: column; gap: 14px; }
     .dv-act .btn { width: 100%; }
+    /* The hub card: the four rivals in a line-up, a little overlapped so they can be big in a narrow card. */
+    .dv-hub { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; width: 100%; height: 100%; padding: 4px 18px 6px; }
+    .dv-hub span { position: relative; display: grid; place-items: end center; min-width: 0; height: 100%; }
+    .dv-hub .actor-svg { width: 150px; height: 134px; margin: 0 -50px; }
+    .dv-hub .locked .actor-svg { filter: grayscale(1); opacity: 0.45; }
+    .dv-hub i { position: absolute; top: 8px; left: 50%; margin-left: 2px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: #2e9e5b; color: #fff; border: 2px solid var(--ink); font: 800 14px/20px var(--font-display); text-align: center; font-style: normal; }
     .dv-act .dv-luck { margin: auto 0 0; background: var(--wash); border-radius: 12px; padding: 10px 12px; }
     .dv-act .btn.alt { background: var(--card); color: var(--act-dark); border-color: var(--act-dark); box-shadow: 0 4px 0 var(--act-dark); }
     .msg { font-size: 17px; min-height: 52px; margin: 6px 0 0; }
@@ -2616,6 +2622,18 @@
     save.dive.beaten ??= 0; save.dive.best ??= {}; save.dive.daily ??= false; save.dive.today ??= {};
     const dv = { rival: Math.min(save.dive.beaten, DV_RIVALS.length - 1), daily: Boolean(save.dive.daily), phase: "idle", timers: [] };
     OPENERS.dive = diveOpen;
+    // The hub's card for Deep Dive, if the hub offers this hook (HUB.<id>; without it this does nothing): the four
+    // rivals with a tick for each one beaten, one trophy per rival, and how many are beaten.
+    try {
+      const beaten = () => Math.min(save.dive.beaten, DV_RIVALS.length);
+      HUB.dive = {
+        art: () => `<div class="dv-hub">${DV_RIVALS.map((r, i) => `<span class="${i < beaten() ? "beaten" : i > beaten() ? "locked" : "next"}" title="${r.name}">${hartyActor(r.key)}${i < beaten() ? '<i aria-hidden="true">✓</i>' : ""}</span>`).join("")}</div>`,
+        trophies: () => [beaten(), DV_RIVALS.length],
+        progress: () => (save.dive.runs ? `Rivals beaten: <b>${beaten()}</b> of ${DV_RIVALS.length}` : "Not played yet")
+      };
+    } catch {
+      // No hub hooks in this version of the game.
+    }
     // Today's dive: the mine and the luck come from the date, so everyone gets the same run today.
     function diveDailySeed() {
       let h = 2166136261;
