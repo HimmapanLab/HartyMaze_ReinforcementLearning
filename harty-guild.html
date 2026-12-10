@@ -277,6 +277,43 @@
     .words h3 { margin: 0 0 4px; font-size: 18px; }
     .words p { margin: 3px 0; }
 
+    /* Replay: watch how Harty played, hunt by hunt, with his notebook as it was when he chose. */
+    .replay { height: auto; display: flex; flex-direction: column; gap: 8px; }
+    .rp-head { display: flex; align-items: center; gap: 12px; }
+    .rp-head h2 { margin: 0; }
+    .rp-head .spacer { flex: 1; }
+    .rp-stage { position: relative; height: 322px; flex: none; }
+    .rp-actor { position: absolute; top: 0; left: 0; width: 150px; height: 126px; transition: left 0.45s ease-in-out; z-index: 2; }
+    .rp-actor .actor-svg { width: 150px; height: 126px; }
+    .rp-cols { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .rp-col { position: relative; border: 2.5px solid var(--rule); border-radius: 14px; padding: 8px 10px; background: var(--card); height: 192px; transition: background 0.2s; }
+    .rp-col.pick { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); background: #fff8ea; }
+    .rp-col .top-line { display: flex; align-items: center; gap: 8px; }
+    .rp-col .top-line svg { width: 46px; height: 46px; flex: none; }
+    .rp-col h3 { margin: 0; font-size: 17px; line-height: 1.1; }
+    .rp-col .nums { font-size: 15px; margin-top: 6px; }
+    .rp-bar { position: relative; height: 14px; border-radius: 7px; background: var(--wash); border: 2px solid var(--rule); margin: 5px 0 2px; }
+    .rp-bar i { display: block; height: 100%; border-radius: 5px; transition: width 0.3s; }
+    .rp-bar .real { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+    .rp-col .small { font-size: 13.5px; color: var(--dim); }
+    .rp-col .extra { font-size: 14px; margin-top: 4px; }
+    .rp-col .float { top: 118px; }
+    .rp-why { display: flex; gap: 12px; align-items: flex-start; min-height: 96px; }
+    .rp-why .doing { flex: none; margin-top: 8px; }
+    .rp-why .text { flex: 1; }
+    .rp-why .bubble { font-size: 16px; }
+    .rp-why .note { margin-top: 6px; font-size: 16px; color: var(--text); }
+    .rp-line { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; }
+    .rp-line button { height: 32px; border-radius: 6px; border: 2px solid var(--ink); padding: 0; cursor: pointer; display: grid; place-items: center; background: var(--wash); }
+    .rp-line button.explore { background: #fdeec4; }
+    .rp-line button.exploit { background: #e7eefb; }
+    .rp-line button.on { outline: 3px solid var(--act); outline-offset: 2px; }
+    .rp-line button.later { opacity: 0.45; }
+    .rp-line svg { width: 17px; height: 17px; }
+    .rp-key { display: flex; gap: 18px; font-size: 14.5px; color: var(--dim); align-items: center; }
+    .rp-key b { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 2px solid var(--ink); vertical-align: -2px; margin-right: 5px; }
+    .rp-key .real-key { display: inline-block; width: 3px; height: 16px; background: var(--ink); vertical-align: -3px; margin-right: 6px; border-radius: 2px; }
+
     /* ----- "How it works": short illustrated pages, one set per trial, open at any time ----- */
     .overlay.guide { z-index: 40; background: rgba(246, 244, 239, 0.9); }
     .guide .panel { position: relative; width: 980px; height: 690px; max-height: none; display: flex; flex-direction: column; padding: 18px 28px 18px; }
@@ -730,6 +767,33 @@
 
       <div class="overlay" id="lh-end">
         <div class="panel wide" id="lh-end-card"></div>
+      </div>
+
+      <div class="overlay" id="lh-replay">
+        <div class="panel wide replay">
+          <div class="rp-head">
+            <h2 id="rp-title">How Harty played</h2>
+            <span class="chip" id="rp-step"></span>
+            <span class="spacer"></span>
+            <button class="btn quiet" type="button" id="rp-close">Back to results</button>
+          </div>
+          <div class="rp-stage"><div class="rp-actor" id="rp-actor"></div><div class="rp-cols" id="rp-cols"></div></div>
+          <div class="rp-why">
+            <span class="doing" id="rp-kind"></span>
+            <div class="text"><div class="bubble" id="rp-say"></div><p class="note" id="rp-explain"></p></div>
+          </div>
+          <div class="rp-line" id="rp-line"></div>
+          <div class="rp-key">
+            <span><b style="background:#fdeec4"></b>exploring (trying to learn)</span>
+            <span><b style="background:#e7eefb"></b>exploiting (using his best)</span>
+            <span><span class="real-key"></span>the real drop rate, secret during the game</span>
+          </div>
+          <div class="row" style="margin-top:4px">
+            <button class="btn" type="button" id="rp-back">◀ Back</button>
+            <button class="btn go big" type="button" id="rp-play">Play</button>
+            <button class="btn" type="button" id="rp-next">Next ▶</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1460,6 +1524,8 @@
       renderLoot();
       renderLootStart();
       $("#lh-end").classList.remove("on");
+      replayPlay(false);
+      $("#lh-replay").classList.remove("on");
       $("#lh-start").classList.add("on");
       $("#lh-go").focus();
     }
@@ -1537,6 +1603,11 @@
     document.addEventListener("keydown", (event) => {
       if (current !== "loot") return;
       if (lh.playing && /^Digit[1-5]$/.test(event.code)) hunt(Number(event.code.slice(5)) - 1);
+      if ($("#lh-replay").classList.contains("on")) {
+        if (event.key === "ArrowRight") { replayPlay(false); replayGo(rp.k + 1); }
+        else if (event.key === "ArrowLeft") { replayPlay(false); replayGo(rp.k - 1); }
+        else if (event.key === "Escape") closeReplay();
+      }
     });
 
     function hunt(i) {
@@ -1603,6 +1674,8 @@
       const most = book.n.indexOf(Math.max(...book.n));
       if (most === best && book.n[most] >= HUNTS / 2) {
         out.push(`You found the best ground and kept hunting there (${book.n[most]} of ${HUNTS} hunts): that's <b>exploiting</b> what you learned.`);
+      } else if (book.n.filter((n) => n === book.n[most]).length > 1) {
+        out.push(`You spread your hunts out (${plural(book.n[most], "hunt")} at each of ${book.n.filter((n) => n === book.n[most]).length} grounds) and never settled. The best was ${name(best)} (${pct(p[best])}).`);
       } else if (most !== best) {
         out.push(`You hunted most at ${name(most)} (drops ${pct(p[most])}). The best was ${name(best)} (${pct(p[best])}).`);
       }
@@ -1674,9 +1747,11 @@
           ${next ? `<button class="btn go big" type="button" id="lh-next">Next rival: ${RIVALS[lh.rival + 1].name}</button>
                     <button class="btn" type="button" id="lh-again">Hunt again</button>`
                  : `<button class="btn go big" type="button" id="lh-again">Hunt again</button>`}
+          <button class="btn" type="button" id="lh-watch">Watch how he played</button>
           <button class="btn" type="button" data-go="hub">Guild</button>
         </div>`;
       $("#lh-end").classList.add("on");
+      $("#lh-watch").addEventListener("click", () => { sfx("click"); lootReplay(); });
       const endActor = $("#lh-end-card .actor");
       endActor.classList.add("acting", ...(won ? ["face-down", "sulk"] : draw ? ["face-front"] : ["face-front", "cheer"]));
       if (rival.key === "careful") setTicks(endActor.closest("svg"), 10);
@@ -1684,6 +1759,106 @@
       $("#lh-next")?.addEventListener("click", () => { lh.rival += 1; sfx("click"); lootOpen(); });
       ($("#lh-next") || $("#lh-again")).focus();
     }
+
+    // ----- Replay: how Harty played, hunt by hunt (his notebook as it was when he chose, and why) -----
+    const rp = { k: 0, timer: null };
+    function lootReplay() {
+      const rival = RIVALS[lh.rival];
+      $("#lh-end").classList.remove("on");
+      $("#lh-replay").classList.add("on");
+      $("#rp-title").textContent = `How ${rival.name} played`;
+      $("#rp-actor").innerHTML = hartyActor(rival.key);
+      $("#rp-line").innerHTML = lh.harty.why.map((d, k) => `
+        <button type="button" data-k="${k}" class="${isExplore(d.kind) ? "explore" : d.kind === "best" ? "exploit" : ""}" aria-label="Hunt ${k + 1}: ${GROUNDS[d.pick].name}, ${d.got ? "a coin" : "nothing"}">${svgUse(d.got ? "coin" : "miss")}</button>`).join("");
+      rp.k = 0;
+      renderReplay();
+      $("#rp-next").focus();
+    }
+    function closeReplay() {
+      replayPlay(false);
+      $("#lh-replay").classList.remove("on");
+      $("#lh-end").classList.add("on");
+      $("#lh-watch")?.focus();
+    }
+    // Why he chose, in teaching words (the RL words are fine here: the run is over).
+    function replayExplain(rival, d) {
+      const g = (i) => `<b>${GROUNDS[i].name}</b>`;
+      const avg = averages(d);
+      const top = Math.max(...avg);
+      const optimistic = rival.key === "bold" && d.t >= GROUNDS.length;
+      const bonus = optimistic ? boldBonus(d, d.t) : null;
+      if (d.kind === "check") return rival.key === "careful"
+        ? `Hunts 1 to 10 are his checking round: every ground twice, in order. This one: ${g(d.pick)}. That's <b>exploring</b>.`
+        : `Hunts 1 to 5: every ground once. This one: ${g(d.pick)}. That's <b>exploring</b>.`;
+      if (d.kind === "random") return `His die came up 1 (it does 1 time in 10), so he tried a ground at random: ${g(d.pick)}. That's <b>exploring</b>.`;
+      if (d.kind === "bonus") {
+        const best = avg.indexOf(top);
+        return `${g(best)} had his best average (${pct(top)}), but ${g(d.pick)} had only ${plural(d.n[d.pick], "hunt")}: ${pct(avg[d.pick])} + a bonus of ${pct(bonus[d.pick])} = ${pct(avg[d.pick] + bonus[d.pick])}, the highest "could be". He is <b>exploring</b>: it might be better than it looks.`;
+      }
+      if (d.kind === "tie") {
+        const values = optimistic ? avg.map((a, i) => a + bonus[i]) : avg;
+        const high = Math.max(...values);
+        const count = values.filter((v) => v === high).length;
+        return `${count} grounds were level on ${optimistic ? `"could be" ${pct(high)}` : `an average of ${pct(high)}`}, so he picked one of them at random: ${g(d.pick)}.`;
+      }
+      const die = rival.key === "curious" ? ` His die said ${dieFace(d.roll)}, not 1, so no exploring this time.` : "";
+      const could = optimistic ? `, and the highest "could be" (${pct(avg[d.pick] + bonus[d.pick])})` : "";
+      return `${g(d.pick)} had his best average so far (${pct(avg[d.pick])})${could}. He is <b>exploiting</b> what he knows.${die}`;
+    }
+    function renderReplay() {
+      const rival = RIVALS[lh.rival], d = lh.harty.why[rp.k];
+      const avg = averages(d);
+      const bonus = rival.key === "bold" && d.t >= GROUNDS.length ? boldBonus(d, d.t) : null;
+      $("#rp-step").innerHTML = `Hunt <b>${rp.k + 1}</b> of ${HUNTS} · his coins so far: <b>${d.s.reduce((a, b) => a + b, 0)}</b>`;
+      $("#rp-cols").innerHTML = GROUNDS.map((g, i) => `
+        <div class="rp-col${i === d.pick ? " pick" : ""}">
+          <div class="top-line">${svgUse(g.art)}<h3>${g.name}</h3></div>
+          <div class="nums">${d.n[i] ? `${plural(d.s[i], "coin")} in ${plural(d.n[i], "hunt")}` : "Not tried yet"}</div>
+          <div class="rp-bar"><i style="width:${pct(avg[i])};background:${valueColor(d.n[i] ? avg[i] : 0.5)}"></i><span class="real" style="left:${pct(lh.p[i])}"></span></div>
+          <div class="small">His average: <b>${d.n[i] ? pct(avg[i]) : "?"}</b> · real: ${pct(lh.p[i])}</div>
+          ${bonus ? `<div class="extra">+ bonus ${pct(bonus[i])} = could be <b>${pct(avg[i] + bonus[i])}</b></div>` : ""}
+        </div>`).join("");
+      const kind = $("#rp-kind");
+      kind.textContent = isExplore(d.kind) ? "Exploring" : d.kind === "best" ? "Exploiting" : "No favourite";
+      kind.className = "doing" + (isExplore(d.kind) ? " explore" : d.kind === "best" ? " exploit" : "");
+      $("#rp-say").textContent = hartyReason(rival, d, d);
+      $("#rp-explain").innerHTML = replayExplain(rival, d) + ` Result: ${d.got ? "a coin." : "nothing."}`;
+      $$("#rp-line button").forEach((b, k) => { b.classList.toggle("on", k === rp.k); b.classList.toggle("later", k > rp.k); });
+      $("#rp-back").disabled = rp.k === 0;
+      $("#rp-next").disabled = rp.k === HUNTS - 1;
+      // Harty walks over to the ground he chose and acts it out.
+      const col = $$(".rp-col")[d.pick];
+      $("#rp-actor").style.left = `${col.offsetLeft + col.offsetWidth / 2 - 75}px`;
+      hartyAct($("#rp-actor").firstElementChild, rival.key, d, d.got, () => {
+        const float = document.createElement("div");
+        float.className = "float" + (d.got ? "" : " miss");
+        float.innerHTML = d.got ? `+1 ${svgUse("coin")}` : "nothing";
+        col.appendChild(float);
+        setTimeout(() => float.remove(), 950);
+      });
+      if (rival.key === "careful") setTicks($("#rp-actor svg"), lh.harty.why.slice(0, rp.k + 1).filter((x) => x.kind === "check").length);
+    }
+    function replayGo(k) {
+      rp.k = Math.max(0, Math.min(HUNTS - 1, k));
+      sfx("step");
+      renderReplay();
+    }
+    function replayPlay(on) {
+      clearInterval(rp.timer); rp.timer = null;
+      if (on) {
+        if (rp.k >= HUNTS - 1) replayGo(0);
+        rp.timer = setInterval(() => { if (rp.k >= HUNTS - 1) replayPlay(false); else replayGo(rp.k + 1); }, 1200);
+      }
+      $("#rp-play").textContent = rp.timer ? "Pause" : "Play";
+    }
+    $("#rp-back").addEventListener("click", () => { replayPlay(false); replayGo(rp.k - 1); });
+    $("#rp-next").addEventListener("click", () => { replayPlay(false); replayGo(rp.k + 1); });
+    $("#rp-play").addEventListener("click", () => replayPlay(!rp.timer));
+    $("#rp-close").addEventListener("click", () => { sfx("click"); closeReplay(); });
+    $("#rp-line").addEventListener("click", (event) => {
+      const b = event.target.closest("[data-k]");
+      if (b) { replayPlay(false); replayGo(Number(b.dataset.k)); }
+    });
 
     // ----- Loot Hunt: how it works -----
     const LH_EXAMPLE = { n: [6, 2, 7, 3, 2], s: [3, 1, 5, 1, 0], t: 20 };   // a notebook at hunt 21, for "how he decides"
