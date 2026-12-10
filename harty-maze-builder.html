@@ -118,11 +118,16 @@
     .lab-panel { grid-area: panel; display: flex; flex-direction: column; gap: 12px; align-self: stretch; min-height: 0; }
     .lab-stage { grid-area: stage; justify-self: center; width: min(100%, 700px); overflow: clip; overflow-clip-margin: 40px; }
     .lab-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .lab-levels { display: flex; gap: 6px; }
-    .lab-level { flex: 1 1 0; display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 4px; border: 2px solid var(--chalk-dim); border-radius: 12px; background: none; color: var(--chalk); font: 800 0.74rem var(--font-display); cursor: pointer; }
-    .lab-level b { font-size: 1rem; }
-    .lab-level.is-yours svg { width: 18px; height: 18px; }
-    .lab-level[aria-current="true"] { border-color: var(--ink); background: var(--paper); color: var(--ink); }
+    /* The levels as stage tiles (6 levels + Your maze): the current one yellow, beaten ones green with a star. */
+    .lab-levels-label { margin: 0 0 6px; color: var(--chalk-dim); font: 800 0.72rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+    .lab-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lab-level { position: relative; display: grid; place-items: center; width: 35px; height: 36px; padding: 0; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 var(--ink); font: 900 1.05rem var(--font-display); cursor: pointer; }
+    .lab-level:hover { transform: translateY(-2px); }
+    .lab-level.is-beaten { background: var(--go); }
+    .lab-level[aria-current="true"] { background: var(--sun); transform: scale(1.12); }
+    .lab-level.is-yours { width: auto; padding: 0 8px; gap: 4px; grid-auto-flow: column; font-size: 0.78rem; }
+    .lab-level.is-yours svg { width: 16px; height: 16px; }
+    .lab-level .lab-stars { position: absolute; top: -9px; right: -7px; display: block; font-size: 0.85rem; letter-spacing: 0; text-shadow: 0 0 2px var(--ink), 0 0 2px var(--ink); }
     .lab-level:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     .lab-stars { color: var(--harty); letter-spacing: 1px; }
     .lab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -277,7 +282,6 @@
     .lab-goal.is-got { opacity: 1; }
     .lab-goal.is-got b { color: #fff6c9; text-shadow: 0 0 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); animation: star-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(500ms + var(--i) * 250ms) backwards; }
     @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } }
-    .lab-level .lab-stars { display: block; font-size: 0.78rem; letter-spacing: 1px; }
     .lab-ghost, .lab-float { position: absolute; z-index: 5; display: grid; justify-items: center; align-content: center; pointer-events: none; }
     .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out 1000ms forwards; }
     .lab-ghost svg { width: 62%; height: 62%; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) grayscale(0.3); opacity: 0.85; }
@@ -2396,7 +2400,7 @@
         <button id="booth-play" class="booth-choice is-play" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>
           <strong>Play</strong>
-          <span>Can you beat Harty's score? 3 mazes.</span>
+          <span>Can you beat Harty's score? 6 mazes.</span>
           <em class="booth-time">About 2 minutes</em>
         </button>
         <button id="booth-learn" class="booth-choice" type="button">
@@ -2430,7 +2434,7 @@
         </button>
         <button id="home-lab" class="home-card" type="button">
           <span class="home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flag"></use></svg></span>
-          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>3 mazes with hidden thorns and slippery ice. Beat Harty's score to beat each one.</small></span>
+          <span class="home-card-text"><strong>Lab: play yourself <span id="home-lab-stars" class="lab-stars"></span></strong><small>6 mazes with hidden thorns, ice, arrow floors, portals and fake chests. Beat Harty's score to beat each one.</small></span>
           <svg class="home-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
@@ -9524,7 +9528,8 @@
       moveLimit: 60
     };
     // Each map: . floor  S Harty  T treasure  O hole  I ice  X thorns (hidden until Harty steps on
-    // them). Walls are pairs of squares ("row,column"). 3 levels, one idea each (2026-12-10 evening: the
+    // them), > < ^ v arrow floors, M a mimic; portals in pairs. Walls are pairs of squares ("row,column").
+    // 6 levels, one idea each, harder as they go (levels 3-5 added 2026-12-11; 1, 2, 6 from 2026-12-10 evening: the
     // other session's structure and names, with real-maze layouts from scratchpad mazegen.mjs, because
     // they look like mazes, their traps catch the obvious way, and Harty learns them in the dark fast).
     // Each was checked with value iteration (Harty's best way is never the obvious one) and with
@@ -9547,7 +9552,28 @@
                 ["1,3", "2,3"], ["1,4", "1,5"], ["2,0", "2,1"], ["2,1", "2,2"], ["2,3", "2,4"], ["2,3", "3,3"],
                 ["2,4", "3,4"], ["3,1", "3,2"], ["3,1", "4,1"], ["3,3", "4,3"], ["3,4", "4,4"], ["3,5", "4,5"],
                 ["4,0", "5,0"], ["4,4", "5,4"], ["5,3", "5,4"]] },
-      // 3. Both, in a real maze (the booth level). 8 × 8 with dead ends; 2 hidden thorns on the obvious way;
+      // 3. One idea: moves can carry you far. A 7 × 7 maze with arrow floors: the belt next to the start rides
+      // round to the treasure in 3 moves, but drops you on hidden thorns (about 0.36). Harty walks down and takes
+      // the bottom belt instead: 7 moves, 0.53. Harty needs about 2,000 tries in the dark (checked 2026-12-11).
+      { name: "Arrow floors", about: "Arrow floors carry you far in one move. But where do they drop you?",
+        map: ["S......", ".>>>>>v", ".....Ov", "......v", "......v", "......X", ">>>>>>T"],
+        walls: [["2,1", "3,1"], ["2,3", "2,4"], ["3,0", "4,0"], ["3,3", "4,3"], ["4,2", "4,3"], ["4,5", "5,5"]] },
+      // 4. One idea: Harty weighs the chances. Two portals: blue (next to the start) lands in ice beside holes,
+      // 4 moves but risky (about 0.43); pink is one move longer and safe (0.66): Harty takes pink.
+      { name: "Two portals", about: "Two portals. The near one, or the safe one?",
+        map: ["S......", ".......", ".......", ".......", ".......", "OII..I.", "OIOIOOT"],
+        walls: [["1,1", "2,1"], ["1,2", "2,2"], ["1,3", "2,3"], ["1,4", "2,4"], ["1,5", "2,5"], ["3,0", "4,0"],
+                ["3,1", "4,1"], ["3,2", "4,2"], ["3,3", "4,3"], ["3,5", "4,5"], ["3,6", "4,6"]],
+        portals: [["0,1", "5,4"], ["3,0", "4,6"]] },
+      // 5. One idea: you learn by trying, like Harty. Three chests, two are mimics (-1, game over). The nearest
+      // one bites (about -0.66 on the obvious way); the real one is in the middle: 12 moves, 0.31.
+      { name: "Three chests", about: "Three chests. Only one is real: the others bite!",
+        map: ["S......", "....M..", ".......", ".......", "..T....", ".......", "......M"],
+        walls: [["0,1", "1,1"], ["0,2", "1,2"], ["0,3", "0,4"], ["1,0", "2,0"], ["1,1", "2,1"], ["1,2", "1,3"],
+                ["1,4", "1,5"], ["1,4", "2,4"], ["2,2", "3,2"], ["2,3", "3,3"], ["2,4", "3,4"], ["2,6", "3,6"],
+                ["3,1", "3,2"], ["3,3", "4,3"], ["3,4", "3,5"], ["4,1", "4,2"], ["4,1", "5,1"], ["4,2", "4,3"],
+                ["4,5", "4,6"], ["4,5", "5,5"], ["5,3", "5,4"]] },
+      // 6. Thorns, ice and holes in a real maze (the booth level). 8 × 8 with dead ends; 2 hidden thorns on the obvious way;
       // Harty walks round them and over the ice: 16 moves, not 14 (average 0.17; a visitor on the obvious
       // way scores about −0.29). Learned in 9-31 presses.
       { name: "The big maze", about: "Dead ends, hidden thorns, ice and holes. The hardest one!",
@@ -9561,11 +9587,19 @@
                 ["6,0", "6,1"], ["6,2", "6,3"], ["6,4", "6,5"], ["6,5", "6,6"], ["7,1", "7,2"]] }
     ];
 
-    const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes" };
-    const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes" };
-    // A thing on a square; a portal in its pair's color, with its swirl.
+    // New tricks (KP 2026-12-11: "add some more ... features and obstacles, and even some tricks along the way to let
+    // them get more sweaty as the levels progress"): > < ^ v arrow floors push Harty on that way until he leaves
+    // them (a shortcut, or a trap); M a mimic: it looks like the treasure, but it is a hole (-1, game over) until
+    // someone steps on it. Like Harty, you only learn which chest is real by trying. Portals come in pairs (portals).
+    const LAB_KIND = { T: "treasure", O: "hole", I: "ice", X: "spikes", M: "hole", ">": "push", "<": "push", "^": "push", v: "push" };
+    const LAB_PUSH = { ">": "right", "<": "left", "^": "up", v: "down" };
+    const PUSH_ANGLE = { right: 0, down: 90, left: 180, up: 270 };
+    const LAB_ART = { treasure: "piece-treasure", hole: "piece-hole", ice: "lab-ice", spikes: "lab-spikes", push: "lab-push", mimic: "lab-mimic" };
+    // A thing on a square; a portal in its pair's color, with its swirl; an arrow floor turned its way.
     function labArt(world, cell, kind, className = "") {
       if (kind === "portal") return `<svg viewBox="0 0 100 100" aria-hidden="true" style="color: ${world.portalColors.get(cell)}"><use href="#piece-portal"></use><use href="#portal-swirl"></use></svg>`;
+      if (kind === "push") return `<svg viewBox="0 0 100 100" class="lab-push-art" aria-hidden="true" style="rotate: ${PUSH_ANGLE[world.pushes.get(cell)]}deg"><use href="#lab-push"></use></svg>`;
+      if (kind === "hole" && world.mimics.has(cell)) kind = "mimic";
       return `<svg viewBox="0 0 100 100" class="${className}" aria-hidden="true"><use href="#${LAB_ART[kind]}"></use></svg>`;
     }
 
@@ -9610,6 +9644,8 @@
       const k = (r, c) => `${r},${c}`;
       const kinds = {};
       let start = null, n, walls, portals = new Map(), portalColors = new Map();
+      const pushes = new Map();
+      const mimics = new Set();
       if (level === LAB_YOURS) {
         // The builder's maze: its pieces, walls and portals (the builder names walls by row then column).
         const maze = snapshotMaze();
@@ -9628,10 +9664,19 @@
         def.map.forEach((row, r) => [...row].forEach((ch, c) => {
           if (ch === "S") start = k(r, c);
           else if (LAB_KIND[ch]) kinds[k(r, c)] = LAB_KIND[ch];
+          if (LAB_PUSH[ch]) pushes.set(k(r, c), LAB_PUSH[ch]);
+          if (ch === "M") mimics.add(k(r, c));
         }));
+        (def.portals ?? []).forEach(([a, b], pair) => {
+          portals.set(a, b);
+          portals.set(b, a);
+          kinds[a] = kinds[b] = "portal";
+          portalColors.set(a, portalColor(pair));
+          portalColors.set(b, portalColor(pair));
+        });
         walls = new Set(def.walls.map(([a, b]) => [a, b].sort().join("|")));
       }
-      const world = { n, start, kinds, walls, portalColors, signature };
+      const world = { n, start, kinds, walls, portalColors, pushes, mimics, signature };
       world.at = (cell) => kinds[cell] ?? "floor";
       world.terminal = (cell) => ["treasure", "hole"].includes(world.at(cell));
       world.blocked = (cell, action) => {
@@ -9641,10 +9686,21 @@
         return nr < 0 || nc < 0 || nr >= n || nc >= n || walls.has([cell, k(nr, nc)].sort().join("|"));
       };
       // A portal sends Harty to its partner, as in the course (a bump while standing on one sends him back).
-      world.next = (cell, action) => {
+      world.first = (cell, action) => {
         const [r, c] = cell.split(",").map(Number);
-        const target = world.blocked(cell, action) ? cell : k(r + STEPS[action][0], c + STEPS[action][1]);
-        return portals.get(target) ?? target;
+        return world.blocked(cell, action) ? cell : k(r + STEPS[action][0], c + STEPS[action][1]);
+      };
+      // An arrow floor pushes him on, a square at a time, until he is off the arrows (or a wall stops him).
+      world.next = (cell, action) => {
+        const firstStep = world.first(cell, action);
+        let target = portals.get(firstStep) ?? firstStep;
+        for (let i = 0; i < n * n && world.at(target) === "push" && target !== cell; i += 1) {
+          const way = pushes.get(target);
+          if (world.blocked(target, way)) break;
+          const pushed = world.first(target, way);
+          target = portals.get(pushed) ?? pushed;
+        }
+        return target;
       };
       world.reward = (cell) => ({ treasure: REWARD_TREASURE, hole: REWARD_HOLE, spikes: LAB_RULES.spikesReward })[world.at(cell)] ?? REWARD_STEP;
       // Every outcome of a move with its chance: the environment's own randomness.
@@ -9768,7 +9824,7 @@
       const world = labWorld(level);
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: new Set(), picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, offPlan: 0, fromLearn: false, beaten: false,
-        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null,
+        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, mimic: false,
         events: [{ text: `Harty is on ${labName(world.start)}. Find the treasure.`, tone: "info" }] });
       renderLab();
     }
@@ -9816,7 +9872,14 @@
       if (out.next === here) events.push({ text: "Bump! A wall blocks the way.", tone: "info" });
       if (kind === "spikes") { events.push({ text: `Ouch, hidden thorns on ${labName(out.next)}! ${formatReward(LAB_RULES.spikesReward)}`, tone: "bad" }); lab.revealed.add(out.next); }
       if (kind === "ice" && world.at(here) !== "ice") events.push({ text: "Ice! Moves from here can slip.", tone: "info" });
-      if (kind === "hole") events.push({ text: `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
+      const mimic = world.mimics.has(out.next);
+      if (mimic) lab.revealed.add(out.next);
+      lab.mimic = mimic;
+      const firstStep = world.first(here, out.way);
+      lab.via = firstStep !== out.next && firstStep !== here ? firstStep : null;
+      if (lab.via && world.at(lab.via) === "push") events.push({ text: `An arrow floor pushed you to ${labName(out.next)}!`, tone: "warn" });
+      else if (lab.via && world.at(lab.via) === "portal") events.push({ text: `A portal sent you to ${labName(out.next)}!`, tone: "info" });
+      if (kind === "hole") events.push({ text: mimic ? `A mimic! That chest was a fake: ${formatReward(REWARD_HOLE)}, game over.` : `A hole: ${formatReward(REWARD_HOLE)}, game over.`, tone: "bad" });
       if (kind === "treasure") events.push({ text: `The treasure: ${formatReward(REWARD_TREASURE)}!`, tone: "good" });
       // The live score (KP: "showing the player the live scoring of every move ... will help them understand
       // how the ai does it"): what the move just made is worth to Harty (the return he expects after it), and
@@ -9865,6 +9928,8 @@
         ...(kindsHere.has("spikes") ? [[art("lab-spikes"), "Thorns", `${formatReward(LAB_RULES.spikesReward)}, and you keep going. Hidden!`]] : []),
         ...(kindsHere.has("ice") ? [[art("lab-ice"), "Ice", "Slippery: 3 moves in 10 slide another way."]] : []),
         ...(kindsHere.has("portal") ? [['<span class="lab-key-art"><svg viewBox="0 0 100 100" aria-hidden="true" style="color: #2f7cf6"><use href="#piece-portal"></use><use href="#portal-swirl"></use></svg></span>', "Portal", "Step in, come out at its partner."]] : []),
+        ...(kindsHere.has("push") ? [[art("lab-push"), "Arrow floor", "Pushes you on that way, off the arrows."]] : []),
+        ...(kindsHere.has("mimic") ? [[art("lab-mimic"), "Mimic", `A fake chest: ${formatReward(REWARD_HOLE)}, game over. Which one is real?`]] : []),
         ['<span class="lab-key-art"><i class="lab-key-wall"></i></span>', "Wall", "You can't walk through. A bump costs a move."]
       ];
       return `<section class="lab-key" aria-label="What's in the maze"><h3>What's in the maze</h3>` +
@@ -10279,15 +10344,18 @@
           : lab.beaten
             ? `★ Level beaten! You took Harty's route exactly. The ice slipped you, so you scored ${formatValue(lab.total)} (he averages ${formatValue(average)}): that's luck, not you.`
           : `The treasure, but not Harty's score: you ${formatValue(lab.total)}, Harty ${formatValue(average)}. There is a better route. Try again!`,
-        hole: `A hole: ${formatValue(lab.total)}. Harty scores ${formatValue(average)}, and his route stays away from it. Try again!`,
+        hole: lab.mimic ? `A mimic: ${formatValue(lab.total)}. Harty knows which chest is real: he learned it by trying. Now you know too. Try again!`
+          : `A hole: ${formatValue(lab.total)}. Harty scores ${formatValue(average)}, and his route stays away from it. Try again!`,
         time: `${LAB_RULES.moveLimit} moves and no ending. Try again?`
       }[lab.over];
       const kindsHere = new Set(Object.values(world.kinds));
+      if (world.mimics.size) kindsHere.add("mimic");
       const icon = (href) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="${href}"></use></svg>`;
       const step = LAB_TOUR[lab.tour];
       const label = (text) => `<span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${text}</span>`;
-      const levels = `<div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level" data-level="${i}" aria-current="${i === lab.level}"><b>${i + 1}</b>${level.name}${lab.stars[i] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button>`).join("")}` +
-        `<button type="button" class="lab-level is-yours" data-level="${LAB_YOURS}" aria-current="${lab.level === LAB_YOURS}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Your maze${lab.stars[LAB_YOURS] ? ` <span class="lab-stars" aria-label="beaten">★</span>` : ""}</button></div>`;
+      const star = (level) => lab.stars[level] ? `<span class="lab-stars" aria-label="beaten">★</span>` : "";
+      const levels = `<p class="lab-levels-label">Levels · tap one to switch</p><div class="lab-levels" role="group" aria-label="Levels">${LAB_LEVELS.map((level, i) => `<button type="button" class="lab-level${lab.stars[i] ? " is-beaten" : ""}" data-level="${i}" aria-current="${i === lab.level}" title="Level ${i + 1}: ${level.name}" aria-label="Level ${i + 1}: ${level.name}">${i + 1}${star(i)}</button>`).join("")}` +
+        `<button type="button" class="lab-level is-yours${lab.stars[LAB_YOURS] ? " is-beaten" : ""}" data-level="${LAB_YOURS}" aria-current="${lab.level === LAB_YOURS}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Yours${star(LAB_YOURS)}</button></div>`;
       if (harty) {
         // The tour: one step, one sentence, Back and Next. Nothing else competes with it.
         labPanel.innerHTML = levels +
@@ -10327,7 +10395,7 @@
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
-        (lab.over ? "" : `<p class="lab-explain">To beat the level, match Harty's average: what he scores with his best route (ice makes each game a bit different). Below, each move shows what it was worth to him.</p>`) +
+        (lab.over ? "" : `<p class="lab-explain">Harty's average: his score on his best route. Below: what each of your moves was worth to him.</p>`) +
         `<ol class="lab-events" aria-live="polite">${lab.events.slice(0, lab.over ? 0 : 3).map((event) => `<li style="--tone: var(--${{ good: "go", bad: "stop", warn: "wood", info: "chalk-dim", plain: "rule" }[event.tone]})">${event.text}</li>`).join("")}</ol>` +
         "";
       }
@@ -10341,7 +10409,8 @@
         const cell = `${r},${c}`;
         const kind = world.at(cell);
         const hidden = kind === "spikes" && !harty && !lab.revealed.has(cell);
-        const shown = kind === "floor" || hidden ? null : kind;
+        const disguised = world.mimics.has(cell) && !harty && !lab.revealed.has(cell);
+        const shown = kind === "floor" || hidden ? null : disguised ? "treasure" : kind;
         const value = world.values[cell];
         const floor = (r + c) % 2 ? "var(--floor-alt)" : "var(--floor)";
         const colored = harty && lab.tour >= 1 && value !== undefined;      // values from step 2 on
@@ -10358,7 +10427,7 @@
           (shown ? labArt(world, cell, shown, shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : "") : "") +
           (spread && (colored || danger !== undefined) ? `<span class="lab-fog" style="background: ${floor}; animation-delay: ${(spread[cell] ?? spreadMost) * 220 + 400}ms"></span>` : "") +
           (harty && lab.tour === 0 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}">${formatReward(reward)}</span>` : "") +
-          (harty && lab.tour >= 2 && value !== undefined ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
+          (harty && lab.tour >= 2 && value !== undefined && kind !== "push" ? `<span class="lab-arrow">${labArrow(world.best[cell])}</span>` : "") +
           `</${tag}>`;
       }
       cells += labFrameHtml(world);
@@ -10423,7 +10492,14 @@
       }
       // Harty walks to his new square (the move starts from where he was).
       const runner = labBoard.querySelector(".lab-harty");
-      if (!harty && lab.from !== null && lab.from !== lab.at) requestAnimationFrame(() => requestAnimationFrame(() => { runner.style.cssText = place(lab.at); }));
+      if (!harty && lab.from !== null && lab.from !== lab.at) {
+        // Through an arrow floor or a portal: to that square first, then on (a portal: a quick blink).
+        const via = lab.via;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          runner.style.cssText = place(via ?? lab.at);
+          if (via) setTimeout(() => { if (runner.isConnected) runner.style.cssText = place(lab.at) + (world.at(via) === "portal" ? "; transition: none" : ""); }, 270);
+        }));
+      }
       if (!harty) lab.from = lab.at;
       // The tour's last step: Harty walks his arrows from the start (each move as he means it).
       const walk = ++lab.walk;
@@ -10872,7 +10948,7 @@
         cells += `<div role="img" class="lab-cell${onWay ? " is-way" : ""}" aria-label="${labName(cell)}${known ? (shown ? `, ${shown}` : "") : ", not seen yet"}" style="background: ${background}; box-shadow: ${sides.join(", ") || "none"}">` +
           (shown ? labArt(world, cell, shown, shown === "ice" ? `is-fill${colored ? " is-faint" : ""}` : "") : "") +
           (known && learn.step === 3 && reward !== undefined ? `<span class="lab-reward ${reward > 0 ? "is-good" : "is-bad"}" style="animation: none">${formatReward(reward)}</span>` : "") +
-          (known && learn.step >= 2 && pick && !world.terminal(cell) ? `<span class="lab-arrow">${labArrow(pick)}</span>` : "") +
+          (known && learn.step >= 2 && pick && !world.terminal(cell) && kind !== "push" ? `<span class="lab-arrow">${labArrow(pick)}</span>` : "") +
           (known ? "" : `<span class="lab-dark">?</span>`) +
           `</div>`;
       }
@@ -11398,7 +11474,8 @@
       if (!progressLoaded || booth) return;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          done: [...chaptersDone], last: lastChapter, stars: lab.stars, palette,
+          done: [...chaptersDone], last: lastChapter, palette,
+          starNames: [...Array(LAB_YOURS + 1).keys()].filter((level) => lab.stars[level]).map((level) => labInfo(level).name),
           maze: { size: gridSize, walls: [...walls], pieces: [...pieces] }
         }));
       } catch {
@@ -11418,7 +11495,10 @@
       const chapters = LESSON_CHAPTERS.length;
       (saved.done ?? []).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= chapters).forEach((chapter) => chaptersDone.add(chapter));
       if (Number.isInteger(saved.last) && saved.last >= 0 && saved.last <= chapters) lastChapter = saved.last;
-      if (Array.isArray(saved.stars)) saved.stars.slice(0, LAB_LEVELS.length).forEach((star, level) => { lab.stars[level] = star === true; });
+      // Stars by level name; older saves kept them by position (3 levels, then Your maze).
+      const starNames = Array.isArray(saved.starNames) ? saved.starNames
+        : Array.isArray(saved.stars) ? ["The short road", "Thin ice", "The big maze", "Your maze"].filter((_, i) => saved.stars[i] === true) : [];
+      for (let level = 0; level <= LAB_YOURS; level += 1) if (starNames.includes(labInfo(level).name)) lab.stars[level] = true;
       if (typeof saved.palette === "string") setPalette(saved.palette);
       const maze = saved.maze;
       if (maze && Number.isInteger(maze.size) && maze.size >= SMALLEST_SIZE && maze.size <= BIGGEST_SIZE) {
@@ -11498,7 +11578,9 @@
         if (lab.slips > 0) return `The treasure! The ice slipped you ${slips}, and ${lab.offPlan} of your moves ${lab.offPlan === 1 ? "was" : "were"} off my plan. Peek at How Harty sees it.`;
         return `The treasure! Your way was longer or bumpier than mine. Peek at How Harty sees it: the arrows are my plan.`;
       }
+      if (kind === "hole" && world.mimics.has(out.next)) return `A mimic! I fell for it too, many times, until I learned which chest is real. That's how I learn: by trying. Now you know!`;
       if (kind === "hole") return `A hole: ${formatReward(REWARD_HOLE)}. Don't worry, I fell in holes thousands of times while I was learning!`;
+      if (lab.via && world.at(lab.via) === "push") return "Whoosh! Arrow floors push you on. A shortcut, or a trap? I learned which ones help.";
       if (kind === "spikes" && out.next !== here) return `Ouch! Thorns: ${formatReward(REWARD_SPIKES)}. I learned to walk round them. Now you know where they are too.`;
       if (world.at(here) === "ice" && out.way !== action) return "Whee, you slipped! On ice the maze is random 3 times in 10. That's why I cross in the middle.";
       if (kind === "ice" && world.at(here) !== "ice") return "Careful: moves from ice can slip, and nobody can control that. Not even me.";
@@ -11507,11 +11589,14 @@
       return null;
     }
     function labStartTalk(level) {
-      return [
-        "That road looks so easy. Too easy? I know something you don't!",
-        "An icy corridor with holes beside it, and ice slips 3 times in 10. Cross it, or go round?",
-        "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
-      ][level] ?? "Your turn! Get to the treasure. Can you match my score?";
+      return {
+        "The short road": "That road looks so easy. Too easy? I know something you don't!",
+        "Thin ice": "An icy corridor with holes beside it, and ice slips 3 times in 10. Cross it, or go round?",
+        "Arrow floors": "Arrow floors! One move can carry you across the maze. Follow the arrows before you jump on.",
+        "Two portals": "Two portals. Where does each one drop you? I tried both, many times.",
+        "Three chests": "Three chests, and two of them bite. I know which one is real. Do you?",
+        "The big maze": "My biggest maze: dead ends, hidden thorns, ice and holes. I bet you can't match me..."
+      }[labInfo(level).name] ?? "Your turn! Get to the treasure. Can you match my score?";
     }
 
     // =====================================================================
@@ -11721,6 +11806,27 @@
 
       <symbol id="treasure-sparkle" viewBox="0 0 100 100" overflow="visible">
         <path d="M79 10 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 z" fill="#fff3bf" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- A mimic: the treasure chest, opened, with teeth and eyes (Lab trick). -->
+      <symbol id="lab-mimic" viewBox="0 0 100 100" overflow="visible">
+        <path d="M17 40 L21 24 C25 13 38 8 52 9 C68 10 80 16 83 28 L83 40 Z" fill="#dd8b3c" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="15" y="36" width="70" height="9" rx="3" fill="#ffc93c" stroke="#1d1a3b" stroke-width="3.5"/>
+        <rect x="19" y="45" width="62" height="13" fill="#1d1a3b"/>
+        <path d="M21 45 L25 52 L29 45 L33 52 L37 45 L41 52 L45 45 L49 52 L53 45 L57 52 L61 45 L65 52 L69 45 L73 52 L77 45 Z" fill="#fff" stroke="#1d1a3b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M43 57 C42 69 58 69 57 57 Z" fill="#e85d75" stroke="#1d1a3b" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="19" y="57" width="62" height="25" rx="4" fill="#b0602a" stroke="#1d1a3b" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M23 59 L27 52 L31 59 L35 52 L39 59 M61 59 L65 52 L69 59 L73 52 L77 59" fill="#fff" stroke="#1d1a3b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M43 58 C43 66 57 66 57 58" fill="#e85d75" stroke="#1d1a3b" stroke-width="2.5"/>
+        <circle cx="37" cy="24" r="6" fill="#fff" stroke="#1d1a3b" stroke-width="2.5"/><circle cx="38.5" cy="25.5" r="2.6" fill="#e34948"/>
+        <circle cx="63" cy="24" r="6" fill="#fff" stroke="#1d1a3b" stroke-width="2.5"/><circle cx="61.5" cy="25.5" r="2.6" fill="#e34948"/>
+        <path d="M29 15 L43 20 M71 15 L57 20" stroke="#1d1a3b" stroke-width="3.5" stroke-linecap="round"/>
+      </symbol>
+      <!-- An arrow floor (pointing right; turned for the other ways). -->
+      <symbol id="lab-push" viewBox="0 0 100 100" overflow="visible">
+        <rect x="8" y="8" width="84" height="84" rx="14" fill="#ffd66b" stroke="#1d1a3b" stroke-width="4"/>
+        <path d="M22 30 L40 50 L22 70 M48 30 L66 50 L48 70" fill="none" stroke="#1d1a3b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M72 38 L80 50 L72 62" fill="none" stroke="#1d1a3b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
       </symbol>
 
       <symbol id="piece-hole" viewBox="0 0 100 100" overflow="visible">
