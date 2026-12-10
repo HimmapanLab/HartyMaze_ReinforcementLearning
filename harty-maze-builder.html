@@ -1754,6 +1754,10 @@
     }
     .lesson-idea[hidden] { display: none; }
     .idea-pic { display: grid; justify-items: center; gap: 8px; }
+    /* While Harty walks, the walking panel joins the column: the picture shrinks to make room, so the
+       column stays on the screen (night review 2026-12-11: Policy 1, Optimal! and the chapter 5 and 8
+       walks pushed Next 11-36px below the screen at 1536x864 and 1920x1080). */
+    .run-panel:has(> #walk-panel:not([hidden])) .idea-pic { zoom: 0.62; }
     .idea-explain { justify-self: stretch; margin: 0; padding-top: 6px; border-top: 2px dashed rgba(29, 26, 59, 0.16); color: var(--ink); font-size: 0.84rem; font-weight: 600; line-height: 1.32; }
     /* The sentence says it better than the small caption inside the picture, so the caption goes. */
     .lesson-idea:has(.idea-explain) .idea-note { display: none; }
@@ -6394,24 +6398,16 @@
 
       // 4. Policy iteration: evaluate, improve, evaluate, improve... until improving changes nothing
       const tally = (count) => `Sweeps so far: ${traces.slice(0, count).map(sweepCount).join(" + ")} = ${traces.slice(0, count).reduce((sum, trace) => sum + sweepCount(trace), 0)}.`;
-      add(4, {
-        title: "Evaluate, improve, repeat",
-        loop: "",
-        say: "Evaluate, improve, and again, until nothing changes.",
-        todo: "Press <b>Next</b> to evaluate policy 1.",
-        text: `<b>Policy iteration</b> repeats two steps: <b>evaluate</b> the policy (chapter 2), then <b>improve</b> it (chapter 3), until improving changes no arrow. Harty has done it once: he evaluated moving at random (${walkerSweeps} sweeps) and improved it into policy 1. Next: evaluate policy 1.`,
-        show: () => {
-          showWalker();
-          run.view.arrows = policy1;
-        }
-      });
+      // Chapter 4 opens on the first evaluation: its intro slide (only "Press Next") is folded in here,
+      // and a spotlight on the Evaluate → Improve loop says what repeats (night review 2026-12-11).
       const policy1Sweeps = sweepCount(traces[1]);
       add(4, {
         title: "Evaluate policy 1",
         loop: "evaluate",
-        say: "Every value starts at 0 again. Sweep!",
+        say: "Evaluate, improve, repeat! First: how good is policy 1? Every value starts at 0 again.",
         todo: "Watch the sweeps, then tap a square.",
-        text: `The same sweeps as in chapter 2, but with arrows there is no average: a square's value = reward + ${DISCOUNT} × the value of the square its arrow leads to. Each sweep reaches one move further back along the arrows.`,
+        look: [["#loop-panel", "Evaluate, then improve, until no arrow changes."]],
+        text: `<b>Policy iteration</b> repeats two steps: <b>evaluate</b> the policy (chapter 2), then <b>improve</b> it (chapter 3), until improving changes no arrow. Harty has done it once: moving at random (${walkerSweeps} sweeps) became policy 1. Now he evaluates policy 1 with the same sweeps as in chapter 2, but with arrows there is no average: a square's value = reward + ${DISCOUNT} × the value of the square its arrow leads to. Each sweep reaches one move further back along the arrows.`,
         show: () => { run.view.arrows = policy1; },
         sweeps: { trace: traces[1], legend: "Value with policy 1", from: 0 },
         play: async (play) => {
@@ -6550,28 +6546,24 @@
           }
         });
       }
+      const walkBest = (play) => walkPolicy(play, bestPlan, "Best policy");
+      // "Optimal!" and "Follow the best policy" were two slides, the first one only "Press Next".
       add(4, {
         isOptimal: true,
         title: "Optimal!",
-        loop: "",
-        say: "Nothing changed this time. My policy is optimal!",
-        todo: "No arrow changes any more. Press <b>Next</b>.",
-        text: `When improving changes no arrow, every arrow is already the best move for its values, and no policy scores higher on any square: the policy is <b>optimal</b>. Evaluate, improve, repeat until nothing changes: that's <b>policy iteration</b>. Harty evaluated ${rounds.length} policies, with ${totalSweeps} sweeps in all.`,
+        say: "Nothing changed this time. My policy is optimal! Now I just follow my arrows.",
+        todo: "Watch him follow his arrows, or tap a square.",
+        // Kept as short as the old "Optimal!" words: the folded text still takes room in the column.
+        text: `No arrow changes any more, so every arrow is already the best move: the policy is <b>optimal</b>. That is <b>policy iteration</b>: evaluate, improve, repeat until nothing changes (${rounds.length} policies, ${totalSweeps} sweeps). From every square the arrows take the quickest safe way, so his start is worth ${formatValue(bestValues[maze.start])}: ${maze.ice.size > 0 ? "the return he can expect, slips and all" : "exactly the return of this walk"}.`,
         show: () => {
           showBest();
           showExample(sweepsPerPolicyText(traces));
         },
-        play: async () => sparkles(cellCenter(maze.treasure))
-      });
-      const walkBest = (play) => walkPolicy(play, bestPlan, "Best policy");
-      const bestWalk = simulateAttempt(maze, (cell) => bestPlan[cell]);
-      add(4, {
-        title: "Follow the best policy",
-        say: "Now I just follow my arrows. No more guessing!",
-        todo: "Watch Harty follow his arrows, or tap a square to start there.",
-        text: `${bestPolicyText(maze, bestValues, bestWalk)} A policy has an action for every state, so Harty knows the way from anywhere.`,
-        show: showBest,
-        play: walkBest,
+        play: async (play) => {
+          sparkles(cellCenter(maze.treasure));
+          await wait(play, 900);
+          await walkBest(play);
+        },
         tools: [{ label: "Watch again", action: () => replay(walkBest) }],
         onSquare: (cell) => {
           if (!states.includes(cell)) {
@@ -6615,20 +6607,10 @@
       const walkShortcut = (play, from) => walkPolicy(play, shortcut.plan, from === undefined ? "Value iteration" : `From ${squareName(from)}`, from);
       const different = states.filter((cell) => shortcut.plan[cell] !== bestPlan[cell]).length;
       add(5, {
-        title: "So many sweeps",
-        say: `${totalSweeps} sweeps! Most of them just to evaluate policies.`,
-        todo: "Press <b>Next</b> for a faster way.",
-        text: "Before policy iteration can change a single arrow, it evaluates the whole policy: every value from 0, sweep after sweep, until they settle. Then the next policy starts from 0 again. Evaluating takes many sweeps, and that is why policy iteration is not the best algorithm.",
-        show: () => {
-          showBest();
-          showExample(sweepsPerPolicyText(traces));
-        }
-      });
-      add(5, {
         title: "Take the best right away",
-        say: "What if every sweep takes the best move straight away?",
+        say: `Policy iteration took ${totalSweeps} sweeps. What if every sweep takes the best move right away?`,
         todo: "Sweep and watch. Tap a square to see which score it took.",
-        text: "Remember chapter 3: random moves take the average of the 4 scores, but a smart Harty takes the best. <b>Value iteration</b> does that in every sweep: a square's new value = the best of its 4 scores. There is no policy to evaluate first. This rule is the <b>Bellman optimality equation</b>.",
+        text: `Before policy iteration can change a single arrow, it evaluates the whole policy, every value from 0, sweep after sweep: ${totalSweeps} sweeps in all. Remember chapter 3: random moves take the average of the 4 scores, but a smart Harty takes the best. <b>Value iteration</b> does that in every sweep: a square's new value = the best of its 4 scores. There is no policy to evaluate first. This rule is the <b>Bellman optimality equation</b>.`,
         sweeps: { ...shortcutShown, from: 0 },
         onSweep: (at) => {
           if (at === shortcutCount) hartySays(`Done after ${plural(shortcutCount, "sweep")}! Policy iteration needed ${totalSweeps}.`);
@@ -6865,8 +6847,7 @@
         "Chapter 3 done": () => IDEAS.recap(c, [["chapter-3", "scores"], ["icon-done", "best move"], ["chapter-3", "policy 1"]]),
         "Better than policy 0?": () => IDEAS.compare(c),
         "Optimal!": () => IDEAS.policy(c, bestPlan, bestValues, "the best policy"),
-        "Chapter 4 done": () => IDEAS.recap(c, [["chapter-4", "evaluate ⇄ improve"], ["icon-done", "the best policy"]]),
-        "So many sweeps": () => IDEAS.manySweeps(c),
+        "Chapter 4 done": () => IDEAS.manySweeps(c),
         "Take the best right away": () => IDEAS.bestRightAway(c),
         "Same answer, fewer sweeps": () => IDEAS.fewerSweeps(c),
         "Chapter 5 done": () => IDEAS.recap(c, [["chapter-5", "value iteration"], ["icon-done", "fewer sweeps"]]),
@@ -6897,8 +6878,7 @@
         "Chapter 3 done": "Scores say how good each move is. The best score in every square gives a better policy: policy 1.",
         "Better than policy 0?": () => `Left: values with random moves. Right: values with policy 1. More ${goodColorWord()} squares: policy 1 does better.`,
         "Optimal!": "When improving changes no arrow, this policy is the best: no other policy does better from any square.",
-        "Chapter 4 done": "Policy iteration: evaluate the policy, improve its arrows, and repeat until no arrow changes.",
-        "So many sweeps": `Each dot is one sweep. Each new policy is evaluated from 0 again: ${totalSweeps} sweeps in all.`,
+        "Chapter 4 done": `Each dot is one sweep. Every new policy was evaluated from 0 again: ${totalSweeps} sweeps in all. Chapter 5 finds a faster way.`,
         "Take the best right away": `Value iteration takes the best neighbor&nbsp;×&nbsp;${DISCOUNT}, not the average. It improves while it evaluates.`,
         "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
         "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
@@ -7146,12 +7126,6 @@
     }
 
     // The best policy: the quickest safe way to the treasure from every square.
-    function bestPolicyText(maze, values, walk) {
-      const noWay = lessonStates(maze).filter((cell) => values[cell] === 0).length;
-      return `From every square, the best policy takes the quickest safe way to the treasure, so the values go 1, ${formatValue(DISCOUNT)}, ${formatValue(DISCOUNT ** 2)} and so on as you step away from it. Harty's start is ${plural(walk.moves.length, "move")} away and worth ${formatValue(values[maze.start])}: exactly the return of this walk.` +
-        (noWay > 0 ? ` ${plural(noWay, "square")} with no way to the treasure ${noWay === 1 ? "stays" : "stay"} at 0.` : "");
-    }
-
     // Chapter 4: the class's own arrows, evaluated straight away and compared with the best policy.
     function showMyPlan(maze, plan, best, bestValues) {
       const values = valuesOf(scorePlan(maze, plan), plan);
