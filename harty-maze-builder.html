@@ -382,7 +382,9 @@
     .home-hello p { margin: 0; color: var(--chalk-dim); font-size: 1.1rem; }
     .home-hello .home-what { max-width: 640px; color: var(--chalk); font: 600 1.08rem/1.45 var(--font-body); }
     .home-what b { font-weight: 800; }
-    .home-next { flex: 1 1 340px; max-width: 470px; margin: 0; align-content: start; }
+    /* The orange card is only as tall as what it says (it used to stretch to the hero: a big empty orange block). */
+    .home-next { flex: 1 1 340px; max-width: 470px; margin: 0; align-content: start; align-self: center; }
+    .home-next-goal { display: block; margin-top: 4px; font: 600 1rem/1.4 var(--font-body); }
     .home-area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
     .home-area-head h2 { margin: 0; font: 800 1.6rem var(--font-display); }
     .home-area-head p { margin: 0; color: var(--chalk-dim); }
@@ -1394,8 +1396,11 @@
     @media (min-width: 901px) {
       .home-parts { align-items: stretch; }
       .home-part { align-content: start; }
-      .home-doodle { display: block; position: absolute; left: 14px; right: 14px; bottom: 10px; pointer-events: none; opacity: 0.95; }
-      .home-doodle .doodle { max-height: 140px; width: auto; max-width: 100%; margin: 0 auto; }
+      /* The doodle fills the space left under a part's chapters and shrinks to fit it ("contain: size": it never
+         makes the part taller). It used to sit on top of chapter 8 once Part 2 got shorter. */
+      .home-part:has(> .home-doodle) { display: flex; flex-direction: column; }
+      .home-doodle { display: flex; flex: 1 1 0; min-height: 0; contain: size; align-items: flex-end; justify-content: center; pointer-events: none; opacity: 0.95; }
+      .home-doodle .doodle { height: 100%; max-height: 140px; width: auto; max-width: 100%; }
     }
     /* Booth mode's start screen: only the two big choices, until "All chapters". */
     .booth-start, .booth-back { display: none; }
@@ -5575,15 +5580,17 @@
     // Chapter names in plain words, so a beginner knows what each one is about (night review 2026-12-11:
     // "Policy evaluation" means nothing yet on Home or in the top bar). The RL term is the "about" line under it
     // on Home (kept short: a longer line makes the chapter tiles taller than Home's screen).
+    // name: plain words. about: the RL name, under it on Home (chapter 1 has no single one).
+    // goal: what the class does in it, in the orange "Your next step" card on Home.
     const LESSON_CHAPTERS = [
-      { name: "The game", about: "States, actions, rewards, returns." },
-      { name: "How good is a square?", about: "Policy evaluation" },
-      { name: "Better moves", about: "Policy improvement" },
-      { name: "Keep improving", about: "Policy iteration" },
-      { name: "A faster way", about: "Value iteration" },
-      { name: "Extra: the discount", about: "Now or later? Optional." },
-      { name: "Learn from tries", about: "Monte Carlo and TD" },
-      { name: "Score every move", about: "Q-learning" }
+      { name: "The game", about: "Moves and rewards", goal: "Move Harty yourself and see what each move pays." },
+      { name: "How good is a square?", about: "Policy evaluation", goal: "Give every square a score: what is standing here worth?" },
+      { name: "Better moves", about: "Policy improvement", goal: "Use the scores to pick a better move in every square." },
+      { name: "Keep improving", about: "Policy iteration", goal: "Score, improve, repeat, until no move changes." },
+      { name: "A faster way", about: "Value iteration", goal: "Reach the same best moves with far fewer sweeps." },
+      { name: "Extra: the discount", about: "Now or later? Optional.", goal: "Is a treasure now worth more than one later?" },
+      { name: "Learn from tries", about: "Monte Carlo and TD", goal: "No map this time: Harty learns from his own tries." },
+      { name: "Score every move", about: "Q-learning", goal: "Harty scores each move in each square and finds the way." }
     ];
     // "chapter 2: How good is a square?" ends with its own "?"; other names get a full stop.
     const chapterSentence = (chapter) => {
@@ -9595,6 +9602,7 @@
       } else {
         const started = next === lastChapter;        // the class left this chapter half-way
         homeNextText.innerHTML = `${started ? "Carry on with" : "Start"} chapter ${next}: ${chapterSentence(next)}` +
+          `<span class="home-next-goal">${LESSON_CHAPTERS[next - 1].goal}</span>` +
           (chaptersDone.size > 0 ? ` <span class="home-progress">${chaptersDone.size} of ${LESSON_CHAPTERS.length} chapters done.</span>` : "");
         homeNextLabel.textContent = started ? "Continue" : "Start";
       }
