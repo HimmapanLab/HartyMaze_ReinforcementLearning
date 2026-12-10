@@ -10550,6 +10550,8 @@
 
     function renderLab() {
       if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
+      // The landing effects wait for a belt ride (labMove), in your game only: the tour and the learn view never wait.
+      labBoard.style.setProperty("--ride", `${lab.view === "ours" ? lab.rideMs ?? 0 : 0}ms`);
       if (lab.view === "learn") { renderLabLearn(); return; }
       const world = labWorld(lab.level);
       const average = world.values[world.start];
@@ -10704,7 +10706,6 @@
           `<span class="row sum"><span>worth on average</span><span>${formatValue(world.score(world.values, lab.picked, action))}</span></span></div>`;
       }
       labBoard.innerHTML = cells;
-      labBoard.style.setProperty("--ride", `${harty ? 0 : lab.rideMs ?? 0}ms`);
       labEndRender(harty);
       // A fall or spikes shake the maze a little.
       labBoard.classList.remove("is-shake");
