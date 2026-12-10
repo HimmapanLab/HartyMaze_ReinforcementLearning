@@ -208,6 +208,33 @@ his own persnality".
   epsilon-greedy got 15.5-15.8 against Bold Harty's 16.5, and discounted UCB beat Bold by only 0.5 coins even when
   the best ground became the worst. Non-stationarity needs a longer game (60+ hunts) to show.
 
+## Third pass (night of 2026-12-11): four full trials
+
+KP asked to keep going through the night with the work split into parallel sessions, then merged carefully. Four
+sessions each owned one part of `harty-guild.html` (the file header lists which blocks belong to which trial). They
+were merged one at a time, with the whole test suite run after each merge.
+
+- **Deep Dive** now has four rivals, each a real stopping rule. Every run is a new mine with a hidden danger level.
+  Coins over 8 dives, from 8,000 simulated runs: Timid 16.9, Daredevil 22.3, Miner (Monte Carlo) 25.2, Professor
+  (estimates the danger) 26.0; the best plan gets 28.5. A player who learns like the Professor wins 73 / 66 / 52 /
+  46 % against the four. Harty dives after you, with the same luck, and says why at each floor.
+- **Dungeon in the Dark** now has four rivals, so the top of the ladder is a real contest. Loot in 10 runs:
+  Sneaky (Q-learning) 34, Old Hand (Q-learning after 30 practice runs) 62, Map-maker (model-based, plans from his
+  map) 80, Spymaster (also copies your rooms) 84 head to head. Random doors get 16, the best plan 99. A good
+  player wins about 95 / 62 / 44 / 29 %. This answers the earlier finding that a model-free Harty can't challenge
+  a person in 10 runs: the map-making Hartys can.
+- **Harty's Trainer** now has seven puzzles, each teaching one idea with a trap the simulations confirm (reward,
+  negative reward, reward hacking, penalties, discount and exploring, low discount, the cost of exploring). It adds
+  a trainee Harty with moods and "Watch him learn", a step-through of his values and arrows after 0 to 300 tries.
+- **Sound and hub:** each screen has its own music loop with a Music switch, the four Loot Hunt rivals have
+  voices, and the guild hall shows each trial's Hartys, trophies and a guild rank.
+
+Then KP said "Add how harty plays explanations to other games too". Each trial now explains how Harty plays in two
+ways: live, in his own words, as he plays (fairly, after your turn where his moves would reveal the luck), and on a
+How it works page that sets out his rule as steps with one worked example. Deep Dive had both already. The
+Dungeon got a "How <rival> decides" page for each rival. In the Trainer, Harty now says why he takes each step of
+his walk, from his own scores. Near-ties are called out ("a hair ahead") so the numbers never contradict him.
+
 ## References
 
 - Habgood, M. P. J., & Ainsworth, S. E. (2011). Motivating children to learn effectively: Exploring the value of
