@@ -731,6 +731,11 @@
     }
 
     .board { touch-action: none; outline: none; }   /* fingers drag pieces instead of scrolling the page */
+    /* Spotlights in the lessons (as in the Lab's Watch Harty learn): a ring, the rest of the screen dimmed, a note. */
+    .course-look { position: absolute; z-index: 7; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 5px var(--harty), 0 0 0 3000px rgba(13, 10, 30, 0.3); animation: lab-look ease both; }
+    .course-spot { position: relative; z-index: 7; border-radius: 14px; box-shadow: 0 0 0 5px var(--harty), 0 0 0 3000px rgba(13, 10, 30, 0.3) !important; }
+    .course-look-tag { z-index: 8; max-width: 280px; }
+    .course-spot > .course-look-tag { left: 50%; top: calc(100% + 12px); translate: -50% 0; }
     .effects { position: absolute; inset: 0; pointer-events: none; }
 
     .floor-shadow { fill: var(--slate-deep); }
@@ -5685,6 +5690,65 @@
       updateLessonNav();
       letClassTapMaze();
       if (slide.play) slide.play(play).catch(stopQuietly);
+      courseLookClear();
+      if (slide.look) courseLookSeries(typeof slide.look === "function" ? slide.look() : slide.look);
+    }
+
+    // Spotlights in the lessons (KP 2026-12-11: "There should be spotlighting feature in the learning area too"):
+    // a slide's look is a list of [target, note]: a square ("row,column"), "harty" (his square now) or a CSS
+    // selector for something on the screen; they show one after another. Tap a note to close it; a new slide,
+    // Home or another screen clears them.
+    let courseLookTimers = [];
+    let courseLookShown = 0;
+    // Hides the spotlight on screen (the next ones of the slide still come).
+    function courseLookHide() {
+      courseLookShown += 1;
+      document.querySelectorAll(".course-spot").forEach((element) => element.classList.remove("course-spot"));
+      document.querySelectorAll(".course-look, .course-look-tag").forEach((element) => element.remove());
+    }
+    // Hides it and cancels the rest (a new slide, Home).
+    function courseLookClear() {
+      courseLookTimers.forEach(clearTimeout);
+      courseLookTimers = [];
+      courseLookHide();
+    }
+    function courseLook(target, text, ms = 2800) {
+      courseLookHide();
+      if (run === null || view !== "lesson" || target === null || target === undefined) return;
+      const shown = courseLookShown;
+      const tag = document.createElement("button");
+      tag.type = "button";
+      tag.className = "lab-look-tag course-look-tag";
+      tag.style.cssText = `animation-duration: ${ms}ms`;
+      tag.setAttribute("aria-label", `${text} (tap to close)`);
+      tag.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg>${text}<span class="lab-look-x" aria-hidden="true">×</span>`;
+      tag.addEventListener("click", courseLookHide);
+      if (target === "harty" || /^\d+,\d+$/.test(target)) {
+        const cell = target === "harty" ? run.at ?? run.maze.start : target;
+        const [row, column] = cell.split(",").map(Number);
+        const size = board.viewBox.baseVal.width;
+        const left = (MARGIN + column * CELL) / size * 100;
+        const top = (MARGIN + row * CELL) / size * 100;
+        const width = CELL / size * 100;
+        const ring = document.createElement("span");
+        ring.className = "course-look";
+        ring.style.cssText = `left: ${left}%; top: ${top}%; width: ${width}%; height: ${width}%; animation-duration: ${ms}ms`;
+        tag.style.cssText += row >= gridSize / 2 ? `; bottom: ${100 - top + 1.5}%` : `; top: ${top + width + 1.5}%`;
+        tag.style.cssText += column >= gridSize / 2 ? `; right: ${100 - left - width}%` : `; left: ${left}%`;
+        boardWrap.append(ring, tag);
+      } else {
+        const element = document.querySelector(target);
+        if (!element || element.hidden || element.offsetParent === null || narrowScreen.matches) return;
+        element.classList.add("course-spot");
+        element.append(tag);
+      }
+      setTimeout(() => { if (courseLookShown === shown) courseLookHide(); }, ms + 60);
+    }
+    function courseLookSeries(list, wait = 700) {
+      const slide = run.slide;
+      list.filter(([target]) => target !== null && target !== undefined).forEach(([target, text], i) => {
+        courseLookTimers.push(setTimeout(() => { if (run !== null && run.slide === slide) courseLook(target, text); }, wait + i * 3000));
+      });
     }
 
     function goToChapter(chapter) {
@@ -6006,6 +6070,7 @@
         say: "This maze is my world. Walk me around!",
         noReturn: true,
         todo: "Walk Harty around with the arrows, or tap a square next to him.",
+        look: [["harty", "This is Harty: the agent."], ["#pad-box", "Move him with these arrows, or W A S D."]],
         text: "In reinforcement learning, a learner called the <b>agent</b> acts in an <b>environment</b>. Here Harty is the agent, and the maze is his environment. Each square he can stand on is a <b>state</b>.",
         show: () => markStates(maze)
       });
@@ -6025,6 +6090,7 @@
         say: "Rewards tell me how well I'm doing.",
         noReturn: true,
         todo: `Find the ${[formatReward(REWARD_TREASURE), ...(holes ? [formatReward(REWARD_HOLE)] : []), ...(maze.spikes.size > 0 ? [formatReward(REWARD_SPIKES)] : [])].join(" and the ")} on the maze.`,
+        look: () => [[maze.treasure, `${formatReward(REWARD_TREASURE)}: the treasure. The try ends.`], [[...maze.holes][0], `${formatReward(REWARD_HOLE)}: a hole. The try ends too.`]],
         text: `Each move earns a <b>reward</b>: ${formatReward(REWARD_TREASURE)} for landing on the treasure, ${formatReward(REWARD_HOLE)} for falling in a hole,${maze.spikes.size > 0 ? ` ${formatReward(REWARD_SPIKES)} for thorns (the try goes on),` : ""} ${formatReward(REWARD_STEP)} for any other move. The treasure or a hole ends the try. One try is an <b>episode</b>. An episode also stops after ${MAX_MOVES_PER_ATTEMPT} moves.`,
         show: () => markRewards(maze)
       });
@@ -6044,6 +6110,7 @@
         title: "Your try",
         handName: "Your try",
         say: "Your turn! Get me to the treasure, fast.",
+        look: [["#pad-box", "Your turn: steer him with these."]],
         todo: "Steer Harty to the treasure. Then try again for a better return.",
         text: `${holes ? "Keep out of the holes. " : ""}Watch the panel: state, action, reward, next state. Your return shows how well you did: the fewer moves, the higher it is.`,
         show: () => markRewards(maze),
@@ -6138,6 +6205,7 @@
         dice: true,
         handName: "Your random try",
         say: "Your turn! You roll, the dice picks the move.",
+        look: [["#dice-tray", "Roll the dice: it picks his move, not you."]],
         todo: "Roll the dice for every move. Is your return near the average?",
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
@@ -6172,6 +6240,7 @@
         title: "Which way?",
         thought: "?",
         say: `I'm on ${squareName(quiz)}. Which way should I go? Use the colors!`,
+        look: [["harty", "He is here. Look at the colors around him."], ["#value-legend", "Blue is good, red is danger."]],
         todo: "Press the arrow you think scores best.",
         text: `Harty uses the values of moving at random from chapter 2. A move's <b>score</b> is its reward + ${DISCOUNT} × the value of the square it lands on (just the reward if the move ends the episode). Which move scores best here?`,
         show: () => {
@@ -6630,6 +6699,7 @@
       addDark({
         title: "A score for every move",
         say: "This table is my memory: a row for each square, a box for each move.",
+        look: [["#dark-table", "His Q-table: a score for every move, in every square."]],
         todo: "Press <b>One try</b>. Watch the boxes in Harty's table fill in.",
         text: `Remember chapter 3: every move in every square had a <b>score</b>. With no map Harty can't work them out, so he learns them. Each row is a square he has seen, each box one of its 4 moves. A box holds his guess of the return after that move: not just its reward, but everything that comes after. Every box starts at 0. This is a <b>Q-table</b>, and each box is a <b>Q-value</b>. In the dark, bumping into a wall costs ${formatReward(DARK_BUMP_REWARD)}, so he learns where the walls are. Tap a square or a row to find the other.`,
         show: () => darkShow(true),
@@ -9384,6 +9454,7 @@
     window.addEventListener("resize", fitToScreen);
 
     function goHome() {
+      courseLookClear();
       learnShort = false;
       if (run !== null) leaveRun();
       stopEverything();
