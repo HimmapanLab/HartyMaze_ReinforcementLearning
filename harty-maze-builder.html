@@ -227,14 +227,20 @@
     .lab-arrow svg { width: 16px; height: 16px; }
     .lab-harty { position: absolute; z-index: 4; pointer-events: none; transition: left 260ms ease, top 260ms ease; }
     .lab-harty svg { width: 100%; height: 100%; overflow: visible; }
-    .lab-harty.is-slip svg { animation: lab-slip 420ms ease; }
+    .lab-harty.is-slip svg { animation: lab-slip 420ms ease calc(0ms - var(--ago, 0ms)); }
     /* Falling into a hole: Harty spins down into it, then his ghost floats up. Spikes: a jump and a
        red flash. The treasure: a happy hop. Each starts once the move (260 ms) is done. */
-    .lab-harty.is-fall svg { animation: lab-fall 900ms cubic-bezier(0.5, 0, 0.9, 0.6) calc(260ms + var(--ride, 0ms)) forwards; }
+    /* --ago: how long ago the move was (renderLab). A redraw after it (the result card, Retry's neighbors, a quick
+       next key) carries each effect on from where it is, or shows its end, instead of playing it again. */
+    .lab-harty.is-fall svg { animation: lab-fall 900ms cubic-bezier(0.5, 0, 0.9, 0.6) calc(260ms + var(--ride, 0ms) - var(--ago, 0ms)) forwards; }
     @keyframes lab-fall { 20% { transform: translateY(-16%) rotate(-12deg); } 100% { transform: translateY(12%) scale(0) rotate(600deg); opacity: 0; } }
-    .lab-harty.is-hurt svg { animation: lab-hurt 700ms ease calc(260ms + var(--ride, 0ms)); }
-    @keyframes lab-hurt { 25% { transform: translateY(-28%) rotate(-8deg); filter: drop-shadow(0 0 6px #e34948) saturate(1.6); } 55% { transform: translateY(0) rotate(6deg); filter: drop-shadow(0 0 6px #e34948); } 75% { transform: translateX(-6%); } }
-    .lab-harty.is-win svg { animation: lab-win 800ms ease calc(260ms + var(--ride, 0ms)); }
+    /* Thorns: a jump and a red glow. No CSS filter (KP 2026-12-11: "laggy at times on the dmg from the spikes"):
+       a filter on Harty's picture is painted again every frame; the glow is its own layer, only its opacity moves. */
+    .lab-harty.is-hurt svg { animation: lab-hurt 700ms ease calc(260ms + var(--ride, 0ms) - var(--ago, 0ms)); }
+    .lab-harty.is-hurt::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(227, 73, 72, 0.6), rgba(227, 73, 72, 0) 70%); opacity: 0; pointer-events: none; animation: lab-hurt-glow 700ms ease calc(260ms + var(--ride, 0ms) - var(--ago, 0ms)); }
+    @keyframes lab-hurt-glow { 20%, 60% { opacity: 1; } }
+    @keyframes lab-hurt { 25% { transform: translateY(-28%) rotate(-8deg); } 55% { transform: translateY(0) rotate(6deg); } 75% { transform: translateX(-6%); } }
+    .lab-harty.is-win svg { animation: lab-win 800ms ease calc(260ms + var(--ride, 0ms) - var(--ago, 0ms)); }
     @keyframes lab-win { 25% { transform: translateY(-30%); } 50% { transform: none; } 70% { transform: translateY(-14%); } }
     /* "How to play": the basics, over the maze, before the first game. */
     .lab-intro { position: absolute; inset: 8% 10%; z-index: 7; display: grid; align-content: center; gap: 10px; padding: 18px 22px; border: 3px solid var(--ink); border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); overflow: auto; }
@@ -320,11 +326,11 @@
     .lab-goal.is-got b { color: #fff6c9; text-shadow: 0 0 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); animation: star-pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(500ms + var(--i) * 250ms) backwards; }
     @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } }
     .lab-ghost, .lab-float { position: absolute; z-index: 5; display: grid; justify-items: center; align-content: center; pointer-events: none; }
-    .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out calc(1000ms + var(--ride, 0ms)) forwards; }
+    .lab-ghost { opacity: 0; animation: lab-ghost 1800ms ease-out calc(1000ms + var(--ride, 0ms) - var(--ago, 0ms)) forwards; }
     .lab-ghost svg { width: 62%; height: 62%; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) grayscale(0.3); opacity: 0.85; }
     @keyframes lab-ghost { 0% { opacity: 0; transform: translateY(10%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%) rotate(-6deg); } }
     .lab-ghost b, .lab-float b { padding: 2px 10px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font: 900 0.95rem var(--font-display); white-space: nowrap; }
-    .lab-float { opacity: 0; animation: lab-float 1300ms ease-out calc(260ms + var(--ride, 0ms)) forwards; }
+    .lab-float { opacity: 0; animation: lab-float 1300ms ease-out calc(260ms + var(--ride, 0ms) - var(--ago, 0ms)) forwards; }
     .lab-float.is-bad b { background: #e34948; color: #fff; }
     .lab-float.is-good b { background: var(--good-fx, #2a9d5c); color: #fff; }
     @keyframes lab-float { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 1; transform: translateY(-30%) scale(1.1); } 100% { opacity: 0; transform: translateY(-90%); } }
@@ -1396,7 +1402,7 @@
     .booth-title h1 { margin: 0; color: var(--chalk); font: 800 min(13vh, 9vw)/1 var(--font-display); letter-spacing: -0.01em; }
     .booth-title h1::after { content: ""; display: block; height: 0.09em; margin: 0.12em auto 0; width: 62%; border-radius: 999px; background: var(--harty); }
     .booth-title-big { margin: 0; color: var(--chalk); font: 800 min(5.6vh, 3.6vw)/1.2 var(--font-display); }
-    .booth-title-big .title-hi { color: #d4520f; white-space: nowrap; }   /* --harty a little darker, 3.8:1 on the paper (was 2.85:1); not <b>: a bold word would get a term tip */
+    .booth-title-big .title-hi { color: var(--harty); white-space: nowrap; }      /* not <b>: a bold word would get a term tip. The title is as it was before 2026-12-11's night (KP: "Dont describe RL on the start page") */
     .booth-title-small { margin: 0; max-width: 34em; color: var(--chalk-dim); font: 600 min(2.8vh, 1.9vw)/1.4 var(--font-body); }
     .booth-title-big, .booth-title-small, .booth-choice span { text-wrap: balance; }   /* no word alone on a line ("game!", "6 mazes.") */
     .booth-title-start { margin-top: 1.5vh; padding: 0.35em 1.6em; border: 5px solid var(--ink); border-radius: 999px; background: var(--harty); color: var(--ink); font: 800 min(6vh, 4vw)/1.1 var(--font-display); box-shadow: 0 8px 0 var(--ink); cursor: pointer; animation: title-pulse 1.8s ease-in-out infinite; }
@@ -1657,7 +1663,10 @@
     .check-feedback.is-right { box-shadow: inset 4px 0 0 var(--go); }
     .check-feedback[hidden] { display: none; }
     .check-mark { font-weight: 800; }      /* not <b>: a bold word would get a term tip */
-    #build-lab[hidden] { display: none; }
+    .build-next { margin-top: 14px; }
+    .build-next .next-action { align-items: center; }
+    .build-next [aria-disabled="true"] { opacity: 0.55; }
+    .build-next .build-next-more { min-height: 0; padding: 4px 2px; color: var(--ink); font: 800 0.92rem var(--font-display); text-decoration: underline; text-underline-offset: 3px; }
     #lesson-next[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
     .lesson-todo.is-nudge { animation: todo-nudge 420ms ease; }
     @keyframes todo-nudge { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -3px 0; } }
@@ -2541,7 +2550,9 @@
           <em class="booth-time">About 3 minutes</em>
         </button>
       </div>
-      <p class="booth-more"><button id="booth-all" class="link-btn" type="button">All chapters</button> · <button id="booth-build" class="link-btn" type="button">Build a maze</button></p>
+      <!-- No "All chapters" at the booth (KP 2026-12-11: "the learn page, and the full lesson page are different ...
+           the full lesson isnt really intended for the booth mode ... hide it"): the course is for a class. -->
+      <p class="booth-more"><button id="booth-all" class="link-btn" type="button" hidden>All chapters</button><button id="booth-build" class="link-btn" type="button">Build a maze</button></p>
     </section>
 
     <section class="home-area" aria-labelledby="learn-title">
@@ -2612,9 +2623,7 @@
       <button class="theme-switch booth-hide" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Dark</span><span class="theme-knob" aria-hidden="true"></span></button>
       <!-- In the lesson: go back to the builder, like Stop used to. -->
       <button id="edit-maze" class="edit-btn run-only booth-hide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pen"></use></svg>Edit maze</button>
-      <!-- While building: your maze in the Lab (beat Harty on it, watch him learn it). -->
-      <button id="build-lab" class="edit-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chapter-1"></use></svg>Play it in the Lab</button>
-      <!-- Done while building, Home during the lesson. -->
+      <!-- Home, on every screen (while building too: the builder's next step is in its orange card). -->
       <button id="run" class="run-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use id="run-icon" href="#icon-run"></use></svg>
         <span id="run-label">Run</span>
@@ -2740,15 +2749,14 @@
         </div>
       </section>
 
-      <div class="actions builder-only">
-        <button id="clear-walls" class="text-btn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5 13 6l6 6-8.5 8.5H7l-2.5-2.5a1.4 1.4 0 0 1 0-2z M9 10l6 6 M12.5 20.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Clear walls <span id="wall-count"></span>
-        </button>
-        <button id="clear-pieces" class="text-btn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5 13 6l6 6-8.5 8.5H7l-2.5-2.5a1.4 1.4 0 0 1 0-2z M9 10l6 6 M12.5 20.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Clear pieces
-        </button>
+
+      <!-- While building: the next step, in the same orange card as in the lessons and the Lab, where every
+           other screen keeps it (KP 2026-12-11: "the entire flow's buttons are going every direction ...
+           why i would go back to first stage when i finish generating my maze"). See updateBuildNext. -->
+      <div id="build-next" class="lesson-todo build-next builder-only">
+        <span class="lesson-todo-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Your next step</span>
+        <span id="build-next-text" aria-live="polite"></span>
+        <div id="build-next-actions" class="next-action"></div>
       </div>
 
       <!-- The lesson, shown instead of the shelves once a chapter is picked on Home (see THE LESSON in the script). -->
@@ -2834,6 +2842,17 @@
           <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lab-ice"></use></svg>
           Ice and thorns example
         </button>
+        <!-- Whole-maze tools, beside the size and the examples (moved from under the pieces 2026-12-11, to make room for the next-step card). -->
+        <div class="actions builder-only">
+          <button id="clear-walls" class="text-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5 13 6l6 6-8.5 8.5H7l-2.5-2.5a1.4 1.4 0 0 1 0-2z M9 10l6 6 M12.5 20.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear walls <span id="wall-count"></span>
+          </button>
+          <button id="clear-pieces" class="text-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5 13 6l6 6-8.5 8.5H7l-2.5-2.5a1.4 1.4 0 0 1 0-2z M9 10l6 6 M12.5 20.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear pieces
+          </button>
+        </div>
       </section>
       <!-- Walk Harty around the maze while building it, like the professor's HartyPlay notebook. -->
       <section id="walk-section" class="tool-section builder-only walk-section" aria-label="Walk around">
@@ -3007,7 +3026,7 @@
       <svg class="booth-title-logo" viewBox="0 0 200 200" aria-hidden="true"><use href="#harty-crest"></use></svg>
       <h1>Harty's Maze</h1>
       <p class="booth-title-big">Come learn <span class="title-hi">reinforcement learning</span> with a game!</p>
-      <p class="booth-title-small">That's how an AI learns by trial and error, like Harty did with his mazes. Can you beat his score?</p>
+      <p class="booth-title-small">Can you beat his score?</p>
       <button id="booth-title-start" class="booth-title-start" type="button">Start</button>
     </div>
   </section>
@@ -4981,8 +5000,9 @@
       const blocked = whyRunIsBlocked();
       if (blocked !== null && blocked.kind === "no-path") return "I can't reach the treasure! Make a way through.";
       if (blocked !== null && blocked.kind === "too-far") return "The treasure is too far away for one try.";
-      if (walls.size === 0) return wallBuilder === "shapes" ? "Drag wall shapes onto the maze, or press Done!" : "Add walls to make it tricky, or press Done!";
-      return "Looking good! Press Play it in the Lab to race Harty on it, or Done to pick a chapter.";
+      if (walls.size === 0) return wallBuilder === "shapes" ? "Drag wall shapes onto the maze, or play it now!" : "Add walls to make it tricky, or play it now!";
+      // The orange card has the next step and its button; the bubble doesn't say it twice.
+      return buildFrom ? "Looking good! A new maze for me to learn." : "Looking good! I can't wait to try it.";
     }
 
     // The small line in the bubble: what just happened. It fades after a few seconds.
@@ -5663,9 +5683,15 @@
       if (play.cancelled || (play.run !== run && play.run !== walk)) throw new RunStopped();
     }
 
-    // Pause. Times are written for 1× speed.
+    // Pause. Times are written for 1× speed. A tap during one of Harty's scenes sets "skip"
+    // (skipScene): the pause ends now and the rest of the scene plays at once.
     async function wait(play, ms) {
-      await new Promise((resolve) => setTimeout(resolve, ms / runSpeed));
+      if (!play.skip) {
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, ms / runSpeed);
+          play.wake = () => { clearTimeout(timer); resolve(); };
+        });
+      }
       checkpoint(play);
     }
 
@@ -5676,7 +5702,7 @@
         await wait(play, ms);
         return null;
       }
-      const movement = element.animate(keyframes, { duration: ms / runSpeed, easing: "ease-in-out", ...options });
+      const movement = element.animate(keyframes, { duration: play.skip ? 1 : ms / runSpeed, easing: "ease-in-out", ...options });
       await movement.finished.catch(() => {});
       checkpoint(play);
       return movement;
@@ -5686,8 +5712,8 @@
     // so the Run button and Harty's bubble always say what is missing.
     // Gives back { kind, message } and, when there is no way through, the squares Harty can reach.
     function whyRunIsBlocked() {
-      if (findCell("harty") === null) return { kind: "no-harty", message: "Put me in the maze first, then press Done." };
-      if (findCell("treasure") === null) return { kind: "no-treasure", message: "Hide the treasure first, then press Done." };
+      if (findCell("harty") === null) return { kind: "no-harty", message: "Put me in the maze first." };
+      if (findCell("treasure") === null) return { kind: "no-treasure", message: "Hide the treasure first." };
       const waiting = waitingPortalPair();
       if (waiting !== -1) return { kind: "lonely-portal", message: `Portal ${waiting + 1} needs a partner before Harty can learn here.` };
       const maze = snapshotMaze();
@@ -6145,7 +6171,9 @@
         return;
       }
       if (run.slide === run.slides.length - 1) {
+        // The end of the course leads on to the Lab, as its last step says (it went Home, back to the start).
         goHome();
+        labOpen();
       } else {
         goToSlide(run.slide + 1);
       }
@@ -6380,13 +6408,18 @@
           }
         }).catch(stopQuietly);
       };
+      const allRed = lessonStates(maze).every((cell) => walker.values[cell] < 0.005);
       add(2, {
         title: "What the values mean",
         thought: "?",
         dice: true,
         handName: "Your random try",
-        say: "Your turn! You roll, the dice picks the move.",
-        look: [["#dice-tray", "Roll the dice: it picks his move, not you."]],
+        // On a maze where every square is red at random (the booth's ice maze), Harty says so, and the
+        // spotlight shows where the blue is: only the treasure. Better moves bring blue in chapter 3.
+        say: allRed ? "All red! At random, I fall in a hole long before I find the treasure. Your turn: roll!" : "Your turn! You roll, the dice picks the move.",
+        look: allRed
+          ? [[maze.treasure, "Only the treasure is blue: at random, every square here is bad."], ["#dice-tray", "Roll the dice: it picks his move, not you."]]
+          : [["#dice-tray", "Roll the dice: it picks his move, not you."]],
         todo: `Roll the dice, or roll to the end. Is your return near ${squareName(maze.start)}'s value, ${formatValue(walker.values[maze.start])}?`,
         text: `${firstImpression(maze, walker.values)} A value is an average: one try can be lucky or unlucky, but over many tries the returns average out to the number on the square.`,
         show: showWalker,
@@ -6730,7 +6763,7 @@
       });
       add(5, {
         title: "Same answer, fewer sweeps",
-        say: `${plural(shortcutCount, "sweep")} instead of ${totalSweeps}. The same best policy!`,
+        say: "Same arrows, a lot less work. I like this way better!",     // the numbers are in the picture's caption
         todo: "Watch Harty follow the new arrows, or tap a square.",
         text: `Value iteration stopped after ${plural(shortcutCount, "sweep")}, when the values stopped changing: they are the best policy's values. For the arrows, Harty takes the best move in every square, once, at the end. ${different === 0
           ? "They are the same arrows as policy iteration's best policy."
@@ -7098,7 +7131,7 @@
         if (last && /^Chapter \d+ done$/.test(slide.title)) {
           const next = slide.chapter + 1;
           if (next > LESSON_CHAPTERS.length) {
-            slide.todo = "You finished the course! Press <b>Finish</b>, then try the Lab.";
+            slide.todo = "You finished the course! Press <b>Finish</b> to race Harty in the Lab.";
             slide.tools = [];
           } else if (learnShort) {
             slide.todo = "Press <b>Next</b> to see how Harty learned his biggest maze.";
@@ -7380,6 +7413,10 @@
     const VALUE_SCALE = Math.max(Math.abs(REWARD_TREASURE), Math.abs(REWARD_HOLE), Math.abs(REWARD_STEP)) || 1;
     const ANGLES = { up: 0, right: 90, down: 180, left: 270 };
     let lessonSquares = new Map();   // state -> its drawings: { group, tint, arrow, value, angle }
+    // The treasure and the holes end a try, so they have no value of their own; on a value map they
+    // still get the color of their reward (+1 the bluest, −1 the reddest), so both ends of the scale
+    // are always on the board (KP 2026-12-11: "everything is red ... how would we even show there is a blue").
+    let lessonEnds = new Map();      // treasure or hole -> { tint, reward }
 
     function blankView() {
       return { values: null, legend: null, arrows: null, changed: [], picked: null, comparing: null };
@@ -7415,6 +7452,9 @@
         square.arrow.classList.toggle("is-changed", changed.includes(cell));
         square.group.classList.toggle("is-picked", cell === picked);
       }
+      // Not in the dark chapters: there Harty has no map, so the board shows only what he has learned.
+      const dark = run.slides[run.slide]?.dark === true;
+      for (const { tint, reward } of lessonEnds.values()) tint.style.fill = values === null || dark ? "" : valueColor(reward);
       valueLegend.hidden = values === null;
       legendLabel.textContent = run.view.legend ?? "Value";
       numbersToggle.hidden = values === null;
@@ -7439,6 +7479,13 @@
         addSvg("use", { href: "#plan-arrow", x: -19, y: -19, width: 38, height: 38 }, arrow);
         const value = addSvg("text", { x: x + CELL - 13, y: y + CELL - 14, class: "lesson-value" }, run.numbers);
         lessonSquares.set(cell, { group, tint, arrow, value, angle: 0 });
+      }
+      lessonEnds = new Map();
+      for (const [cell, reward] of [[run.maze.treasure, REWARD_TREASURE], ...[...run.maze.holes].map((hole) => [hole, REWARD_HOLE])]) {
+        if (cell === null || cell === undefined) continue;
+        const { row, column } = readKey(cell);
+        const tint = addSvg("rect", { x: MARGIN + column * CELL + 7, y: MARGIN + row * CELL + 7, width: CELL - 14, height: CELL - 14, rx: 10, class: "lesson-tint is-end" }, layer);
+        lessonEnds.set(cell, { tint, reward });
       }
     }
 
@@ -8833,11 +8880,14 @@
     async function asDemo(play, movement) {
       const current = play.run;
       current.demo = play;
+      play.depth = (play.depth ?? 0) + 1;       // a walk inside a demo is one scene, not two
       updatePad();
       try {
         return await movement();
       } finally {
-        if (current.demo === play) {
+        play.depth -= 1;
+        if (play.depth === 0) play.skip = false;   // the class's own moves after it play at normal speed
+        if (play.depth === 0 && current.demo === play) {
           current.demo = null;
           updatePad();
           if (current.waitNoted && current === run) note(slideNote(current.slides[current.slide]));
@@ -8845,6 +8895,40 @@
         }
       }
     }
+
+    // A tap during one of Harty's scenes (a walk, trying his moves, values spreading) skips it:
+    // the rest plays at once and the slide ends as it would have (KP 2026-12-11: "when i click
+    // anywhere on the screen, the greyed spotlight should skip, and the harty scenes should too").
+    function skipScene() {
+      const play = run?.demo;
+      if (!play || play.cancelled || play.skip) return false;
+      play.skip = true;
+      play.wake?.();
+      for (const element of [run.runner.group, run.runner.body, diceCube]) {
+        for (const movement of element?.getAnimations?.() ?? []) {
+          try { if (movement.effect?.getTiming().iterations !== Infinity) movement.finish(); } catch {}
+        }
+      }
+      return true;
+    }
+
+    // A tap anywhere closes the spotlight (and the slide's next ones), in the lessons and in the Lab's
+    // Watch Harty learn. A tap that isn't on a button or link also skips the scene Harty is playing;
+    // a button still does what it says (Next, Watch again...), and the arrow pad skips too.
+    document.addEventListener("pointerdown", (event) => {
+      if (document.querySelector(".course-look, .course-look-tag, .course-spot") || courseLookTimers.length > 0) courseLookClear();
+      // (A tap on the note itself, or on a button, is left to its click: redrawing now would swallow it.)
+      if (lab.learn?.look && view === "lab" && !event.target.closest("button, a, [data-learn]")) {
+        lab.learn.look = null;
+        renderLab();
+      }
+      // (While you play, a tap on the board moves Harty: that one isn't a skip.)
+      const moving = lab.view === "ours" && !lab.over && event.target.closest(".lab-board, .pad-key");
+      if (view === "lab" && !moving && !event.target.closest("a, input, select, textarea, label, dialog, button:not(.pad-key)")) labRush();
+      if (view !== "lesson" || run === null) return;
+      if (event.target.closest("a, input, select, textarea, label, dialog, button:not(.pad-key)")) return;
+      skipScene();
+    }, true);
 
     function updatePad() {
       const waiting = run !== null && run.demo !== null;
@@ -9162,7 +9246,7 @@
 
     // Every part of one throw moves at once; this waits for all of them. Times are for 1×.
     async function diceMoves(play, ms, parts) {
-      const movements = parts.map(([element, keyframes, options]) => element.animate(keyframes, { duration: ms / runSpeed, ...options }));
+      const movements = parts.map(([element, keyframes, options]) => element.animate(keyframes, { duration: play.skip ? 1 : ms / runSpeed, ...options }));
       await Promise.all(movements.map((movement) => movement.finished)).catch(() => {});
       checkpoint(play);
     }
@@ -9629,42 +9713,57 @@
       movesBar.classList.toggle("is-late", movesUsed >= MAX_MOVES_PER_ATTEMPT * 0.8);
     }
 
-    // The round button next to the title. Building: "Done" checks the maze and goes Home, where
-    // the class picks a chapter. In the lesson: "Home".
+    // The round button next to the title: Home, while building as in the lesson and the Lab (it was "Done"
+    // while building, which went Home: back to the start, not on to the maze you just made).
     function updateRunButton() {
-      const building = run === null;
-      const blocked = building && whyRunIsBlocked() !== null;
-      runLabel.textContent = building ? "Done" : "Home";
-      document.querySelector("#build-lab").hidden = !building;
-      runIcon.setAttribute("href", building ? "#icon-done" : "#icon-home");
-      runButton.classList.toggle("is-stop", !building);
-      runButton.classList.toggle("is-ready", building && !blocked);
-      // aria-disabled (not "disabled") so a tap can still explain what is missing.
-      runButton.setAttribute("aria-disabled", String(blocked));
+      runLabel.textContent = "Home";
+      runIcon.setAttribute("href", "#icon-home");
+      runButton.classList.add("is-stop");
+      runButton.classList.remove("is-ready");
+      runButton.removeAttribute("aria-disabled");
+      updateBuildNext();
     }
 
-    document.querySelector("#build-lab").addEventListener("click", () => {
-      const problem = whyRunIsBlocked();
-      if (problem !== null) {
-        note(problem.message.replace("press Done", "press Play it in the Lab"), true);
-        if (problem.reachable) glowReachable(problem.reachable);
-        return;
-      }
-      labYours();
-    });
+    runButton.addEventListener("click", goHome);
 
-    runButton.addEventListener("click", () => {
-      if (run !== null) {
-        goHome();
-        return;
-      }
+    // Where the builder was opened from, so its next step leads back there: { chapter, step } after
+    // "Edit maze" in a lesson, or null (Home, the booth's start menu, the Lab).
+    let buildFrom = null;
+    const buildNext = document.querySelector("#build-next");
+    const buildNextText = document.querySelector("#build-next-text");
+    const buildNextActions = document.querySelector("#build-next-actions");
+    // The builder's orange card: what to do now, and where the maze goes when it is ready. The first
+    // button is the main one: back to your chapter if you came from one, else race Harty on it in the Lab.
+    function updateBuildNext() {
+      if (run !== null) return;
+      const blocked = whyRunIsBlocked() !== null;
+      const back = buildFrom === null ? null : `Back to chapter ${buildFrom.chapter}`;
+      // One line of text, one button, and the other choice as a small link: it has to fit under the pieces.
+      const text = blocked ? "Add Harty and the treasure." : "Your maze is ready!";
+      const off = blocked ? ' aria-disabled="true"' : "";
+      const button = (kind, icon, label) => `<button type="button" class="lesson-tool" data-build="${kind}"${off}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="${icon}"></use></svg><span class="tool-label">${label}</span></button>`;
+      const link = (kind, label) => `<button type="button" class="text-btn build-next-more" data-build="${kind}"${off}>${label}</button>`;
+      const html = back ? button("chapter", "#icon-learn", back) + link("lab", "or play it in the Lab")
+        : button("lab", "#chapter-1", "Play it in the Lab") + (booth ? "" : link("home", "or use it in the chapters"));
+      if (buildNextText.textContent !== text) buildNextText.textContent = text;
+      if (buildNextActions.innerHTML !== html) buildNextActions.innerHTML = html;
+    }
+    buildNext.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-build]");
+      if (!button || run !== null) return;
       const problem = whyRunIsBlocked();
       if (problem !== null) {
         note(problem.message, true);
         if (problem.reachable) glowReachable(problem.reachable);
         return;
       }
-      goHome();
+      sfx("click");
+      if (button.dataset.build === "lab") labYours();
+      else if (button.dataset.build === "chapter") {
+        const from = buildFrom;
+        buildFrom = null;
+        startChapter(from.chapter, false, from.step);
+      } else goHome();
     });
 
     // =====================================================================
@@ -9837,6 +9936,7 @@
       hartyVoice(LAB_TOUR[0].say);
     }
     document.querySelector("#booth-build").addEventListener("click", () => {
+      buildFrom = null;
       showView("build");
       refresh();
     });
@@ -9856,6 +9956,7 @@
       else startChapter(next, false, next === lastChapter ? lastStep : 0);
     });
     document.querySelector("#home-build").addEventListener("click", () => {
+      buildFrom = null;
       showView("build");
       refresh();
     });
@@ -10223,7 +10324,7 @@
       const known = sameMaze ? lab.revealed : new Set();
       Object.assign(lab, { level, at: world.start, from: world.start, moves: 0, total: 0, weight: 1, over: "", revealed: known, revealedFor: `${level}|${world.signature}`, picked: null, effect: "", talk: null, view: "ours", tour: 0,
         face: null, trail: [], spikesHit: 0, lastStars: 0, slips: 0, iceMoves: 0, offPlan: 0, fromLearn: false, beaten: false, keys: [], luck: null,
-        rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
+        movedAt: 0, talkBefore: null, fx: [], rival: labRivalRun(world), rivalAt: 0, raceShown: { you: 0, ai: 0 }, raceTo: null, via: null, ride: [], rideMs: 0, mimic: false,
         events: [] });
       if (known.size > 0) {
         const mimics = [...known].some((cell) => world.mimics.has(cell));
@@ -10307,6 +10408,7 @@
       lab.keys.push(action);
       lab.from = here;
       lab.at = out.next;
+      lab.movedAt = performance.now();
       // Pushed by arrow floors, Harty rides the belt round its corners (night 2026-12-11: he used to slide
       // straight across the maze), LAB_RIDE_MS a square, and ends up facing the way the last arrow pushed him.
       // lab.ride: the corners and the end, each with its squares; lab.rideMs: how much later he lands.
@@ -10353,6 +10455,10 @@
       } else labBeep(landing);
       if (lab.over) saveProgress();
       lab.events = [...events.reverse(), ...lab.events].slice(0, 3);
+      // Thorn hits stay in lab.fx for their "Ouch!" to finish, even if you press on at once (it used to vanish
+      // with the next key, which made a hit look like a stutter).
+      if (lab.effect === "is-hurt") lab.fx = [...lab.fx.filter((hit) => lab.movedAt - hit.at < 2000), { cell: out.next, at: lab.movedAt, ride: lab.rideMs }];
+      lab.talkBefore = lab.talk;          // shown until the result card has had its say (see renderLab)
       lab.talk = labTalk(events, action, out, here, world) ?? lab.talk;
       renderLab();
     }
@@ -10763,7 +10869,7 @@
       // learning isnt intuitive for someone who wouldnt know anything about ai"): he starts with no map, the good
       // news spreads back from the treasure (animated on the board), that gives his plan, he follows it.
       { title: "He starts with no map",
-        say: "You saw the whole maze. I saw nothing! I learned only from rewards.",
+        say: "You saw the whole maze. I saw nothing at first!",
         text: () => {
           const world = labWorld(lab.level);
           const kinds = new Set(Object.values(world.kinds));
@@ -10798,6 +10904,8 @@
       if (lab.at === null) return;      // no game yet (or the booth just started over): nothing to draw
       // The landing effects wait for a belt ride (labMove), in your game only: the tour and the learn view never wait.
       labBoard.style.setProperty("--ride", `${lab.view === "ours" ? lab.rideMs ?? 0 : 0}ms`);
+      const ago = lab.movedAt ? Math.round(performance.now() - lab.movedAt) : 0;
+      labBoard.style.setProperty("--ago", `${ago}ms`);
       if (lab.view === "learn") { renderLabLearn(); return; }
       const world = labWorld(lab.level);
       const average = world.values[world.start];
@@ -10806,7 +10914,10 @@
       // The panel: levels, the next step, the score, what happened, the floors.
       // When a game ends, the result popup tells it all (night 2026-12-11, the director at 1470x956: the popup, this
       // card, Harty's bubble and the race card all said the result). The card keeps a title, and its buttons.
-      const outcome = !lab.over ? null : lab.beaten ? (lab.luck !== null ? "★ A lucky win!" : "★ Level beaten!")
+      // KP 2026-12-11: "the game results also show before the popup so it feels redundant". Until the result card
+      // has opened and been closed, the panel stays as it was while you played; then it keeps the result.
+      const ended = lab.over !== "" && labEnd.game === lab.rival && labEnd.seen && !labEnd.open;
+      const outcome = !ended ? null : lab.beaten ? (lab.luck !== null ? "★ A lucky win!" : "★ Level beaten!")
         : lab.over === "treasure" ? "So close! Harty's score is still ahead." : lab.over === "time" ? "Out of moves!"
         : lab.mimic ? "A mimic! It stays marked now." : "Game over: a hole!";
       const kindsHere = new Set(Object.values(world.kinds));
@@ -10836,13 +10947,13 @@
         labPanel.innerHTML = levels +
         `<h2 class="lesson-title">You vs Harty, an AI</h2>` +
         // KP 2026-12-11: "Say it on the screen through the levels, that they are competing against an RL model's score".
-        (lab.over ? "" : `<p class="lab-vs">He learned this maze by himself with <b>reinforcement learning</b>: ${labTriesText(lab.level)} tries in the dark.</p>`) +
-        `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${lab.talk ?? labStartTalk(lab.level)}</span></p>` +
-        `<div class="lesson-todo${lab.over ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
+        (ended ? "" : `<p class="lab-vs">He learned this maze by himself with <b>reinforcement learning</b>: ${labTriesText(lab.level)} tries in the dark.</p>`) +
+        `<p class="lab-talk" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-pixel"></use></svg><span>${(lab.over && !ended ? lab.talkBefore : lab.talk) ?? labStartTalk(lab.level)}</span></p>` +
+        `<div class="lesson-todo${ended ? ` is-end-${labEndTone()}` : ""}">${label("Your next step")}` +
           `<span>${outcome ?? `${labInfo(lab.level).about} Beat Harty's score!`}</span>` +
           // KP 2026-12-11: "can we put the retry button somewhere a little easier to find?": in the orange card,
           // the same place as Try again when a game ends.
-          (lab.intro && !lab.over ? "" : !lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
+          (lab.intro && !lab.over ? "" : !ended ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="again" aria-keyshortcuts="R">${icon("#icon-again")}Retry <kbd class="lab-kbd">R</kbd></button></div>` : lab.beaten
             ? `<div class="next-action">` +
               (lab.level < LAB_LEVELS.length - 1
                 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>`
@@ -10854,7 +10965,7 @@
               // KP 2026-12-11: "The player should be able to move onto a next level even if they lost against Harty".
               (lab.level < LAB_LEVELS.length - 1 ? `<button type="button" class="lesson-tool" data-lab="next">${icon("#icon-run")}Next level</button>` : "") +
               `<button type="button" class="lesson-tool" data-tour="start">${icon("#icon-flag")}Show me Harty's route</button></div>`) +
-          (lab.over ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="result">${icon("#fx-star")}See your result</button></div>` : "") +
+          (ended ? `<div class="next-action"><button type="button" class="lesson-tool" data-lab="result">${icon("#fx-star")}See your result</button></div>` : "") +
         `</div>` +
         `<div class="lab-stats"><div class="lab-stat"><span>Moves</span><b>${lab.moves}</b></div><div class="lab-stat"><span>Your score</span><b>${formatValue(lab.total)}</b></div><div class="lab-stat is-harty"><span>Harty's average</span><b>${formatValue(average)}</b></div></div>` +
         (lab.over || lab.moves === 0 ? "" : `<p class="lab-explain">What your moves are worth to Harty:</p>`) +
@@ -10907,12 +11018,12 @@
         cells += `<span class="lab-paw" style="${place(cell)}; opacity: ${(0.25 + 0.6 * (i + 1) / lab.trail.length).toFixed(2)}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${ANGLES_FOR_ICONS[way]}deg)"><use href="#fx-paw"></use></svg></span>`;
       });
       // The treasure: confetti.
-      if (lab.effect === "is-win") {
+      if (lab.effect === "is-win" && ago < 2500) {
         const colors = ["#ffc93c", "#f2661c", "#2f7cf6", "#d63fa0", "#2a9d5c", "#ffffff"];
         for (let i = 0; i < 30; i += 1) {
           const angle = (i / 30) * Math.PI * 2;
           const reach = 90 + Math.random() * 140;
-          cells += `<i class="lab-confetti" style="${place(lab.at)}; --dx: ${Math.round(Math.cos(angle) * reach)}px; --dy: ${Math.round(Math.sin(angle) * reach - 80)}px; --r: ${Math.round(Math.random() * 720 - 360)}deg; --c: ${colors[i % colors.length]}; animation-delay: ${260 + (lab.rideMs ?? 0) + Math.round(Math.random() * 120)}ms"></i>`;
+          cells += `<i class="lab-confetti" style="${place(lab.at)}; --dx: ${Math.round(Math.cos(angle) * reach)}px; --dy: ${Math.round(Math.sin(angle) * reach - 80)}px; --r: ${Math.round(Math.random() * 720 - 360)}deg; --c: ${colors[i % colors.length]}; animation-delay: ${260 + (lab.rideMs ?? 0) + Math.round(Math.random() * 120) - ago}ms"></i>`;
         }
       }
       // Before the first game: the basics, on a card over the maze.
@@ -10931,7 +11042,10 @@
       }
       // After the move: a fall into a hole leaves Harty's ghost floating up; spikes and the treasure say so.
       if (lab.effect === "is-fall") cells += `<span class="lab-ghost" style="${place(lab.at)}"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#harty-ko"></use></svg><b>Oops!</b></span>`;
-      if (lab.effect === "is-hurt") cells += `<span class="lab-float is-bad" style="${place(lab.at)}"><b>Ouch! ${formatReward(LAB_RULES.spikesReward)}</b></span>`;
+      if (!harty) for (const hit of lab.fx ?? []) {
+        const old = Math.round(performance.now() - hit.at);
+        if (old < 260 + hit.ride + 1300) cells += `<span class="lab-float is-bad" style="${place(hit.cell)}; --ago: ${old}ms; --ride: ${hit.ride}ms"><b>Ouch! ${formatReward(LAB_RULES.spikesReward)}</b></span>`;
+      }
       if (lab.effect === "is-win") cells += `<span class="lab-float is-good" style="${place(lab.at)}"><b>${formatReward(REWARD_TREASURE)}!</b></span>`;
       // What Harty knows about the tapped square: his best move and its chances.
       if (harty && lab.tour === LAB_TOUR.length - 1 && lab.picked && world.values[lab.picked] !== undefined) {
@@ -10947,8 +11061,9 @@
       labBoard.innerHTML = cells;
       labEndRender(harty);
       // A fall or spikes shake the maze a little.
+      // Only a fall, which ends the game: shaking the whole maze on thorns, mid-game, made the next moves stutter.
       labBoard.classList.remove("is-shake");
-      if (!harty && (lab.effect === "is-fall" || lab.effect === "is-hurt")) {
+      if (!harty && lab.effect === "is-fall" && ago < 100) {
         void labBoard.offsetWidth;
         labBoard.classList.add("is-shake");
       }
@@ -10997,6 +11112,7 @@
         const fell = lab.over === "hole";
         if (fell) later(300, () => labTourLook(lab.at, lab.mimic ? "Your game ended here: a fake chest." : "Your game ended here, in a hole.", 2400));
         let at = world.start;
+        const born = Date.now();
         const stepOn = () => {
           if (walk !== lab.walk || view !== "lab") return;
           if (world.terminal(at)) {
@@ -11008,10 +11124,10 @@
             return;
           }
           at = world.next(at, world.best[at]);
-          runner.style.cssText = place(at);
-          setTimeout(stepOn, 380);
+          runner.style.cssText = place(at) + (labRushing(born) ? "; transition: none" : "");
+          setTimeout(stepOn, labPace(380, born));
         };
-        setTimeout(stepOn, fell ? 2800 : 700);
+        setTimeout(stepOn, labPace(fell ? 2800 : 700, born));
       }
       // Beside the maze: the two views, the arrow pad, start again, the legend.
       labSide.innerHTML = harty
@@ -11083,7 +11199,18 @@
     // orange card opens it again. It is drawn by renderLab (labEndRender), so it stays through a redraw.
     // =====================================================================
     const LAB_END_DELAY = { treasure: 1300, hole: 1500 };      // ms after the last move (any other ending: 800)
-    const labEnd = { game: null, open: false, timer: 0 };       // game: the run it is for (lab.rival, new each game)
+    // A tap on the Lab (not on a button) hurries Harty's scene on: his walk in the tour, his walk along his
+    // plan in Watch Harty learn, a try he is walking, and the wait before the result card (skipScene's Lab twin).
+    // Only scenes already playing when you tap hurry on ("born" = when the scene started): a try you start
+    // right after still plays at its own pace.
+    let labRushAt = 0;
+    const labRushing = (born) => labRushAt >= born;
+    const labPace = (ms, born) => (labRushing(born) ? 0 : ms);
+    function labRush() {
+      labRushAt = Date.now();
+      if (lab.over && !labEnd.open && labEnd.timer) { clearTimeout(labEnd.timer); labEnd.timer = 0; labEndOpen(false); }
+    }
+    const labEnd = { game: null, open: false, timer: 0, seen: false };   // seen: the card has opened for this game       // game: the run it is for (lab.rival, new each game)
     // The result's color: "win" (level beaten), "close" (the treasure, below Harty's score), "lose"; "" while playing.
     const labEndTone = () => !lab.over ? "" : lab.beaten ? "win" : lab.over === "treasure" ? "close" : "lose";
 
@@ -11166,10 +11293,10 @@
     function labEndRender(harty) {
       if (!lab.over) {
         clearTimeout(labEnd.timer);
-        Object.assign(labEnd, { game: null, open: false });
+        Object.assign(labEnd, { game: null, open: false, seen: false });
       } else if (labEnd.game !== lab.rival) {
         clearTimeout(labEnd.timer);
-        Object.assign(labEnd, { game: lab.rival, open: false });
+        Object.assign(labEnd, { game: lab.rival, open: false, seen: false });
         labEnd.timer = setTimeout(() => labEndOpen(false), (LAB_END_DELAY[lab.over] ?? 800) + (lab.rideMs ?? 0));
       } else if (labEnd.open && !harty) {
         labBoard.insertAdjacentHTML("beforeend", labEndHtml(true));
@@ -11183,6 +11310,7 @@
       labEnd.open = true;
       if (view !== "lab" || lab.view !== "ours") return;      // in the tour: it shows when you come back
       labBoard.insertAdjacentHTML("beforeend", labEndHtml(false));
+      labEnd.seen = true;
       labBox.classList.add("is-result-open");
       labBoard.querySelector(".lab-end .is-main")?.focus({ preventScroll: true });
       if (!byHand && !lab.beaten) sfx(lab.over === "treasure" ? "pop" : "wrong");     // a win already plays its star
@@ -11191,6 +11319,7 @@
       labEnd.open = false;
       labBoard.querySelector(".lab-end")?.remove();
       labBox.classList.remove("is-result-open");
+      renderLab();                     // now the orange card has the result and its buttons
       labPanel.querySelector('[data-lab="result"]')?.focus({ preventScroll: true });
     }
     labBoard.addEventListener("click", (event) => {
@@ -11226,7 +11355,7 @@
     const LAB_LEARN = [
       { title: "He can't see the maze",
         say: "You can see this maze. To me it's all dark! Let me try once.",
-        text: () => `You see the maze; Harty doesn't. He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} treasure, ${formatReward(REWARD_HOLE)} hole, ${formatReward(LAB_RULES.spikesReward)} thorns. Press <b>Try once</b> to see it his way.` },
+        text: () => `He learns only from <b>rewards</b>: ${formatReward(REWARD_TREASURE)} treasure, ${formatReward(REWARD_HOLE)} hole, ${formatReward(LAB_RULES.spikesReward)} thorns. Press <b>Try once</b> to see it his way.` },
       { title: "Try, try again",
         say: "Each try teaches me a little. Watch the colors spread!",
         text: () => `First tries are random. When one finds the treasure, the square before it turns blue (good), then the one before. ${lab.learn?.batches ? `Press <b>${labLearnBatch()} more tries</b>, or <b>Next</b>.` : `Press <b>${labLearnBatch()} tries</b>.`}` },
@@ -11345,13 +11474,14 @@
       learn.busy = true;
       learn.walk = { path, i: 0, before };
       const pace = Math.max(50, Math.min(200, Math.round(4000 / path.length)));   // a long wander: faster, about 4 s
+      const born = Date.now();
       if (learn.tries === 1) labLook("harty", "Now you see what Harty sees: nothing yet!", Math.min(2600, path.length * pace));
       const tick = () => {
         if (token !== lab.learnRun || lab.view !== "learn" || view !== "lab") return;
         if (learn.walk.i < path.length - 1) {
-          learn.walk.i += 1;
+          learn.walk.i = labRushing(born) ? path.length - 1 : learn.walk.i + 1;
           renderLab();
-          setTimeout(tick, pace);
+          setTimeout(tick, labPace(pace, born));
           return;
         }
         learn.walk = null;
@@ -11502,11 +11632,13 @@
       let i = 0;
       const tick = () => {
         if (token !== lab.learnRun || walk !== learn.walkRun || lab.view !== "learn" || view !== "lab" || i >= way.length) return;
+        if (labRushing(born)) i = way.length - 1;
         learn.planAt = way[i];
         i += 1;
         renderLab();
-        setTimeout(tick, 320);
+        setTimeout(tick, labPace(320, born));
       };
+      const born = Date.now();
       setTimeout(tick, 500);
     }
     // Where to look: a square ("r,c") or "moves" (the bars beside the maze), for ms milliseconds.
@@ -11682,7 +11814,7 @@
         button("once", "#icon-run", "Try once"),
         button("many", "#icon-run", learn.batches ? `${labLearnBatch()} more tries` : `${labLearnBatch()} tries`) + (learn.batches ? button("next", "#icon-run", "Next") : ""),
         learn.way ? (learn.bestYet ? "" : button("more", "#icon-dice", "Let him explore")) + button("next", "#icon-run", "Next") : button("until", "#icon-run", "Keep trying"),
-        button("play", "#icon-run", "Race him") + button("course", "#icon-learn", "The full course")
+        button("play", "#icon-run", "Race him") + (booth ? "" : button("course", "#icon-learn", "The full course"))
       ][learn.step];
       labPanel.innerHTML =
         `<h2 class="lesson-title">Watch Harty learn</h2>` +
@@ -11844,6 +11976,7 @@
       showView("lab");
     }
     function labBuild() {
+      buildFrom = null;
       if (run !== null) leaveRun();
       showView("build");
       refresh();
@@ -11852,10 +11985,14 @@
     document.querySelector("#home-lab").addEventListener("click", labOpen);
 
     document.querySelector("#edit-maze").addEventListener("click", () => {
-      if (run !== null) leaveRun();
+      if (run !== null) {
+        const chapter = run.slides[run.slide].chapter;
+        buildFrom = { chapter, step: run.slide - run.slides.findIndex((slide) => slide.chapter === chapter) };
+        leaveRun();
+      }
       showView("build");
       refresh();
-      note("Change the maze, then press Done and pick a chapter.");
+      note(buildFrom ? `Change the maze, then press Back to chapter ${buildFrom.chapter}.` : "Change the maze, then pick a chapter.");
     });
     document.querySelectorAll(".theme-switch").forEach((button) => button.addEventListener("click", () => setPalette(palette === "chalk" ? "daylight" : "chalk")));
 
