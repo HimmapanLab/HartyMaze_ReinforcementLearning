@@ -1805,6 +1805,7 @@
        column stays on the screen (night review 2026-12-11: Policy 1, Optimal! and the chapter 5 and 8
        walks pushed Next 11-36px below the screen at 1536x864 and 1920x1080). */
     .run-panel:has(> #walk-panel:not([hidden])) .idea-pic { zoom: 0.62; }
+    .run-panel:has(> #walk-panel:not([hidden])) .idea-pic:has(.ret-ladder) { zoom: 1; }   /* the return's coin ladder is the lesson: keep it readable */
     .idea-explain { justify-self: stretch; margin: 0; padding-top: 6px; border-top: 2px dashed rgba(29, 26, 59, 0.16); color: var(--ink); font-size: 0.84rem; font-weight: 600; line-height: 1.32; }
     /* The sentence says it better than the small caption inside the picture, so the caption goes. */
     .lesson-idea:has(.idea-explain) .idea-note { display: none; }
@@ -1902,15 +1903,21 @@
     .ex-arrow { color: var(--chalk-dim); font-weight: 800; }
     .ex-crown { color: var(--harty); }
     .ex-total { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 4px; border-top: 2px solid var(--rule); color: var(--chalk); font: 800 0.76rem var(--font-display); animation: pop-in 400ms ease 600ms backwards; }
-    .ex-coins { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; }
-    .ex-coin-col { display: grid; justify-items: center; gap: 2px; font: 800 0.68rem var(--font-display); }
-    .ex-coin-col small { color: var(--chalk-dim); font-size: 0.6rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    /* The coins on the maze grow in from the treasure outward. */
+    /* Chapter 1's return: the treasure's coin shrinks × the discount every move (markPrize), and the
+       picture's ladder lights up the coin for the move Harty is on. */
+    .prize-coin.is-shrunk .prize-face { animation: prize-shrink 420ms ease-out; transform-box: fill-box; transform-origin: center; }
+    .prize-coin.is-got .prize-face { animation: prize-got 600ms cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: center; }
+    @keyframes prize-shrink { from { scale: 1.12; } }
+    @keyframes prize-got { 50% { scale: 1.5; } }
+    .ret-ladder { display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+    .ret-head { align-self: flex-end; margin-right: 2px; color: var(--muted); font: 700 0.62rem var(--font-display); }
+    .ret-step { display: grid; justify-items: center; align-content: end; gap: 1px; min-width: 27px; padding: 3px 1px 2px; border-radius: 8px; font: 800 0.7rem var(--font-display); transition: background-color 200ms; }
+    .ret-step small { color: var(--muted); font-size: 0.6rem; }
+    .ret-step.is-now { background: rgba(242, 102, 28, 0.16); box-shadow: inset 0 0 0 2px var(--harty); }
+    .ret-step.is-got { background: var(--sun); }
     .coin-face { fill: var(--sun); stroke: var(--ink); stroke-width: 3; }
     .coin-ring { fill: none; stroke: rgba(29, 26, 59, 0.35); stroke-width: 2; }
-    .coin-mark { animation: coin-in 420ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards; animation-delay: calc(var(--d) * 110ms); transform-box: fill-box; transform-origin: center; }
-    @keyframes coin-in { from { opacity: 0; scale: 0.2; } }
 
     /* The words, folded away. */
     .lesson-why { margin: 0 0 12px; }
@@ -6252,14 +6259,12 @@
       });
       add(1, {
         title: "The return",
-        say: "The sooner I get the treasure, the better!",
-        todo: "Watch Harty's return: fewer moves, bigger return.",
-        text: `The <b>return</b> adds up an episode's rewards, but later ones count less: each extra move multiplies a reward by ${DISCOUNT}, the <b>discount</b>. Treasure on move 1: return 1. On move 3: ${DISCOUNT} × ${DISCOUNT} = ${formatValue(DISCOUNT ** 2)}. A hole counts the same way, with ${formatReward(REWARD_HOLE)}.`,
+        say: "Every move I take, my treasure's coin shrinks. The sooner I get it, the better!",
+        todo: "Watch the coin on the treasure shrink with every move Harty takes.",
+        text: `The <b>return</b> adds up an episode's rewards, but later ones count less: each extra move multiplies a reward by ${DISCOUNT}, the <b>discount</b>. That's why the treasure's coin shrinks. Treasure on move 1: return 1. On move 2: ${DISCOUNT}. On move 3: ${DISCOUNT} × ${DISCOUNT} = ${formatValue(DISCOUNT ** 2)}. A hole counts the same way, with ${formatReward(REWARD_HOLE)}.`,
         show: () => {
-          markRewards(maze);
-          markCoins(maze, DISCOUNT);
-          showExample(`Treasure on move 1 = 1, move 2 = ${formatValue(DISCOUNT)}, move 3 = ${formatValue(DISCOUNT ** 2)}, move 10 = ${formatValue(DISCOUNT ** 9)}.`,
-            `<div class="ex-coins">${[1, 2, 3, 5, 10].map((move) => `<span class="ex-coin-col"><span class="idea-coin" style="width: ${Math.max(5, Math.round(30 * DISCOUNT ** (move - 1)))}px; height: ${Math.max(5, Math.round(30 * DISCOUNT ** (move - 1)))}px"></span><b>${formatValue(DISCOUNT ** (move - 1))}</b><small>move ${move}</small></span>`).join("")}</div>`);
+          markRewards(maze, true);
+          markPrize(maze, 0);
         },
         play: showReturnWalk,
         tools: [{ label: "Watch again", action: () => replay(showReturnWalk) }]
@@ -6269,11 +6274,12 @@
         handName: "Your try",
         say: "Your turn! Get me to the treasure, fast.",
         look: [["#pad-box", "Your turn: steer him with these."]],
-        todo: "Steer Harty to the treasure. Then try again for a better return.",
+        todo: "Steer Harty to the treasure. Watch its coin: fewer moves, bigger return.",
         text: `${holes ? "Keep out of the holes. " : ""}Watch the panel: state, action, reward, next state. Your return shows how well you did: the fewer moves, the higher it is.`,
-        show: () => markRewards(maze),
-        play: waitForClass,
-        tools: [{ label: "Start again", action: () => replay(waitForClass) }],
+        show: () => { markRewards(maze, true); markPrize(maze, 0); },
+        play: waitWithPrize,
+        tools: [{ label: "Start again", action: () => replay(waitWithPrize) }],
+        onHandMove: (move) => markPrize(maze, run.mine?.moves.length ?? 0, move.done && move.next === maze.treasure),
         onHandEnd: ({ outcome, total, moves }) => {
           hartySays({
             treasure: `The treasure in ${plural(moves.length, "move")}! Return ${formatReturn(total)}.`,
@@ -6968,9 +6974,10 @@
       };
       for (const slide of slides) slide.idea ??= IDEA_OF[slide.title];
       // One plain sentence under each picture: what it shows and what to notice.
-      const returnText = `The picture: the treasure on move 4 = ${formatValue(DISCOUNT ** 3)}. A reward one move later counts ${DISCOUNT} times as much, so sooner is better.`;
+      const returnMoves = treasureWalk(maze)?.moves.length ?? 4;
+      const returnText = `Every move shrinks the treasure's coin × ${DISCOUNT}. Harty gets it on move ${returnMoves}: return ${formatValue(DISCOUNT ** (returnMoves - 1))}. Fewer moves, bigger coin.`;
       const EXPLAIN = {
-        "Agent and environment": "Like a puppy learning tricks: Harty (the agent) tries a move, the maze (the environment) answers with a reward.",
+        "Agent and environment": "Like a puppy learning tricks: Harty (the agent) tries a move from his square (his state). The maze (the environment) answers with a reward.",
         "Actions": maze.ice.size > 0
           ? `Every square has the same 4 moves. Into a wall, Harty stays put. From ice, a move goes his way ${Math.round(ICE_KEEPS_COURSE * 10)} times in 10.`
           : "Every square has the same 4 moves. A move into a wall or the edge keeps Harty on his square.",
@@ -6978,7 +6985,7 @@
           ? `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Thorns give ${formatReward(REWARD_SPIKES)}, and the try goes on.`
           : `The treasure gives ${formatReward(REWARD_TREASURE)}, a hole ${formatReward(REWARD_HOLE)}: both end the try. Every other move gives ${formatReward(REWARD_STEP)}.`,
         "The return": returnText,
-        "Your try": returnText,
+        "Your try": `Every move shrinks the treasure's coin × ${DISCOUNT}. Can you get it in fewer moves than Harty's ${returnMoves}?`,
         "Chapter 1 done": "Harty (agent) on a square (state) makes a move (action), gets a reward, and adds the rewards into a return.",
         "Start at 0, then sweep": `New value = average of its 4 moves: reward + ${DISCOUNT}&nbsp;×&nbsp;where it lands. One pass is a sweep.`,
         "Sweep after sweep": () => `Colors start at the treasure (${goodColorWord()})${holes || thorns ? ` and ${holes && thorns ? "the holes and thorns" : holes ? "the holes" : "thorns"} (red)` : ""}, and spread one square each sweep.`,
@@ -6993,7 +7000,7 @@
         "Optimal!": "When improving changes no arrow, this policy is the best: no other policy does better from any square.",
         "Chapter 4 done": `Each dot is one sweep. Every new policy was evaluated from 0 again: ${totalSweeps} sweeps in all. Chapter 5 finds a faster way.`,
         "Take the best right away": `Value iteration takes the best of the 4 scores, not the average. It improves while it evaluates.`,
-        "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}.`,
+        "Same answer, fewer sweeps": `Fewer dots, same arrows: value iteration finds the same best policy in ${shortcutCount} sweeps, not ${totalSweeps}. Both work it out from the whole map.`,
         "Chapter 5 done": "Value iteration takes the best move in every sweep, so it gets to the best policy much faster.",
         "The discount": `Each coin is the treasure one more move away. With ${low} it shrinks fast: Harty wants it now. With ${high} he is patient.`,
         "No map": "Before, Harty knew the whole map. Now a square lights up only when he steps on it.",
@@ -7016,65 +7023,65 @@
       const d = DISCOUNT;
       const CHECKS = {
         1: [
-          { q: `Harty reaches the treasure (${formatReward(REWARD_TREASURE)}) on his 3rd move. What is the return?`, a: ["1", formatValue(d ** 2), formatValue(d)], right: 1,
-            why: `Move 1 counts 1, move 2 counts ${d}, move 3 counts ${d} × ${d} = ${formatValue(d ** 2)}.`, hint: `Each extra move multiplies the reward by ${d}.`,
+          { q: `Remember the treasure's coin: it shrinks × ${d} every move. Harty gets the treasure (${formatReward(REWARD_TREASURE)}) on his 3rd move. What is his return?`, a: ["1", formatValue(d ** 2), formatValue(d)], right: 1,
+            why: `Move 1 counts 1, move 2 counts ${d}, move 3 counts ${d} × ${d} = ${formatValue(d ** 2)}.`, hint: `Count the coin down: move 1 is 1, move 2 is ${d}…`,
             no: { 0: `1 would be the treasure on his 1st move. He needed 3, and each move after the first shrinks it (× ${d}).`, 2: `${formatValue(d)} is the treasure on his 2nd move. On the 3rd it shrinks once more: ${d} × ${d}.` } },
           { q: "Which one is a state?", a: ["A move, like up or down", "The square Harty is on", `The ${formatReward(REWARD_TREASURE)} at the treasure`], right: 1,
             why: "A state is where the agent is. A move is an action, and the +1 is a reward.", hint: "Think: where is Harty?",
             no: { 0: "A move is an action: what Harty does. The state is where he is when he picks it.", 2: `The ${formatReward(REWARD_TREASURE)} is a reward: what the maze pays him. The state is where he is.` } }
         ],
         2: [
-          { q: "What does a square's value tell Harty?", a: ["The reward for stepping on it", "The return he can expect from there, on average", "How many moves it is to the treasure"], right: 1,
+          { q: "What does a square's value tell Harty?", a: ["The reward he gets for stepping on it", "His average return, starting from there", "How many moves it takes to reach the treasure"], right: 1,
             why: "A reward is what one move pays now. A value adds up everything after it, on average.", hint: "A value looks further ahead than one move.",
             no: { 0: "That's a reward: one move's pay. Most squares pay 0, yet their values aren't 0, because a value counts what comes after.", 2: "Close, but a value is a score, not a count of moves: it also counts the holes he might fall in on the way." } },
-          { q: `After sweep 1, only squares next to ${payers("or")} have a number. Why?`, a: ["Harty hasn't walked anywhere else yet", "All their other neighbors are still worth 0", "Those squares matter most"], right: 1,
+          { q: `After sweep 1, only squares next to ${payers("or")} have a number. Why?`, a: ["Harty hasn't walked to the other squares yet", "Further squares only had neighbors worth 0", "Squares near the treasure or a hole matter more"], right: 1,
             why: "Each sweep uses the values from before. Numbers spread back one move per sweep.", hint: "What were all the values before sweep 1?",
             no: { 0: "Harty doesn't walk in this chapter: the sweeps work it out from the map.", 2: "Every square matters. Far squares just haven't heard the news yet: all their neighbors are still 0." } }
         ],
         3: [
-          { q: "A square's 4 moves score −0.2, 0.5, 0.1 and 0.3. Which move does the better policy pick?", a: ["The one that scores 0.5", "The average, 0.18", "Any of them, at random"], right: 0,
+          { q: "A square's 4 moves score −0.2, 0.5, 0.1 and 0.3. Which move does the better policy pick?", a: ["The move that scores 0.5", "The average of all 4: 0.18", "Any of the 4, at random"], right: 0,
             why: "Improving means taking the best score in every square.", hint: "Which one would you pick?",
             no: { 1: "The average is what moving at random gets. Improving means taking the best move, not mixing in the bad ones.", 2: "At random is the old policy. The better policy stops gambling and takes the best score." } },
-          { q: "A move's score is…", a: ["its reward only", "the value of the square Harty is on", `its reward + ${d} × the value where it lands`], right: 2,
+          { q: "A move's score is…", a: ["its reward, and nothing that comes after", "the value of the square Harty is on now", `reward + ${d} × the value where it lands`], right: 2,
             why: "Now plus later: the reward, then the discounted value of where the move takes him.", hint: "A score counts what happens after the move too.",
             no: { 0: "A reward alone sees one move ahead. A move toward the treasure often pays 0 now but leads somewhere good.", 1: "That value is the same for all 4 moves from here, so it can't tell them apart. A score looks at where each move lands." } }
         ],
         4: [
-          { q: "When does policy iteration stop?", a: ["After 100 sweeps", "When improving changes no arrow", "When Harty first reaches the treasure"], right: 1,
+          { q: "When does policy iteration stop?", a: ["After a fixed 100 sweeps", "When improving changes no arrow", "When Harty first reaches the treasure"], right: 1,
             why: "If no arrow changes, the policy is already the best: it is optimal.", hint: "It repeats evaluate and improve until…",
             no: { 0: "There's no fixed number: it stops when there is nothing left to improve.", 2: "Harty doesn't walk in policy iteration: it all happens on the map." } },
-          { q: "Why did policy iteration need so many sweeps?", a: ["Each new policy is evaluated from 0 again", "The maze has walls", "Harty walks on every square"], right: 0,
+          { q: "Why did policy iteration need so many sweeps?", a: ["Each new policy is evaluated from 0 again", "The maze's walls make every sweep slower", "Harty has to walk on every square first"], right: 0,
             why: "Every evaluation starts all values at 0 and sweeps until they settle.", hint: "Think about the evaluate step.",
             no: { 1: "Walls change the numbers, not how many sweeps it takes. The cost is redoing the evaluation every round.", 2: "No walking here: every sweep uses the map." } }
         ],
         5: [
-          { q: "What does value iteration do in every sweep?", a: ["Average the 4 scores", "Take the best of the 4 scores", "Roll the dice for each square"], right: 1,
+          { q: "What does value iteration do in every sweep?", a: ["Average all 4 of the scores", "Take the best of the 4 scores", "Roll the dice for each one"], right: 1,
             why: "Taking the best right away improves while it evaluates: far fewer sweeps.", hint: "Remember the crown ★.",
             no: { 0: "Averaging the 4 scores evaluates moving at random (chapter 2). Value iteration takes the best right away.", 2: "No dice: value iteration works it out from the map, not from tries." } },
-          { q: "What do value iteration and policy iteration both need?", a: ["The whole map: where moves land, what they pay", "Many tries in the maze", "A dice"], right: 0,
+          { q: "What do value iteration and policy iteration both need?", a: ["The whole map of the maze", "Lots of tries in the maze", "A dice to pick their moves"], right: 0,
             why: "Both work everything out from the map. Part 3 takes the map away.", hint: "Did Harty walk around to find the values?",
             no: { 1: "Tries come in part 3, when the map is taken away.", 2: "The dice was only for moving at random." } }
         ],
         6: [
-          { q: "With a discount of 0.5, Harty is…", a: ["patient: far rewards count almost fully", "short-sighted: far rewards count very little", "moving at random"], right: 1,
+          { q: "With a discount of 0.5, Harty is…", a: ["patient: far rewards count almost fully", "short-sighted: far rewards barely count", "faster: he takes a shorter way to the treasure"], right: 1,
             why: "Each move halves a reward's worth, so far rewards almost vanish.", hint: "0.5 × 0.5 × 0.5… shrinks fast.",
-            no: { 0: "Patient is a discount near 1, like 0.99: far rewards keep almost all their worth. 0.5 halves them every move.", 2: "The discount doesn't pick moves. It says how much far rewards count." } }
+            no: { 0: "Patient is a discount near 1, like 0.99: far rewards keep almost all their worth. 0.5 halves them every move.", 2: "His arrows still take the quickest safe way: only the values change. A low discount makes far rewards count very little." } }
         ],
         7: [
-          { q: "Monte Carlo learns a square's value by…", a: ["sweeping with the map", "averaging the returns of real tries from that square", "copying its best neighbor"], right: 1,
+          { q: "Monte Carlo learns a square's value by…", a: ["sweeping the whole maze with the map", "averaging the returns of real tries", "copying its best neighbor's guess"], right: 1,
             why: "No map needed: just real tries and an average.", hint: "Monte Carlo waits until each try ends.",
             no: { 0: "Sweeps need the map. In part 3 Harty has none: he learns from tries.", 2: "Using a neighbor's guess is TD's trick (next question). Monte Carlo waits for the real return at the end of each try." } },
-          { q: "TD learning learns after every move. Its aim is…", a: [`the reward + ${d} × the guess for the next square`, "the return at the end of the try", "chapter 2's value"], right: 0,
+          { q: "TD learning learns after every move. Its aim is…", a: [`reward + ${d} × the next square's guess`, "the whole return, once the try is over", "chapter 2's value, found with the map"], right: 0,
             why: "It uses its own guess for the next square: bootstrapping.", hint: "TD doesn't wait for the end of the try.",
             no: { 1: "Waiting for the end of the try is Monte Carlo. TD learns after every move.", 2: "Chapter 2's values came from the map. TD has no map, only its own guesses." } }
         ],
         8: [
-          { q: "A box in the Q-table holds…", a: ["the reward for that move", "Harty's guess of the return after that move", "how often he took that move"], right: 1,
+          { q: "A box in the Q-table holds…", a: ["the reward he got the last time he took it", "a guess of the return after that move", "how many times he has tried that move"], right: 1,
             why: "A Q-value guesses everything that comes after the move, not just its reward.", hint: "Does the treasure's +1 stay only in the box right next to it?",
             no: { 0: "Then only the box right beside the treasure would ever change. The +1 spreads back to boxes far away: each guesses everything after its move.", 2: "A count wouldn't say which move is good. Each box is a guess of the return." } },
-          { q: "Why does Harty take a random move 1 time in 10?", a: ["The ice makes him slip", "To try moves he doesn't know, and find better ways", "To make the game fair"], right: 1,
+          { q: "Why does Harty take a random move 1 time in 10?", a: ["Because the ice sometimes makes him slip", "To try new moves and find better ways", "To keep his moves hard to predict"], right: 1,
             why: "Exploring finds ways his table doesn't know yet. That is ε-greedy.", hint: "What if his best box is only best because he never tried the others?",
-            no: { 0: "Slipping is the maze's randomness. This one is Harty's own choice: exploring.", 2: "It's for him, not for fairness: without it he'd never test the moves his table hasn't tried." } }
+            no: { 0: "Slipping is the maze's randomness. This one is Harty's own choice: exploring.", 2: "Nobody is trying to predict him. He explores to test the moves his table hasn't tried, so he can find better ways." } }
         ]
       };
       const course = [];
@@ -7097,7 +7104,9 @@
             slide.todo = "Press <b>Next</b> to see how Harty learned his biggest maze.";
             slide.tools = [];
           } else {
-            slide.todo = `Press <b>Next</b> for chapter ${next}: ${chapterSentence(next)}` + (isExtra(next) ? " It is an extra you can skip." : "");
+            slide.todo = isExtra(next)
+              ? `Press <b>Next</b> for chapter ${next}, an extra you can skip: ${chapterSentence(next).replace(/^Extra: /, "")}`
+              : `Press <b>Next</b> for chapter ${next}: ${chapterSentence(next)}`;
             slide.tools = isExtra(next) ? [{ label: `Skip to chapter ${next + 1}`, action: () => goToChapter(next + 1) }] : [];
           }
         }
@@ -8088,17 +8097,19 @@
           ...(c.maze.spikes.size > 0 ? [ideaGroup(ideaArt("lab-spikes") + ideaChip(REWARD_SPIKES, formatReward(REWARD_SPIKES)), "goes on")] : []),
           ideaGroup(`<span class="idea-art"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="10" fill="var(--floor)" stroke="#1d1a3b" stroke-width="5"/></svg></span>` + ideaChip(REWARD_STEP, formatReward(REWARD_STEP)), "any other move"))
       }),
-      giveReturn: () => {
-        // (The coins on the maze show the same thing for every square.)
-        const weights = [1, DISCOUNT, DISCOUNT ** 2, DISCOUNT ** 3];
-        const total = weights[3] * REWARD_TREASURE;
+      // The treasure's coin on move 1, 2, 3... up to Harty's walk: it shrinks × the discount every
+      // move. The coin for the move he is on lights up (markPrize), so the 0.81 of move 3 is
+      // something the class watched (KP 2026-12-11: "the 0.81 question came out of nowhere").
+      giveReturn: (c) => {
+        const count = Math.min(10, Math.max(4, treasureWalk(c.maze)?.moves.length ?? 4));
+        const steps = Array.from({ length: count }, (_, at) => {
+          const worth = DISCOUNT ** at;
+          const size = Math.max(8, Math.round(28 * worth));
+          return `<span class="ret-step${at === 0 ? " is-now" : ""}" data-move="${at + 1}"><span class="idea-coin" style="width: ${size}px; height: ${size}px"></span><b>${formatValue(worth)}</b><small>${at + 1}</small></span>`;
+        });
         return {
-          label: `The return adds up the rewards, each one ${DISCOUNT} times smaller per move: 0, 0, 0 then +1 four moves later gives ${formatValue(total)}.`,
-          html: ideaRow(...weights.map((weight, index) => ideaGroup(
-            `<span class="idea-coin" style="width: ${Math.round(26 * weight)}px; height: ${Math.round(26 * weight)}px"></span>` +
-            ideaChip(index === 3 ? REWARD_TREASURE : 0, index === 3 ? formatReward(REWARD_TREASURE) : "0"), `× ${formatValue(weight).replace("−", "")}`)),
-            ideaOp("="), ideaChip(total)) +
-            ideaNote(`later rewards count less: × ${DISCOUNT} every move`)
+          label: `The treasure's coin on move 1 is worth 1, then ${DISCOUNT} times less every move: ${Array.from({ length: count }, (_, at) => formatValue(DISCOUNT ** at)).join(", ")}.`,
+          html: `<div class="ret-ladder"><span class="ret-head">move</span>${steps.join("")}</div>` + ideaNote(`the treasure's coin on move 1, 2, 3…: × ${DISCOUNT} every move`)
         };
       },
       bellman: () => ({
@@ -8315,41 +8326,37 @@
     }
 
     // Chapter 1: the reward for landing on the treasure and on each hole.
-    // A gold coin on every square, as big as the treasure is worth from there: the full coin one
-    // move away, then "discount" times smaller for every extra move (the fewest moves, through
-    // portals too). They grow in from the treasure outward, so the shrinking is easy to see.
-    // "corner": smaller coins in a corner, when arrows are on the maze too.
-    function markCoins(maze, discount, corner = false) {
-      const moves = new Map([[maze.treasure, 0]]);
-      const queue = [maze.treasure];
-      // Walk backwards: a square is one move further than a square one of its moves lands on.
-      while (queue.length > 0) {
-        const target = queue.shift();
-        for (const cell of lessonStates(maze)) {
-          if (moves.has(cell)) continue;
-          if (ACTIONS.some((action) => maze.steps[cell][action].next === target)) {
-            moves.set(cell, moves.get(target) + 1);
-            queue.push(cell);
-          }
-        }
-      }
-      for (const [cell, count] of moves) {
-        if (cell === maze.treasure || count === 0) continue;
-        const worth = Math.pow(discount, count - 1);
-        const { x, y } = cellCenter(cell);
-        const size = corner ? 15 : 26;
-        const where = corner ? `translate(${x - CELL * 0.28} ${y + CELL * 0.26})` : `translate(${x} ${y + 6})`;
-        const coin = addSvg("g", { class: "coin-mark", transform: where, style: `--d: ${count}` }, run.marks);
-        addSvg("circle", { r: Math.max(2.5, size * worth), class: "coin-face" }, coin);
-        if (worth > 0.3) addSvg("circle", { r: Math.max(1.5, size * worth) * 0.62, class: "coin-ring" }, coin);
-      }
-    }
-
-    function markRewards(maze) {
+    function markRewards(maze, prize = false) {
       const above = (cell) => ({ x: cellCenter(cell).x, y: cellCenter(cell).y - 34 });
-      markLabel(above(maze.treasure), formatReward(REWARD_TREASURE), "is-good");
+      if (!prize) markLabel(above(maze.treasure), formatReward(REWARD_TREASURE), "is-good");
       for (const hole of maze.holes) markLabel(above(hole), formatReward(REWARD_HOLE), "is-bad");
       for (const spike of maze.spikes) markLabel(above(spike), formatReward(REWARD_SPIKES), "is-bad");
+    }
+
+    // Chapter 1's return: a coin on the treasure, as big as the treasure is worth on Harty's next move.
+    // "moves": moves made so far; "got": the last one landed on the treasure, so the coin is his return.
+    // Each move shrinks it × the discount, and the picture's coin for that move lights up. (Before,
+    // a coin on every square showed what each square was worth: KP found it didn't read as
+    // "fewer moves, bigger reward".)
+    function markPrize(maze, moves, got = false) {
+      if (!run) return;
+      run.marks.querySelector(".prize-coin")?.remove();
+      const move = got ? moves : moves + 1;                 // the move the coin is for
+      const worth = DISCOUNT ** (move - 1);
+      const { x, y } = cellCenter(maze.treasure);
+      const group = addSvg("g", { class: `prize-coin${got ? " is-got" : ""}${moves > 0 ? " is-shrunk" : ""}`, transform: `translate(${x} ${y - 30})` }, run.marks);
+      const face = addSvg("g", { class: "prize-face", transform: "translate(-24 0)" }, group);
+      addSvg("circle", { r: Math.max(7, 21 * worth), class: "coin-face" }, face);
+      if (worth > 0.4) addSvg("circle", { r: Math.max(4, 21 * worth) * 0.62, class: "coin-ring" }, face);
+      const text = formatValue(worth);
+      const width = 14 + text.length * 9;
+      const chip = addSvg("g", { class: `mark-label is-good`, transform: `translate(${10 + width / 2} 0)` }, group);
+      addSvg("rect", { x: -width / 2, y: -12, width, height: 24, rx: 12 }, chip);
+      addSvg("text", { x: 0, y: 1 }, chip).textContent = text;
+      document.querySelectorAll(".ret-step").forEach((step) => {
+        step.classList.toggle("is-now", Number(step.dataset.move) === move);
+        step.classList.toggle("is-got", got && Number(step.dataset.move) === move);
+      });
     }
 
     function actionsText(maze, cell) {
@@ -8410,8 +8417,12 @@
     // "The return" was a press-Next slide: now Harty takes the quickest way to the treasure and the
     // live panel adds up his return move by move (night review 2026-12-11).
     async function showReturnWalk(play) {
-      const attempt = treasureWalk(play.run.maze);
+      const { maze } = play.run;
+      const attempt = treasureWalk(maze);
       if (attempt === null) return;
+      markPrize(maze, 0);
+      let moves = 0;
+      play.afterMove = (step) => { moves += 1; markPrize(maze, moves, step.done && step.next === maze.treasure); };
       await wait(play, 600);
       const total = await playAttempt(play, attempt, "Harty's moves", true, true);
       const count = attempt.moves.length;
@@ -8740,7 +8751,6 @@
       play.run.view.arrows = last.plan;
       drawLessonView();
       play.run.marks.replaceChildren();
-      markCoins(maze, discount, true);
       const reaches = (plan, cell) => simulateAttempt(maze, (square) => plan[square], cell).outcome === "treasure";
       const usual = learnedWith(play.run, DISCOUNT).plan;
       // Squares that find the treasure with the usual discount, but not with this one.
@@ -8972,6 +8982,12 @@
     }
 
     // A "Your turn" slide starts with an empty live panel, waiting for the class's first move.
+    // "Your try": the same, with the treasure's coin back to full size.
+    async function waitWithPrize(play) {
+      markPrize(play.run.maze, 0);
+      await waitForClass(play);
+    }
+
     async function waitForClass(play) {
       const slide = play.run.slides[play.run.slide];
       showWalkPanel(true);
